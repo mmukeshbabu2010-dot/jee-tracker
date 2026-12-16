@@ -1,0 +1,937 @@
+const AG = window.AntiGem;
+
+const STORAGE_KEY = "jee_tracker_v1";
+const SEED_VIDEOS = [
+  { id: "I5HicSOfM-E", title: "Mind Management for JEE & NEET: Stop Distractions & Build Multi-Hour Focus", url: "https://www.youtube.com/watch?v=I5HicSOfM-E", subject: "Other", chapter: "Mindset & Focus", courseIds: ["jee2027", "jee2028"], date: "2026-12-14" },
+  { id: "gOQjJVunxKI", title: "JEE Main 2027 Maths Strategy: High-Weightage Chapters & Repeated Topics (325 PYQs Data)", url: "https://www.youtube.com/watch?v=gOQjJVunxKI", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-14" },
+  { id: "LguDjgY76NQ", title: "JEE Main Chemistry Strategy (14 Dec Onward) | Complete Roadmap & Chapter Priority", url: "https://www.youtube.com/watch?v=LguDjgY76NQ", subject: "Chemistry", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-11" },
+  { id: "O55gnGYx0d0", title: "JEE Main 2027 Maths: 7-Week Sprint to Score 50+ Marks! (Jan Attempt)", url: "https://www.youtube.com/watch?v=O55gnGYx0d0", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-07" },
+  { id: "OJyBjpCJ-qU", title: "JEE 2027 Physics Strategy: 5 Secrets That Actually Work | JEE MasterClass", url: "https://www.youtube.com/watch?v=OJyBjpCJ-qU", subject: "Physics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-06" }
+];
+
+const DEFAULT = {
+  settings: { theme: "system", dailyTargetMinutes: 180, exams: [] },
+  videos: []
+};
+
+const NAV = [
+  { id: "home", label: "Home" },
+  { id: "syllabus", label: "Syllabus", phase: "Phase 2" },
+  { id: "log", label: "Logs", phase: "Phase 2" },
+  { id: "pyqs", label: "PYQs" },
+  { id: "courses", label: "Courses" },
+  { id: "mocks", label: "Mocks", phase: "Phase 3" },
+  { id: "planner", label: "Planner", phase: "Phase 4" },
+  { id: "videos", label: "Videos" },
+  { id: "errors", label: "Mistakes", phase: "Phase 3" },
+  { id: "reports", label: "Reports", phase: "Phase 4" },
+  { id: "settings", label: "Settings" },
+  { id: "about", label: "About" }
+];
+
+const COURSES = {
+  jee2027: {
+    id: "jee2027",
+    title: "JEE 2027 Batch",
+    badge: "JEE 2027",
+    description: "For Class 12 / 1st-year droppers targeting JEE 2027.",
+    subjects: [
+      { id: "Physics", name: "Physics", icon: "⚛", videoSubject: "Physics", topics: ["Mechanics", "Electrostatics", "Optics", "Modern Physics"] },
+      { id: "Chemistry", name: "Chemistry", icon: "⚗", videoSubject: "Chemistry", topics: ["Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry"] },
+      { id: "Mathematics", name: "Mathematics", icon: "π", videoSubject: "Mathematics", topics: ["Algebra", "Trigonometry", "Calculus", "Coordinate Geometry"] },
+      { id: "Common", name: "Common", icon: "✦", videoSubject: "Other", topics: ["Revision plan", "Formula sheet", "Mock tests", "Strategy"] }
+    ]
+  },
+  jee2028: {
+    id: "jee2028",
+    title: "JEE 2028 Batch",
+    badge: "JEE 2028",
+    description: "For Class 11 students starting JEE preparation early.",
+    subjects: [
+      { id: "Physics", name: "Physics", icon: "⚛", videoSubject: "Physics", topics: ["Mechanics", "Thermodynamics", "Electromagnetic Theory", "Modern Physics"] },
+      { id: "Chemistry", name: "Chemistry", icon: "⚗", videoSubject: "Chemistry", topics: ["Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry"] },
+      { id: "Mathematics", name: "Mathematics", icon: "π", videoSubject: "Mathematics", topics: ["Sets & Relations", "Matrices", "Vectors", "Duality"] },
+      { id: "Common", name: "Common", icon: "✦", videoSubject: "Other", topics: ["Revision plan", "Formula sheet", "Mock tests", "Strategy"] }
+    ]
+  }
+};
+
+let activeCourseId = null;
+let activeSubjectId = null;
+let courseTab = "subjects";
+
+function videosForCourse(courseId) {
+  return state.videos.filter(v => Array.isArray(v.courseIds) && v.courseIds.includes(courseId));
+}
+
+function videosForSubject(courseId, videoSubject) {
+  return videosForCourse(courseId).filter(v => v.subject === videoSubject);
+}
+
+function showCourse(courseId) {
+  if (!COURSES[courseId]) return;
+  activeCourseId = courseId;
+  activeSubjectId = null;
+  courseTab = "subjects";
+  renderCoursePage();
+  showPage("course");
+}
+
+function showSubject(courseId, subjectId) {
+  if (!COURSES[courseId]) return;
+  activeCourseId = courseId;
+  activeSubjectId = subjectId;
+  renderSubjectPage();
+  showPage("subject");
+}
+
+// ==================== Rendering: Course / Subject / Video cards ====================
+function renderCoursePage() {
+  const course = COURSES[activeCourseId];
+  if (!course) return;
+  const band = `<div class="course-band">
+    <a class="btn small" href="#" data-go="courses">← Courses</a>
+    <h2>${escapeHtml(course.title)}</h2>
+    <p>${escapeHtml(course.description)}</p>
+  </div>`;
+  const tabs = `<div class="tabs" role="tablist">
+    <button class="tab-btn${courseTab === "subjects" ? " active" : ""}" data-course-tab="subjects" type="button" role="tab" aria-selected="${courseTab === "subjects"}">Subjects</button>
+    <button class="tab-btn${courseTab === "schedule" ? " active" : ""}" data-course-tab="schedule" type="button" role="tab" aria-selected="${courseTab === "schedule"}">Schedule</button>
+    <button class="tab-btn${courseTab === "notices" ? " active" : ""}" data-course-tab="notices" type="button" role="tab" aria-selected="${courseTab === "notices"}">Notices</button>
+  </div>`;
+  let content = "";
+  if (courseTab === "subjects") {
+    const items = course.subjects.map(s => {
+      const count = videosForSubject(activeCourseId, s.videoSubject).length;
+      return `<a class="course-subject subject-${escapeHtml(s.id.toLowerCase())}" href="#" data-open-subject="${escapeHtml(s.id)}" type="button">
+        <span class="subject-icon" aria-hidden="true">${escapeHtml(s.icon || "✦")}</span>
+        <h2>${escapeHtml(s.name)}</h2>
+        <p class="muted small">${count} video${count === 1 ? "" : "s"}</p>
+        <span class="course-cta">Open →</span>
+      </a>`;
+    }).join("");
+    content = `<div class="grid cols-2">${items}</div>`;
+  }
+  if (courseTab === "schedule") {
+    const withDates = videosForCourse(activeCourseId)
+      .filter(v => v.date)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    if (withDates.length === 0) {
+      content = `<section class="card"><h2>No scheduled videos yet</h2><p class="card-sub">Videos with an upload date appear here, newest first.</p></section>`;
+    } else {
+      const groups = [];
+      for (const v of withDates) {
+        let group = groups.find(g => g.date === v.date);
+        if (!group) { group = { date: v.date, items: [] }; groups.push(group); }
+        group.items.push(v);
+      }
+      content = groups.map(g => `<section class="card"><h2>${escapeHtml(fmtDay(g.date))}</h2>${g.items.map(renderVideoCard).join("")}</section>`).join("");
+    }
+  }
+  if (courseTab === "notices") {
+    content = `<section class="card"><h2>Notices</h2><p class="card-sub">Batch announcements and schedule changes will show up here.</p><div class="empty-state"><div class="empty-glyph" aria-hidden="true">✦</div><h3>No notices yet</h3><p>Batch announcements and schedule changes will show up here.</p></div></section>`;
+  }
+  const el = document.getElementById("courseTabContent");
+  if (!el) return;
+  el.innerHTML = band + tabs + content;
+  el.querySelectorAll("[data-course-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      courseTab = btn.dataset.courseTab;
+      renderCoursePage();
+    });
+  });
+  el.querySelectorAll("[data-open-subject]").forEach(btn => {
+    btn.addEventListener("click", () => showSubject(activeCourseId, btn.dataset.openSubject));
+  });
+}
+
+function renderSubjectPage() {
+  const course = COURSES[activeCourseId];
+  const subject = course && course.subjects.find(s => s.id === activeSubjectId);
+  if (!course || !subject) return;
+  const band = `<div class="course-band">
+    <a class="btn small" href="#" data-go-course-back="1">← Back</a>
+    <h2>${escapeHtml(subject.icon)} ${escapeHtml(subject.name)} <span style="opacity: 0.8; font-size: 14px">· ${escapeHtml(course.badge)}</span></h2>
+  </div>`;
+  const el = document.getElementById("subjectVideoList");
+  if (!el) return;
+  const items = videosForSubject(activeCourseId, subject.videoSubject);
+  if (items.length === 0) {
+    el.innerHTML = band + `<section class="card"><h2>No ${escapeHtml(subject.name)} videos yet</h2><p class="card-sub">Videos for ${escapeHtml(course.badge)} ${escapeHtml(subject.name)} will appear here as they are uploaded.</p></section>`;
+    return;
+  }
+  el.innerHTML = band + items.map(renderVideoCard).join("");
+}
+
+function thumbUrl(id) {
+  // Bundled posters for the curated list (work offline, no network needed).
+  return "thumbs/" + encodeURIComponent(id) + ".jpg";
+}
+
+function thumbButton(v) {
+  return `<button class="video-thumb" data-play-video="${escapeHtml(v.id)}" type="button" aria-label="Play: ${escapeHtml(v.title)}">
+    <img src="${thumbUrl(v.id)}" alt="" loading="lazy">
+    <span class="play-badge" aria-hidden="true">▶</span>
+  </button>`;
+}
+
+function renderVideoCard(v) {
+  const subj = v.subject === "Other" ? "Common" : v.subject;
+  const subjSlug = v.subject === "Other" ? "common" : v.subject.toLowerCase();
+  return `<div class="video-card subject-${subjSlug}" style="marginBottom: 12">
+    ${thumbButton(v)}
+    <div style="display: flex; justify-content: space-between; gap: 8; align-items: flex-start; marginTop: 10;">
+      <div>
+        <h2>${escapeHtml(v.title)}</h2>
+        <p class="muted small" style="margin: 0; display: flex; gap: 6; align-items: center; flexWrap: wrap;">
+          <span class="subject-chip subject-${subjSlug}">${escapeHtml(v.subject)}</span>
+          ${v.chapter ? `<span>• ${escapeHtml(v.chapter)}</span>` : ""}
+          ${v.date ? `<span>• ${escapeHtml(fmtDay(v.date))}</span>` : ""}
+        </p>
+      </div>
+      <div style="display: flex; gap: 6; flexShrink: 0;">
+        <a class="btn small" href="${escapeHtml(v.url)}" target="_blank" rel="noreferrer">YouTube ↗</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openYouTube(url) {
+  const AG = window.AntiGem;
+  if (AG && AG.device && typeof AG.device.openUrl === "function") {
+    AG.device.openUrl(url).catch(() => { window.open(url, "_blank"); });
+    return;
+  }
+  window.open(url, "_blank");
+}
+
+function bindPlayButtons(container) {
+  container.querySelectorAll("[data-play-video]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const video = state.videos.find(v => v.id === btn.dataset.playVideo);
+      if (!video) return;
+      openYouTube(video.url);
+    });
+  });
+}
+
+// ==================== Data layer ====================
+function mergeSeedVideos(videos) {
+  const byId = new Set(videos.map(v => v.id));
+  const merged = [...videos];
+  for (const sv of SEED_VIDEOS) {
+    if (!byId.has(sv.id)) merged.push({ ...sv, curated: true });
+  }
+  return merged.map(v => ({ ...v, curated: !!v.curated || SEED_VIDEOS.some(s => s.id === v.id) }));
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]) };
+    const parsed = JSON.parse(raw);
+    const videos = Array.isArray(parsed?.videos) ? parsed.videos.filter(v => v && typeof v === "object").map(v => ({
+      id: String(v.id || uid()),
+      title: String(v.title || "").trim(),
+      url: String(v.url || "").trim(),
+      subject: ["Physics","Chemistry","Mathematics","Other"].includes(v.subject) ? v.subject : "Other",
+      chapter: String(v.chapter || "").trim(),
+      courseIds: Array.isArray(v.courseIds)
+        ? v.courseIds.filter(c => c === "jee2027" || c === "jee2028")
+        : (v.courseId === "jee2027" || v.courseId === "jee2028" ? [v.courseId] : []),
+      date: typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : ""
+    })).filter(v => v.title && v.url && youtubeId(v.url)) : [];
+    return {
+      settings: {
+        theme: ["system", "light", "dark"].includes(parsed?.settings?.theme) ? parsed.settings.theme : "system",
+        dailyTargetMinutes: clampInt(parsed?.settings?.dailyTargetMinutes, 5, 600, 180),
+        exams: Array.isArray(parsed?.settings?.exams) ? parsed.settings.exams.filter(validExam).map(e => ({ id: String(e.id || uid()), label: String(e.label || ""), date: String(e.date || "") })) : []
+      },
+      videos: mergeSeedVideos(videos)
+    };
+  } catch {
+    return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]) };
+  }
+}
+
+function save(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // storage full or unavailable: ignore (toast handled elsewhere)
+  }
+}
+
+// ==================== Utilities ====================
+let storageWarned = false;
+function showToast(message, { action = null, warning = false, durationMs = null } = {}) {
+  const stack = document.getElementById("toastStack");
+  if (!stack) return;
+  const el = document.createElement("div");
+  el.className = "toast" + (warning ? " warning" : "");
+  el.setAttribute("role", "status");
+  const text = document.createElement("span");
+  text.textContent = message;
+  el.appendChild(text);
+  if (action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-action";
+    btn.textContent = action.label;
+    btn.addEventListener("click", () => { action.run(); el.remove(); });
+    el.appendChild(btn);
+  }
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "toast-close";
+  close.textContent = "✕";
+  close.setAttribute("aria-label", "Dismiss");
+  close.addEventListener("click", () => el.remove());
+  el.appendChild(close);
+  stack.appendChild(el);
+  let t = null;
+  if (durationMs !== null) {
+    t = setTimeout(() => { stack.innerHTML = ""; }, durationMs);
+  } else {
+    t = setTimeout(() => { stack.innerHTML = ""; }, action ? 8000 : 4000);
+  }
+}
+
+async function confirmNative(title, message, confirmLabel = "Confirm", destructive = true) {
+  const native = window.AntiGem?.ui?.confirm;
+  if (typeof native === "function") {
+    return native({ title, message, ok: confirmLabel, cancel: "Cancel", destructive });
+  }
+  return window.confirm(`${title}\n\n${message}`);
+}
+
+function debounce(fn, ms) {
+  let timer = null;
+  return (...args) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
+function uid() { return "id_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function clampInt(v, min, max, fallback) { const n = Number(v); if (!Number.isFinite(n)) return fallback; return Math.min(max, Math.max(min, Math.trunc(n))); }
+function validExam(e) { return e && typeof e === "object" && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && isRealDate(e.date); }
+function isRealDate(s) { const [y,m,d]=s.split("-").map(Number); const dt=new Date(y,m-1,d); return dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d; }
+function escapeHtml(s) { return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;"); }
+function daysLeft(iso) {
+  const [y,m,d]=iso.split("-").map(Number);
+  const target = new Date(y,m-1,d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+function fmtDate(iso) {
+  if (!isRealDate(iso)) return iso;
+  const [y,m,d]=iso.split("-").map(Number);
+  return new Date(y,m-1,d).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+}
+function fmtDay(iso) {
+  if (!isRealDate(iso)) return iso;
+  const [y,m,d]=iso.split("-").map(Number);
+  return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"short",year:"numeric",month:"short",day:"numeric"});
+}
+function fmtMinutes(mins) {
+  const h = Math.floor(mins/60), m = mins % 60;
+  if (m===0) return `${h}h`;
+  if (h===0) return `${m}m`;
+  return `${h}h ${m}m`;
+}
+function youtubeId(rawUrl) {
+  let url = String(rawUrl||"").trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./,"");
+    if (host === "youtu.be") return u.pathname.split("/")[1] || null;
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      if (u.pathname === "/watch") return u.searchParams.get("v");
+      const m = u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/);
+      return m ? m[1] : null;
+    }
+  } catch {}
+  return null;
+}
+
+// ==================== State & navigation ====================
+let state = load();
+let activePage = "home";
+
+function applyTheme() {
+  const mode = state.settings.theme;
+  const dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+
+function showPage(id) {
+  activePage = id;
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
+  const navId = (id === "course" || id === "subject") ? "courses" : id;
+  document.querySelectorAll("[data-go]").forEach(btn => {
+    if (btn.classList.contains("nav-btn")) btn.classList.toggle("active", btn.dataset.go === navId);
+  });
+  document.querySelectorAll(".drawer-link").forEach(a => a.classList.toggle("active", a.dataset.go === navId));
+  let title = "Home";
+  const item = NAV.find(n => n.id === id);
+  if (item) title = item.label;
+  if (id === "course" && activeCourseId && COURSES[activeCourseId]) title = COURSES[activeCourseId].title;
+  if (id === "subject" && activeCourseId && activeSubjectId) {
+    const course = COURSES[activeCourseId];
+    const subject = course && course.subjects.find(s => s.id === activeSubjectId);
+    if (subject) title = subject.name;
+  }
+  document.getElementById("pageTitle").textContent = title;
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (id === "home") renderHome();
+  if (id === "videos") renderVideos();
+  if (id === "settings") renderSettings();
+  if (id === "course") renderCoursePage();
+  if (id === "subject") renderSubjectPage();
+}
+
+function openDrawer() {
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","false");
+  document.getElementById("drawerBackdrop").hidden = false;
+  document.getElementById("menuBtn").setAttribute("aria-expanded","true");
+}
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","true");
+  document.getElementById("drawerBackdrop").hidden = true;
+  document.getElementById("menuBtn").setAttribute("aria-expanded","false");
+}
+function buildDrawer() {
+  const el = document.getElementById("drawerLinks");
+  el.innerHTML = NAV.map(item => `
+    <a href="#" class="drawer-link ${item.id===activePage?"active":""}" data-go="${item.id}">
+      <span>${escapeHtml(item.label)}</span>
+      ${item.phase ? `<span class="phase">${escapeHtml(item.phase)}</span>` : ""}
+    </a>
+  `).join("");
+  el.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); showPage(a.dataset.go); }));
+}
+
+// ==================== Rendering: Home ====================
+function renderHome() {
+  const el = document.getElementById("homeContent");
+  if (!el) return;
+  const exams = [...state.settings.exams].sort((a,b)=>a.date.localeCompare(b.date));
+
+  // Hero: next exam or empty state
+  let hero;
+  const nextExam = exams.find(ex => daysLeft(ex.date) >= 0) ?? exams[0];
+  if (exams.length === 0) {
+    hero = `<section class="hero">
+      <p class="hero-label">Exam countdown</p>
+      <h2 class="hero-exam">No exam date yet</h2>
+      <p class="hero-date">Add your exam to see a live countdown here.</p>
+      <a class="btn primary" href="#" data-go-home>Add exam date</a>
+    </section>`;
+  } else {
+    const d = daysLeft(nextExam.date);
+    hero = `<section class="hero">
+      <p class="hero-label">Next exam</p>
+      <h2 class="hero-exam">${escapeHtml(nextExam.label || "Exam")}</h2>
+      ${d >= 0 ? `<p class="hero-days">${d}<span class="hero-days-unit">days to go</span></p>` : `<p class="hero-days">Exam day passed</p>`}
+      <p class="hero-date">${escapeHtml(fmtDate(nextExam.date))}</p>
+      <a class="btn primary" href="#" data-go-home>Manage exams</a>
+    </section>`;
+  }
+
+  // Stat cards
+  const statTarget = fmtMinutes(state.settings.dailyTargetMinutes);
+  const statVideos = String(state.videos.length);
+  const statExams = String(exams.length);
+  const stats = `
+  <div class="stat-grid">
+    <div class="stat-card" style="--stat-color: #5a4bda;">
+      <p class="stat-label">Daily target</p>
+      <p class="stat-num">${escapeHtml(statTarget)}</p>
+    </div>
+    <div class="stat-card" style="--stat-color: #ff693d;">
+      <p class="stat-label">Videos saved</p>
+      <p class="stat-num">${escapeHtml(statVideos)}</p>
+    </div>
+    <div class="stat-card" style="--stat-color: #7c3aed;">
+      <p class="stat-label">Exams</p>
+      <p class="stat-num">${escapeHtml(statExams)}</p>
+    </div>
+  </div>`;
+
+  // Exam countdown table panel (only when >1 exam)
+  let tablePanel = "";
+  if (exams.length > 1) {
+    const rows = exams.map(ex => {
+      const d = daysLeft(ex.date);
+      return `<tr><td>${escapeHtml(ex.label || "Exam")}</td><td>${escapeHtml(fmtDate(ex.date))}</td><td>${d >= 0 ? d + " days" : "Passed"}</td></tr>`;
+    }).join("");
+    tablePanel = `<section class="card">
+      <h2>Exam countdown</h2>
+      <p class="card-sub">Days left for each exam, computed from today's date.</p>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Exam</th><th>Date</th><th>Days left</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </section>`;
+  }
+
+  // Study library panel
+  const libPanel = `<section class="card">
+      <h2>Study library</h2>
+      <p class="card-sub">Your videos and study material.</p>
+      <p class="muted" style="margin-top:0;"><strong>${state.videos.length}</strong> video${state.videos.length === 1 ? "" : "s"} in your library.</p>
+      <div class="row" style="margin-top:8px">
+        <a class="btn primary" href="#" data-go="videos">Open videos</a>
+        <a class="btn" href="#" data-go="courses">Courses</a>
+      </div>
+    </section>`;
+
+  // Quick actions panel
+  const quickPanel = `<section class="card">
+      <h2>Quick actions</h2>
+      <div class="row" style="margin-top:8px">
+        <a class="btn" href="#" data-go="settings">Settings</a>
+        <a class="btn" href="#" data-go="planner">Planner</a>
+        <a class="btn" href="#" data-go="mocks">Mocks</a>
+      </div>
+    </section>`;
+
+  el.innerHTML = hero + stats + tablePanel + libPanel + quickPanel;
+  el.querySelectorAll('[data-go-home]').forEach(a => a.addEventListener("click", (e)=>{e.preventDefault(); showPage("settings");}));
+  el.querySelectorAll("[data-go]").forEach(a => {
+    a.addEventListener("click", (e)=>{ e.preventDefault(); showPage(a.dataset.go); });
+  });
+}
+
+// ==================== Rendering: Courses ====================
+function renderCourses() {
+  const el = document.getElementById("courseGrid");
+  if (!el) return;
+  const tiles = Object.values(COURSES).map(course => {
+    const tileClass = course.id === "jee2027" ? "tile-2027" : "tile-2028";
+    return `<button class="course-tile ${tileClass}" data-course="${course.id}" type="button">
+      <span class="chip">${escapeHtml(course.badge)}</span>
+      <div class="tile-title">${escapeHtml(course.title)}</div>
+      <p>${escapeHtml(course.description)}</p>
+      <span class="tile-cta">Open course →</span>
+    </button>`;
+  }).join("");
+  el.innerHTML = `<div class="grid cols-2">${tiles}</div>`;
+}
+
+// ==================== Rendering: Videos ====================
+function renderVideos() {
+  const el = document.getElementById("videoPageContent");
+  if (!el) return;
+  const searchInput = document.getElementById("videoSearch");
+  const filterInput = document.getElementById("videoFilter");
+  const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  const filter = filterInput ? filterInput.value : "All";
+  const list = state.videos.filter(v => {
+    if (filter !== "All" && v.subject !== filter) return false;
+    if (!q) return true;
+    return `${v.title} ${v.subject} ${v.chapter}`.toLowerCase().includes(q);
+  });
+
+  // Panel: Video library (search + filter)
+  const libPanel = `<section class="card">
+      <h2>Video library</h2>
+      <p class="card-sub">Study videos organized by subject. Your curated videos and your own saved videos appear here.</p>
+      <div class="grid cols-2">
+        <label class="field"><span>Search</span><input class="input" id="videoSearch" placeholder="Search title or chapter"></label>
+        <label class="field"><span>Subject</span>
+          <select class="select" id="videoFilter">
+            <option value="All"${filter === "All" ? " selected" : ""}>All subjects</option>
+            <option value="Physics"${filter === "Physics" ? " selected" : ""}>Physics</option>
+            <option value="Chemistry"${filter === "Chemistry" ? " selected" : ""}>Chemistry</option>
+            <option value="Mathematics"${filter === "Mathematics" ? " selected" : ""}>Mathematics</option>
+            <option value="Other"${filter === "Other" ? " selected" : ""}>Other</option>
+          </select>
+        </label>
+      </div>
+    </section>`;
+
+  // Panel: Add a video (form)
+  const addForm = `<section class="card">
+      <h2>Add a video</h2>
+      <p class="card-sub">Paste a YouTube link. It will be saved on this device.</p>
+      <form id="addVideoForm">
+        <div class="grid cols-2">
+          <label class="field"><span>Title</span><input class="input" id="videoTitle" placeholder="e.g. Electrostatics — One Shot"></label>
+          <label class="field"><span>YouTube URL</span><input class="input" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..."></label>
+          <label class="field"><span>Subject</span>
+            <select class="select" id="videoSubject">
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="field"><span>Chapter (optional)</span><input class="input" id="videoChapter" placeholder="e.g. Kinematics"></label>
+          <label class="field"><span>Course</span>
+            <select class="select" id="videoCourse">
+              <option value="jee2027">JEE 2027</option>
+              <option value="jee2028">JEE 2028</option>
+            </select>
+          </label>
+          <label class="field"><span>Upload date (optional)</span><input class="input" id="videoDate" type="date"></label>
+        </div>
+        <button class="btn primary" id="addVideoBtn" type="submit">Add video</button>
+      </form>
+    </section>`;
+
+  // Video groups
+  let groupsHtml = "";
+  if (list.length === 0) {
+    if (state.videos.length === 0) {
+      groupsHtml = `<section class="card"><h2>No videos yet</h2><p class="card-sub">Paste a YouTube link above and it appears here, grouped by subject.</p></section>`;
+    } else {
+      const what = q ? `Nothing matches “${escapeHtml(q)}”` : `No ${escapeHtml(filter)} videos saved yet.`;
+      groupsHtml = `<section class="card"><h2>No matches</h2><p class="card-sub">${what}</p></section>`;
+    }
+  } else {
+    const groups = ["Physics","Chemistry","Mathematics","Other"]
+      .map(s => ({ subject: s, items: list.filter(v => v.subject === s) }))
+      .filter(g => g.items.length > 0);
+    groupsHtml = groups.map(g => `<section class="card">
+      <h2>${escapeHtml(g.subject)}</h2>
+      <p class="card-sub">${g.items.length} video${g.items.length===1?"":"s"}</p>
+      ${g.items.map(renderVideoCard).join("")}
+    </section>`).join("");
+  }
+
+  el.innerHTML = libPanel + addForm + groupsHtml;
+
+  // Restore search/filter values
+  const si = document.getElementById("videoSearch");
+  const fs = document.getElementById("videoFilter");
+  if (si) { si.value = q; si.addEventListener("input", () => renderVideos()); }
+  if (fs) { fs.value = filter; fs.addEventListener("change", () => renderVideos()); }
+}
+
+// ==================== addVideo ====================
+function addVideo() {
+  const title = document.getElementById("videoTitle").value.trim();
+  const url = document.getElementById("videoUrl").value.trim();
+  const subject = document.getElementById("videoSubject").value;
+  const chapter = document.getElementById("videoChapter").value.trim();
+  const course = document.getElementById("videoCourse").value;
+  const date = document.getElementById("videoDate").value;
+  const urlInput = document.getElementById("videoUrl");
+  const dateInput = document.getElementById("videoDate");
+  urlInput.classList.remove("invalid");
+  dateInput.classList.remove("invalid");
+  const id = youtubeId(url);
+  if (!title) { alert("Please enter a title."); document.getElementById("videoTitle").focus(); return; }
+  if (!id) { alert("That doesn’t look like a YouTube link. Use youtube.com/watch?v=… or youtu.be/…"); urlInput.classList.add("invalid"); urlInput.focus(); return; }
+  if (state.videos.some(v => v.id === id)) { alert("This video is already in your list."); urlInput.classList.add("invalid"); return; }
+  if (date && !isRealDate(date)) { alert("That date doesn’t exist. Pick a real date or leave it blank."); dateInput.classList.add("invalid"); dateInput.focus(); return; }
+  state.videos.unshift({ id, title, url, subject, chapter, courseIds: [course], date: date || "" });
+  save(state);
+  document.getElementById("videoTitle").value = "";
+  document.getElementById("videoUrl").value = "";
+  document.getElementById("videoChapter").value = "";
+  document.getElementById("videoDate").value = "";
+  renderVideos();
+  renderHome();
+}
+
+// ==================== Rendering: Settings ====================
+function renderSettings() {
+  const el = document.getElementById("settingsContent");
+  if (!el) return;
+  let examsHtml = "";
+  if (state.settings.exams.length === 0) {
+    examsHtml = `<p class="muted small" style="margin-top:0">No exam added yet.</p>`;
+  } else {
+    examsHtml = state.settings.exams.map((ex, i) => `
+      <div class="card" style="padding:12px;margin-bottom:10px;box-shadow:none">
+        <label class="field"><span>Exam name</span>
+          <input class="input" value="${escapeHtml(ex.label)}" data-exam-label="${i}" placeholder="e.g. JEE Main 2027 Session 1">
+        </label>
+        <label class="field" style="margin-bottom:0"><span>Exam date</span>
+          <input class="input" type="date" value="${escapeHtml(ex.date)}" data-exam-date="${i}">
+        </label>
+        <div style="margin-top:10px"><button class="btn small danger" type="button" data-remove-exam="${i}">Remove</button></div>
+      </div>`).join("");
+  }
+  const saveBar = `<div class="card save-bar">
+      <div>
+        <strong style="font-size:13px">Changes save automatically</strong>
+        <div class="muted small">Theme, target and exam dates apply as you edit.</div>
+      </div>
+    </div>`;
+
+  el.innerHTML = `
+    <section class="card">
+      <h2>Appearance</h2>
+      <p class="card-sub">Choose how the app looks.</p>
+      <label class="field" style="margin:0">
+        <span>Theme</span>
+        <select class="select" id="settingTheme">
+          <option value="system"${state.settings.theme === "system" ? " selected" : ""}>System (automatic)</option>
+          <option value="light"${state.settings.theme === "light" ? " selected" : ""}>Light</option>
+          <option value="dark"${state.settings.theme === "dark" ? " selected" : ""}>Dark</option>
+        </select>
+      </label>
+    </section>
+    <section class="card">
+      <h2>Study target</h2>
+      <p class="card-sub">How much you want to study each day.</p>
+      <label class="field">
+        <span>Daily target (minutes)</span>
+        <input class="input" type="number" min="5" max="600" id="settingTarget" value="${state.settings.dailyTargetMinutes}">
+        <div class="hint">Example: 180 = 3 hours. You can change this anytime.</div>
+      </label>
+    </section>
+    <section class="card">
+      <h2>Exam dates</h2>
+      <p class="card-sub">These show the countdown on Home.</p>
+      ${examsHtml}
+      <button class="btn" id="addExamBtn" type="button">+ Add exam</button>
+    </section>
+    <section class="card">
+      <h2>Your data</h2>
+      <p class="card-sub">Save a copy of your data or bring it back.</p>
+      <div class="row">
+        <button class="btn" id="exportBtn" type="button">Download backup</button>
+        <button class="btn" id="importBtn" type="button">Import backup</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+      </div>
+      <p class="hint">Backup is a file on your device. Import replaces current data on this device.</p>
+    </section>
+    ${saveBar}
+  `;
+  // bind exam inputs
+  el.querySelectorAll("[data-exam-label]").forEach(inp => inp.addEventListener("input", () => {
+    state.settings.exams[Number(inp.dataset.examLabel)].label = inp.value;
+    save(state);
+  }));
+  el.querySelectorAll("[data-exam-date]").forEach(inp => inp.addEventListener("input", () => {
+    state.settings.exams[Number(inp.dataset.examDate)].date = inp.value;
+    save(state);
+  }));
+  el.querySelectorAll("[data-remove-exam]").forEach(btn => btn.addEventListener("click", () => {
+    const index = Number(btn.dataset.removeExam);
+    state.settings.exams.splice(index, 1);
+    save(state);
+    renderSettings();
+  }));
+}
+
+// ==================== Settings helpers ====================
+function addExam() {
+  state.settings.exams.push({ id: uid(), label: "", date: new Date().toISOString().slice(0,10) });
+  save(state);
+  renderSettings();
+}
+
+const scheduleAutosave = debounce(() => {
+  state.settings.theme = document.getElementById("settingTheme").value;
+  state.settings.dailyTargetMinutes = clampInt(document.getElementById("settingTarget").value, 5, 600, 180);
+  save(state);
+  applyTheme();
+  renderHome();
+}, 500);
+
+async function saveSettings() {
+  scheduleAutosave();
+}
+
+async function resetSettings() {
+  const ok = await confirmNative("Reset settings?", "Theme, daily target and exam dates go back to their defaults. Your videos are kept.", "Reset settings");
+  if (!ok) return;
+  state.settings = structuredClone(DEFAULT.settings);
+  save(state);
+  applyTheme();
+  renderSettings();
+  renderHome();
+  showToast("Settings reset to defaults.");
+}
+
+// ==================== Backup ====================
+function exportBackup() {
+  const payload = { version: 1, exportedAt: new Date().toISOString(), data: state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "jee-tracker-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup downloaded.");
+}
+
+async function importBackup(file) {
+  const text = await file.text();
+  const payload = JSON.parse(text);
+  const data = payload?.data;
+  if (!data || typeof data !== "object") throw new Error("Not a valid backup");
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  state = load();
+  save(state);
+  applyTheme();
+  renderSettings();
+  renderHome();
+  renderVideos();
+  showToast("Backup imported.");
+}
+
+// ==================== Bind ====================
+function bind() {
+  document.getElementById("menuBtn").addEventListener("click", openDrawer);
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+  document.getElementById("quickSettingsBtn").addEventListener("click", () => showPage("settings"));
+
+  // Generic data-go clicks (bottom nav, drawer links, in-content links)
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-go]");
+    if (!el) return;
+    e.preventDefault();
+    const id = el.dataset.go;
+    if (id) showPage(id);
+  });
+
+  // Course cards (data-course)
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-course]");
+    if (!el) return;
+    e.preventDefault();
+    showCourse(el.dataset.course);
+  });
+
+  // Course back from subject page
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-go-course-back]");
+    if (!el) return;
+    e.preventDefault();
+    if (activeCourseId) showCourse(activeCourseId);
+    else showPage("courses");
+  });
+
+  // Course tabs
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-course-tab]");
+    if (!el) return;
+    e.preventDefault();
+    courseTab = el.dataset.courseTab;
+    renderCoursePage();
+  });
+
+  // Subject open
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-open-subject]");
+    if (!el) return;
+    e.preventDefault();
+    if (activeCourseId) showSubject(activeCourseId, el.dataset.openSubject);
+  });
+
+  // Video thumbnail play (data-play-video)
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-play-video]");
+    if (!el) return;
+    e.preventDefault();
+    const btn = el.closest("[data-play-video]");
+    if (!btn) return;
+    const video = state.videos.find(v => v.id === btn.dataset.playVideo);
+    if (!video) return;
+    openYouTube(video.url);
+  });
+
+  // Settings: theme change
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "settingTheme") {
+      state.settings.theme = e.target.value;
+      applyTheme();
+      save(state);
+    }
+  });
+
+  // Settings: target input
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "settingTarget") {
+      state.settings.dailyTargetMinutes = clampInt(e.target.value, 5, 600, 180);
+      save(state);
+    }
+  });
+
+  // Settings: add exam
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("#addExamBtn");
+    if (el) { addExam(); return; }
+  });
+
+  // Settings: export backup
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("#exportBtn");
+    if (el) { exportBackup(); return; }
+  });
+
+  // Settings: import
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("#importBtn");
+    if (el) { document.getElementById("importFile").click(); return; }
+  });
+
+  // Add video form submit
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "addVideoForm") {
+      e.preventDefault();
+      addVideo();
+    }
+  });
+
+  // Settings: import file change (delegated)
+  document.addEventListener("change", async (e) => {
+    if (e.target && e.target.id === "importFile") {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const ok = await confirmNative("Replace data on this device?", "Importing a backup replaces your videos, target and exam dates with the ones in the file. Export a backup first if you want to keep the current data.", "Import and replace");
+      if (!ok) return;
+      try { await importBackup(file); } catch { alert("That file isn’t a valid backup. Nothing was changed."); }
+    }
+  });
+
+  // Exam inputs (delegated)
+  document.addEventListener("input", (e) => {
+    if (e.target.hasAttribute("data-exam-label")) {
+      const index = Number(e.target.dataset.examLabel);
+      state.settings.exams[index].label = e.target.value;
+      save(state);
+    }
+    if (e.target.hasAttribute("data-exam-date")) {
+      const index = Number(e.target.dataset.examDate);
+      state.settings.exams[index].date = e.target.value;
+      save(state);
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-remove-exam]");
+    if (el) {
+      const index = Number(el.dataset.removeExam);
+      state.settings.exams.splice(index, 1);
+      save(state);
+      renderSettings();
+    }
+  });
+}
+
+// ==================== Init ====================
+applyTheme();
+buildDrawer();
+bind();
+renderHome();
+renderVideos();
+renderSettings();
+renderCourses();
+renderCoursePage(); // populate course tab content (will re-render on navigation)
+showPage("home");

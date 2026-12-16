@@ -1,0 +1,240 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useSettings, writeSettings, store } from "@/lib/store";
+import { defaultSettings, validateSettings } from "@/lib/settings";
+import type { ExamDateSpec, TrackerSettings } from "@/lib/settings";
+import { exportBackup, importBackup } from "@/lib/backup";
+import { parseISODate } from "@/lib/dates";
+import { EmptyState, FieldError, Panel } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { showToast } from "@/lib/toast";
+
+type SaveStatus = "idle" | "saving" | "saved";
+
+/** An exam row only counts once it has a name and a real calendar date. */
+function examProblem(exam: ExamDateSpec): string | null {
+  const label = exam.label.trim();
+  if (!label && !exam.date) return "Add a name and pick a date.";
+  if (!label) return "Add a name for this exam.";
+  if (!exam.date) return "Pick the exam date.";
+  if (!parseISODate(exam.date)) return "That date doesn’t exist. Pick a real date.";
+  return null;
+}
+
+export default function SettingsPage() {
+  const current = useSettings();
+  const [draft, setDraft] = useState<TrackerSettings>(() => validateSettings(current));
+  const [status, setStatus] = useState<SaveStatus>("idle");
+  const [importError, setImportError] = useState<string | null>(null);
+  const [confirmImport, setConfirmImport] = useState<File | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const firstRender = useRef(true);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const incompleteExams = draft.exams.filter((exam) => examProblem(exam) !== null);
+
+  // Autosave: the draft is written half a second after the last edit, so a
+  // forgotten Save can no longer lose a change. Incomplete exam rows are kept
+  // in the draft but left out of storage until they are valid.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setStatus("saving");
+    const timer = window.setTimeout(() => {
+      writeSettings(validateSettings(draft));
+      setStatus("saved");
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [draft]);
+
+  function update(patch: Partial<TrackerSettings>) {
+    setDraft((prev) => ({ ...prev, ...patch }));
+  }
+  function setExam(index: number, patch: Partial<ExamDateSpec>) {
+    setDraft((prev) => ({
+      ...prev,
+      exams: prev.exams.map((exam, i) => (i === index ? { ...exam, ...patch } : exam)),
+    }));
+  }
+  function removeExam(index: number) {
+    setDraft((prev) => ({ ...prev, exams: prev.exams.filter((_, i) => i !== index) }));
+  }
+  function addExam() {
+    const next: ExamDateSpec = { id: `exam_${Date.now()}`, label: "", date: "" };
+    setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
+  }
+  function handleExport() {
+    try {
+      const backup = exportBackup(store);
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "jee-tracker-backup.json";
+      anchor.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded.");
+    } catch {
+      showToast("Couldn’t create the backup file. Try again.", { tone: "warning" });
+    }
+  }
+  async function runImport(file: File) {
+    setImportError(null);
+    try {
+      const text = await file.text();
+      const backup = JSON.parse(text) as unknown;
+      importBackup(store, backup as never);
+      window.location.reload();
+    } catch {
+      setImportError("That file isn’t a JEE Tracker backup. Nothing was changed.");
+    }
+  }
+
+  return (
+    <>
+      <Panel title="Appearance" sub="Choose how the app looks.">
+        <label className="field" style={{ marginBottom: 0 }}>
+          <span>Theme</span>
+          <select className="select" value={draft.theme} onChange={(e) => update({ theme: e.target.value as TrackerSettings["theme"] })}>
+            <option value="system">System (automatic)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </Panel>
+
+      <Panel title="Study target" sub="How much you want to study each day.">
+        <label className="field" style={{ marginBottom: 0 }}>
+          <span>Daily target (minutes)</span>
+          <input
+            className="input"
+            type="number"
+            min={5}
+            max={600}
+            value={draft.dailyTargetMinutes}
+            onChange={(e) => update({ dailyTargetMinutes: Number(e.target.value) })}
+          />
+          <div className="hint">Example: 180 = 3 hours. You can change this anytime.</div>
+          <FieldError>
+            {draft.dailyTargetMinutes < 5 || draft.dailyTargetMinutes > 600
+              ? "Use a target between 5 and 600 minutes; it will be saved as the nearest allowed value."
+              : null}
+          </FieldError>
+        </label>
+      </Panel>
+
+      <Panel title="Exam dates" sub="These show the countdown on Home.">
+        {draft.exams.length === 0 ? (
+          <EmptyState
+            title="No exam added yet"
+            message="Add your first exam to see a countdown on Home."
+            action={{ label: "Add exam", onClick: addExam }}
+          />
+        ) : (
+          draft.exams.map((exam, index) => {
+            const problem = examProblem(exam);
+            return (
+              <div key={exam.id} className="card" style={{ padding: 12, marginBottom: 10, boxShadow: "none" }}>
+                <label className="field">
+                  <span>Exam name</span>
+                  <input
+                    className={`input${problem && !exam.label.trim() ? " invalid" : ""}`}
+                    placeholder="e.g. JEE Main 2027 Session 1"
+                    value={exam.label}
+                    onChange={(e) => setExam(index, { label: e.target.value })}
+                  />
+                </label>
+                <label className="field" style={{ marginBottom: 0 }}>
+                  <span>Exam date</span>
+                  <input
+                    className={`input${problem && exam.label.trim() && !parseISODate(exam.date) ? " invalid" : ""}`}
+                    type="date"
+                    value={exam.date}
+                    onChange={(e) => setExam(index, { date: e.target.value })}
+                  />
+                </label>
+                <FieldError>{problem}</FieldError>
+                <div style={{ marginTop: 10 }}>
+                  <button className="btn small danger" type="button" onClick={() => removeExam(index)}>Remove</button>
+                </div>
+              </div>
+            );
+          })
+        )}
+        {draft.exams.length > 0 ? (
+          <button className="btn" type="button" onClick={addExam}>+ Add exam</button>
+        ) : null}
+        {incompleteExams.length > 0 ? (
+          <p className="hint" role="status">
+            {incompleteExams.length === 1 ? "1 exam isn’t" : `${incompleteExams.length} exams aren’t`} saved
+            yet — finish the highlighted fields.
+          </p>
+        ) : null}
+      </Panel>
+
+      <Panel title="Your data" sub="Save a copy of your data or bring it back.">
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="btn" type="button" onClick={handleExport}>Download backup</button>
+          <button className="btn" type="button" onClick={() => fileInput.current?.click()}>Import backup</button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) setConfirmImport(file);
+            }}
+          />
+        </div>
+        <p className="hint">Backup is a file on your device. Import replaces current data on this device.</p>
+        <FieldError>{importError}</FieldError>
+      </Panel>
+
+      <div className="card save-bar">
+        <div>
+          <strong style={{ fontSize: 13 }}>
+            {status === "saving" ? "Saving…" : status === "saved" ? "All changes saved" : "Changes save automatically"}
+          </strong>
+          <div className="muted small">Theme, target and exam dates apply as you edit.</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="btn small" type="button" onClick={() => setConfirmReset(true)}>Reset to defaults</button>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirmImport !== null}
+        title="Replace data on this device?"
+        message="Importing a backup replaces your videos, target and exam dates with the ones in the file. Export a backup first if you want to keep the current data."
+        confirmLabel="Import and replace"
+        onCancel={() => setConfirmImport(null)}
+        onConfirm={() => {
+          const file = confirmImport;
+          setConfirmImport(null);
+          if (file) void runImport(file);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset settings?"
+        message="Theme, daily target and exam dates go back to their defaults. Your videos are kept."
+        confirmLabel="Reset settings"
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() => {
+          const defaults = defaultSettings();
+          setConfirmReset(false);
+          setDraft(defaults);
+          writeSettings(defaults);
+          setStatus("saved");
+          showToast("Settings reset to defaults.");
+        }}
+      />
+    </>
+  );
+}

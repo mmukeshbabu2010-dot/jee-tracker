@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JEE Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="pageTitle">Home</h1>
+        <div class="topbar-sub">Your JEE study space</div>
+      </div>
+      <button class="icon-btn" id="quickSettingsBtn" aria-label="Open settings" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8.2l-.1-.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a2 2 0 0 0 .2-1.8l-.1-.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1.8.2l.1.1a2 2 0 1 1 2.8 2.8l-.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-.5.2z"/></svg>
+      </button>
+    </header>
+
+    <main class="content">
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div id="homeContent"></div>
+      </section>
+
+      <!-- VIDEOS -->
+      <section class="page" id="page-videos">
+        <div id="videoPageContent"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div id="settingsContent"></div>
+      </section>
+
+      <!-- SYLLABUS -->
+      <section class="page" id="page-syllabus">
+        <div class="card"><h2>Syllabus</h2><p class="sub">Coming in Phase 2.</p><div class="empty">Chapter checklist for Physics, Chemistry, Maths with status, notes, and progress.</div></div>
+      </section>
+
+      <!-- LOGS -->
+      <section class="page" id="page-log">
+        <div class="card"><h2>Study logs</h2><p class="sub">Coming in Phase 2.</p><div class="empty">Daily hours, subject split, streaks, and a Pomodoro timer that saves sessions.</div></div>
+      </section>
+
+      <!-- PYQS -->
+      <section class="page" id="page-pyqs">
+        <div class="card">
+          <h2>PYQs</h2>
+          <div class="empty">Feature yet to come.</div>
+        </div>
+      </section>
+
+      <!-- COURSES -->
+      <section class="page" id="page-courses">
+        <div class="card">
+          <h2>Courses</h2>
+          <p class="sub">Choose your batch.</p>
+          <div id="courseGrid"></div>
+        </div>
+      </section>
+
+      <!-- COURSE DETAIL -->
+      <section class="page" id="page-course">
+        <div id="courseTabContent"></div>
+      </section>
+
+      <!-- SUBJECT DETAIL -->
+      <section class="page" id="page-subject">
+        <div id="subjectVideoList"></div>
+      </section>
+
+      <!-- MOCKS -->
+      <section class="page" id="page-mocks">
+        <div class="card"><h2>Mock tests</h2><p class="sub">Coming in Phase 3.</p><div class="empty">Record mock scores, see trends, and track accuracy.</div></div>
+      </section>
+
+      <!-- PLANNER -->
+      <section class="page" id="page-planner">
+        <div class="card"><h2>Planner</h2><p class="sub">Coming in Phase 4.</p><div class="empty">Weekly plan and revision reminders based on what you studied.</div></div>
+      </section>
+
+      <!-- ERRORS -->
+      <section class="page" id="page-errors">
+        <div class="card"><h2>Mistakes notebook</h2><p class="sub">Coming in Phase 3.</p><div class="empty">Save questions you got wrong and review them before tests.</div></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="page" id="page-about">
+        <div class="card">
+          <h2>About JEE Tracker</h2>
+          <p class="sub">Offline-first JEE study tracker.</p>
+          <p class="muted">Track syllabus, study hours, mock tests, revision, and videos in one place. Your data stays on your device.</p>
+        </div>
+        <div class="card">
+          <h2>Credits</h2>
+          <p class="muted">UI theme inspired by <strong>vruntime-ink-theme</strong> (Vruntime Labs).</p>
+          <p class="muted small">Made for JEE students. Free to use.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-go="home"><span>Home</span></button>
+      <button class="nav-btn" data-go="syllabus"><span>Syllabus</span></button>
+      <button class="nav-btn" data-go="log"><span>Logs</span></button>
+      <button class="nav-btn" data-go="pyqs"><span>PYQs</span></button>
+      <button class="nav-btn" data-go="courses"><span>Courses</span></button>
+    </nav>
+  </div>
+
+  <button class="drawer-backdrop" id="drawerBackdrop" aria-label="Close menu" hidden></button>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="brand"><span class="brand-badge">J</span><span>JEE Tracker</span></div>
+      <button class="icon-btn" id="drawerClose" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="nav-section">Menu</div>
+    <div id="drawerLinks"></div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

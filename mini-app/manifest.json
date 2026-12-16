@@ -1,0 +1,10 @@
+{
+  "manifest_version": 1,
+  "id": "com.vruntime.jeetracker",
+  "name": "JEE Tracker",
+  "version": "1.0.0",
+  "description": "Offline-first JEE study tracker: countdown, daily target, video library, and settings.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "theme_color": "#4f46e5"
+}

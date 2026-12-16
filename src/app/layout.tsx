@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { AppShell } from "@/components/AppShell";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { ThemeApplier } from "@/components/ThemeApplier";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+export const metadata: Metadata = {
+  title: "JEE Tracker",
+  description: "Offline-first JEE study tracker: syllabus, study log, mock tests, planner, revision reminders and weekly reports.",
+  manifest: "/manifest.webmanifest",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#6c2ceb",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <ThemeApplier />
+        <ServiceWorkerRegistrar />
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}
