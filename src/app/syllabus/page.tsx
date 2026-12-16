@@ -6,9 +6,9 @@ import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/dat
 import { Panel } from "@/components/ui";
 
 const SUBJECT_COLORS: Record<string, string> = {
-  Physics: "#5a4bda",
+  Physics: "#2563eb",
   Chemistry: "#ff693d",
-  Mathematics: "#7c3aed",
+  Mathematics: "#059669",
 };
 
 function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
@@ -66,7 +66,7 @@ export default function SyllabusPage() {
   const [active, setActive] = useState<SyllabusSubject["name"]>("Physics");
   const [classLevel, setClassLevel] = useState<SyllabusClassLevel | "all">("all");
   const subject = SYLLABUS.find((s) => s.name === active) ?? SYLLABUS[0];
-  const color = SUBJECT_COLORS[subject.name] || "#5a4bda";
+  const color = SUBJECT_COLORS[subject.name] || "#1d4ed8";
   const chapters = subject.chapters.filter((c) => classLevel === "all" || c.classLevel === classLevel);
   const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
   const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);

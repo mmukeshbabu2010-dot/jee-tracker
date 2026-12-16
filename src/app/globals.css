@@ -268,7 +268,7 @@
   --muted: #5b6570;
   --line: #e6e8ec;
   --line-strong: #d3d7de;
-  --accent: #3b5bdb;
+  --accent: #1d4ed8;
   --accent-hover: #2f4cc4;
   --accent-soft: rgba(59, 91, 219, 0.1);
   --accent-ring: rgba(59, 91, 219, 0.35);
@@ -1097,45 +1097,45 @@ table.table th {
 /* ================= JEE Tracker Brand Colors (PW/Vedantu/Allen/Byjus inspired) ================= */
 :root {
   --bg: #ffffff;
-  --accent: #5a4bda;
-  --accent-hover: #4a3cb0;
-  --accent-soft: #e8d8f5;
-  --accent-ring: rgba(90, 75, 218, 0.28);
-  --physics: #5a4bda;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #dbeafe;
+  --accent-ring: rgba(29, 78, 216, 0.28);
+  --physics: #2563eb;
   --chemistry: #ff693d;
-  --mathematics: #7c3aed;
+  --mathematics: #059669;
   --common: #facc15;
   --neutral: #546e7a;
-  --hero-bg: #e8d8f5;
+  --hero-bg: #dbeafe;
   --surface: #f8f9fa;
   --surface-dark: #121212;
 }
 [data-theme="dark"] {
   --bg: #121212;
-  --accent: #5a4bda;
-  --accent-hover: #4a3cb0;
-  --accent-soft: #1e1e2f;
-  --accent-ring: rgba(90, 75, 218, 0.45);
-  --physics: #5a4bda;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #1e2a45;
+  --accent-ring: rgba(29, 78, 216, 0.45);
+  --physics: #2563eb;
   --chemistry: #ff693d;
-  --mathematics: #7c3aed;
+  --mathematics: #059669;
   --common: #facc15;
   --neutral: #9ca3af;
-  --hero-bg: #1e1e2f;
-  --surface: #1e1e2f;
+  --hero-bg: #152238;
+  --surface: #1e2a45;
 }
 
 /* Subject slug class mapping (matches markup: subject-physics, subject-chemistry, etc.) */
-.subject-physics { --subject: #5a4bda; }
+.subject-physics { --subject: #2563eb; }
 .subject-chemistry { --subject: #ff693d; }
-.subject-mathematics { --subject: #7c3aed; }
+.subject-mathematics { --subject: #059669; }
 .subject-common { --subject: #facc15; }
-.video-card.subject-physics { border-left-color: #5a4bda; }
+.video-card.subject-physics { border-left-color: #2563eb; }
 .video-card.subject-chemistry { border-left-color: #ff693d; }
-.video-card.subject-mathematics { border-left-color: #7c3aed; }
+.video-card.subject-mathematics { border-left-color: #059669; }
 .video-card.subject-common { border-left-color: #facc15; }
 
 .course-subject { border-left: 4px solid var(--subject, var(--accent)); }
-.course-subject .subject-icon { background: color-mix(in srgb, var(--subject, #5a4bda) 14%, var(--surface, #fff)); color: var(--subject, #5a4bda); }
-.course-subject .course-cta { color: var(--subject, #5a4bda); }
-.subject-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--subject, #5a4bda) 13%, var(--surface, #fff)); color: var(--subject, #5a4bda); }
+.course-subject .subject-icon { background: color-mix(in srgb, var(--subject, #2563eb) 14%, var(--surface, #fff)); color: var(--subject, #2563eb); }
+.course-subject .course-cta { color: var(--subject, #2563eb); }
+.subject-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--subject, #2563eb) 13%, var(--surface, #fff)); color: var(--subject, #2563eb); }

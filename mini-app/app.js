@@ -16,7 +16,7 @@ const DEFAULT = {
 
 const NAV = [
   { id: "home", label: "Home" },
-  { id: "syllabus", label: "Syllabus", phase: "Phase 2" },
+  { id: "syllabus", label: "Syllabus" },
   { id: "log", label: "Logs", phase: "Phase 2" },
   { id: "pyqs", label: "PYQs" },
   { id: "courses", label: "Courses" },
@@ -455,7 +455,7 @@ function renderHome() {
   const statExams = String(exams.length);
   const stats = `
   <div class="stat-grid">
-    <div class="stat-card" style="--stat-color: #5a4bda;">
+    <div class="stat-card" style="--stat-color: #1d4ed8;">
       <p class="stat-label">Daily target</p>
       <p class="stat-num">${escapeHtml(statTarget)}</p>
     </div>
@@ -463,7 +463,7 @@ function renderHome() {
       <p class="stat-label">Videos saved</p>
       <p class="stat-num">${escapeHtml(statVideos)}</p>
     </div>
-    <div class="stat-card" style="--stat-color: #7c3aed;">
+    <div class="stat-card" style="--stat-color: #059669;">
       <p class="stat-label">Exams</p>
       <p class="stat-num">${escapeHtml(statExams)}</p>
     </div>
@@ -515,7 +515,7 @@ function renderHome() {
 }
 
 // ==================== Rendering: Syllabus ====================
-const SYLLABUS_COLORS = { Physics: "#5a4bda", Chemistry: "#ff693d", Mathematics: "#7c3aed" };
+const SYLLABUS_COLORS = { Physics: "#2563eb", Chemistry: "#ff693d", Mathematics: "#059669" };
 
 function renderSyllabus() {
   const el = document.getElementById("syllabusContent");
@@ -523,7 +523,7 @@ function renderSyllabus() {
   const meta = window.SYLLABUS_META;
   if (!el || !data) return;
   const subject = data.find(s => s.name === syllabusSubject) || data[0];
-  const color = SYLLABUS_COLORS[subject.name] || "#5a4bda";
+  const color = SYLLABUS_COLORS[subject.name] || "#1d4ed8";
   const chapters = subject.chapters.filter(c => syllabusClass === "all" || c.classLevel === syllabusClass);
   const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
   const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);

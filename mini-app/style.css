@@ -1097,16 +1097,16 @@ table.table th {
 
 :root {
   --bg: #ffffff;
-  --accent: #5a4bda;
-  --accent-hover: #4a3cb0;
-  --accent-soft: #e8d8f5;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #dbeafe;
   --accent-ring: rgba(90, 75, 218, 0.28);
-  --physics: #5a4bda;
+  --physics: #2563eb;
   --chemistry: #ff693d;
-  --mathematics: #7c3aed;
+  --mathematics: #059669;
   --common: #facc15;
   --neutral: #546e7a;
-  --hero-bg: #e8d8f5;
+  --hero-bg: #dbeafe;
   --surface: #f8f9fa;
   --surface-dark: #121212;
 }
@@ -1114,17 +1114,17 @@ table.table th {
 /* Dark theme */
 [data-theme="dark"] {
   --bg: #121212;
-  --accent: #5a4bda;
-  --accent-hover: #4a3cb0;
-  --accent-soft: #1e1e2f;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #1e2a45;
   --accent-ring: rgba(90, 75, 218, 0.45);
-  --physics: #5a4bda;
+  --physics: #2563eb;
   --chemistry: #ff693d;
-  --mathematics: #7c3aed;
+  --mathematics: #059669;
   --common: #facc15;
   --neutral: #9ca3af;
-  --hero-bg: #1e1e2f;
-  --surface: #1e1e2f;
+  --hero-bg: #152238;
+  --surface: #1e2a45;
 }
 
 /* Links and basic text */
@@ -1172,11 +1172,11 @@ a { color: var(--accent); }
 
 /* Course tiles */
 .course-tile { border-top: 5px solid var(--accent); }
-.course-tile.tile-2027 { border-top-color: #5a4bda; }
+.course-tile.tile-2027 { border-top-color: #2563eb; }
 .course-tile.tile-2028 { border-top-color: #f43f5e; }
-.course-tile.tile-2027 .chip { background: #e8d8f5; color: #5a4bda; border-color: transparent; }
+.course-tile.tile-2027 .chip { background: #dbeafe; color: #2563eb; border-color: transparent; }
 .course-tile.tile-2028 .chip { background: #fef2f3; color: #e11d48; border-color: transparent; }
-[data-theme="dark"] .course-tile.tile-2027 .chip { background: #1e1e2f; color: #5a4bda; }
+[data-theme="dark"] .course-tile.tile-2027 .chip { background: #1e1e2f; color: #2563eb; }
 [data-theme="dark"] .course-tile.tile-2028 .chip { background: #3a1f2b; color: #fda4af; }
 .course-tile .tile-cta { color: var(--accent); }
 .course-tile.tile-2028 .tile-cta { color: #e11d48; }
@@ -1217,13 +1217,13 @@ table.table th { background: var(--accent-soft); }
 
 /* Physics cards use royal blue accent */
 .physics .subject-icon { 
-  --subject: #5a4bda; 
-  background: color-mix(in srgb, #5a4bda 14%, var(--surface)); 
+  --subject: #2563eb; 
+  background: color-mix(in srgb, #2563eb 14%, var(--surface)); 
 }
-.physics .video-card { border-left-color: #5a4bda; }
+.physics .video-card { border-left-color: #2563eb; }
 .physics .subject-chip { 
-  --subject: #5a4bda; 
-  background: color-mix(in srgb, #5a4bda 13%, var(--surface)); 
+  --subject: #2563eb; 
+  background: color-mix(in srgb, #2563eb 13%, var(--surface)); 
 }
 
 /* Chemistry cards use Vedantu orange */
@@ -1239,13 +1239,13 @@ table.table th { background: var(--accent-soft); }
 
 /* Mathematics cards use violet */
 .mathematics .subject-icon { 
-  --subject: #7c3aed; 
-  background: color-mix(in srgb, #7c3aed 14%, var(--surface)); 
+  --subject: #059669; 
+  background: color-mix(in srgb, #059669 14%, var(--surface)); 
 }
-.mathematics .video-card { border-left-color: #7c3aed; }
+.mathematics .video-card { border-left-color: #059669; }
 .mathematics .subject-chip { 
-  --subject: #7c3aed; 
-  background: color-mix(in srgb, #7c3aed 13%, var(--surface)); 
+  --subject: #059669; 
+  background: color-mix(in srgb, #059669 13%, var(--surface)); 
 }
 
 /* Common cards use yellow */
@@ -1260,14 +1260,14 @@ table.table th { background: var(--accent-soft); }
 }
 
 /* Course tile specific colours */
-.course-tile.physics .chip { background: #e8d8f5; color: #5a4bda; }
+.course-tile.physics .chip { background: #dbeafe; color: #2563eb; }
 .course-tile.chemistry .chip { background: #fffef7; color: #ff693d; }
-.course-tile.mathematics .chip { background: #f3e8ff; color: #7c3aed; }
+.course-tile.mathematics .chip { background: #f3e8ff; color: #059669; }
 .course-tile.common .chip { background: #faf089; color: #facc15; }
 
-[data-theme="dark"] .course-tile.physics .chip { background: #1e1e2f; color: #5a4bda; }
+[data-theme="dark"] .course-tile.physics .chip { background: #1e1e2f; color: #2563eb; }
 [data-theme="dark"] .course-tile.chemistry .chip { background: #3a1f2b; color: #ff693d; }
-[data-theme="dark"] .course-tile.mathematics .chip { background: #2c1a3e; color: #7c3aed; }
+[data-theme="dark"] .course-tile.mathematics .chip { background: #2c1a3e; color: #059669; }
 [data-theme="dark"] .course-tile.common .chip { background: #4a3d0a; color: #facc15; }
 
 /* ================= Progress / Common States ================= */
@@ -1279,26 +1279,26 @@ table.table th { background: var(--accent-soft); }
 /* ================= Dark Mode improvements ================= */
 [data-theme="dark"] {
   --bg: #121212;
-  --accent: #5a4bda;
-  --accent-hover: #4a3cb0;
-  --accent-soft: #1e1e2f;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #1e2a45;
   --accent-ring: rgba(90, 75, 218, 0.45);
-  --physics: #5a4bda;
+  --physics: #2563eb;
   --chemistry: #ff693d;
-  --mathematics: #7c3aed;
+  --mathematics: #059669;
   --common: #facc15;
   --neutral: #9ca3af;
-  --hero-bg: #1e1e2f;
-  --surface: #1e1e2f;
+  --hero-bg: #152238;
+  --surface: #1e2a45;
   --surface-alt: #2a2a3a;
 }
 
 /* Ensure text readability on dark backgrounds */
-[data-theme="dark"] a { color: #a78bfa; }
+[data-theme="dark"] a { color: #93c5fd; }
 [data-theme="dark"] .nav-item { color: #f4f4f5; }
-[data-theme="dark"] .nav-item:hover { color: #5a4bda; }
+[data-theme="dark"] .nav-item:hover { color: #2563eb; }
 [data-theme="dark"] .btn.primary { color: #f4f4f5; }
-[data-theme="dark"] .btn.primary:hover { color: #8b5cf6; }
+[data-theme="dark"] .btn.primary:hover { color: #60a5fa; }
 /* ================= Missing structural styles (from web app design) ================= */
 
 .app {
@@ -1367,9 +1367,9 @@ table.table th { background: var(--accent-soft); }
 }
 
 .nav-btn.active {
-  color: var(--accent, #5a4bda);
-  border-top-color: var(--accent, #5a4bda);
-  background: var(--accent-soft, #e8d8f5);
+  color: var(--accent, #2563eb);
+  border-top-color: var(--accent, #2563eb);
+  background: var(--accent-soft, #dbeafe);
 }
 
 .phase {
@@ -1489,12 +1489,12 @@ table.table th { background: var(--accent-soft); }
   color: var(--ink, #111827);
   text-decoration: none;
 }
-.drawer-link.active { background: var(--accent-soft, #e8d8f5); color: var(--accent, #5a4bda); }
+.drawer-link.active { background: var(--accent-soft, #dbeafe); color: var(--accent, #2563eb); }
 
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .brand-badge {
   width: 28px; height: 28px; border-radius: 8px;
-  background: var(--accent, #5a4bda); color: #fff;
+  background: var(--accent, #2563eb); color: #fff;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 700;
 }
@@ -1549,7 +1549,7 @@ table.table th { background: var(--accent-soft); }
 
 .tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
 .tab-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line, #e5e7eb); background: var(--surface, #fff); color: var(--ink, #111827); font-size: 13px; cursor: pointer; }
-.tab-btn.active { background: var(--accent, #5a4bda); color: #fff; border-color: var(--accent, #5a4bda); }
+.tab-btn.active { background: var(--accent, #2563eb); color: #fff; border-color: var(--accent, #2563eb); }
 
 .empty-state { padding: 20px; text-align: center; }
 .empty-state .empty-glyph { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 20px; }
@@ -1564,14 +1564,14 @@ table.table th { background: var(--accent-soft); }
 
 
 /* Subject color mapping by slug class (matches web app markup: subject-physics etc.) */
-.subject-physics { --subject: #5a4bda; }
+.subject-physics { --subject: #2563eb; }
 .subject-chemistry { --subject: #ff693d; }
-.subject-mathematics { --subject: #7c3aed; }
+.subject-mathematics { --subject: #059669; }
 .subject-common { --subject: #facc15; }
 
 .course-subject.subject-physics .subject-icon,
 .video-card.subject-physics .subject-chip,
-.subject-chip.subject-physics { --subject: #5a4bda; }
+.subject-chip.subject-physics { --subject: #2563eb; }
 
 .course-subject.subject-chemistry .subject-icon,
 .video-card.subject-chemistry .subject-chip,
@@ -1579,18 +1579,18 @@ table.table th { background: var(--accent-soft); }
 
 .course-subject.subject-mathematics .subject-icon,
 .video-card.subject-mathematics .subject-chip,
-.subject-chip.subject-mathematics { --subject: #7c3aed; }
+.subject-chip.subject-mathematics { --subject: #059669; }
 
 .course-subject.subject-common .subject-icon,
 .video-card.subject-common .subject-chip,
 .subject-chip.subject-common { --subject: #facc15; }
 
 /* Make course-subject border and icon use --subject */
-.course-subject { border-left: 4px solid var(--subject, var(--accent, #5a4bda)); }
-.course-subject .subject-icon { background: color-mix(in srgb, var(--subject, #5a4bda) 14%, var(--surface, #fff)); color: var(--subject, #5a4bda); }
-.course-subject .course-cta { color: var(--subject, #5a4bda); }
-.video-card.subject-physics { border-left-color: #5a4bda; }
+.course-subject { border-left: 4px solid var(--subject, var(--accent, #2563eb)); }
+.course-subject .subject-icon { background: color-mix(in srgb, var(--subject, #2563eb) 14%, var(--surface, #fff)); color: var(--subject, #2563eb); }
+.course-subject .course-cta { color: var(--subject, #2563eb); }
+.video-card.subject-physics { border-left-color: #2563eb; }
 .video-card.subject-chemistry { border-left-color: #ff693d; }
-.video-card.subject-mathematics { border-left-color: #7c3aed; }
+.video-card.subject-mathematics { border-left-color: #059669; }
 .video-card.subject-common { border-left-color: #facc15; }
-.subject-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--subject, #5a4bda) 13%, var(--surface, #fff)); color: var(--subject, #5a4bda); }
+.subject-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--subject, #2563eb) 13%, var(--surface, #fff)); color: var(--subject, #2563eb); }

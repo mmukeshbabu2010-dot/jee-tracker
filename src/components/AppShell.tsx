@@ -13,7 +13,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/syllabus", label: "Syllabus", phase: "Phase 2" },
+  { href: "/syllabus", label: "Syllabus" },
   { href: "/log", label: "Logs", phase: "Phase 2" },
   { href: "/pyqs", label: "PYQs" },
   { href: "/courses", label: "Courses" },

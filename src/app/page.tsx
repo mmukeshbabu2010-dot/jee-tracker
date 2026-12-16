@@ -49,11 +49,11 @@ export default function HomePage() {
       )}
 
       <div className="stat-grid">
-        <div className="stat-card" style={{ "--stat-color": "#6c2ceb" } as React.CSSProperties}>
+        <div className="stat-card" style={{ "--stat-color": "#1d4ed8" } as React.CSSProperties}>
           <p className="stat-label">Daily target</p>
           <p className="stat-num">{formatMinutes(settings.dailyTargetMinutes)}</p>
         </div>
-        <div className="stat-card" style={{ "--stat-color": "#ec4899" } as React.CSSProperties}>
+        <div className="stat-card" style={{ "--stat-color": "#ff693d" } as React.CSSProperties}>
           <p className="stat-label">Videos saved</p>
           <p className="stat-num">{videos.length}</p>
         </div>
@@ -94,7 +94,7 @@ export default function HomePage() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Link className="btn primary" href="/videos">Open videos</Link>
           <Link className="btn" href="/courses">Courses</Link>
-          <Link className="btn" href="/syllabus">Syllabus (Phase 2)</Link>
+          <Link className="btn" href="/syllabus">Syllabus</Link>
           <Link className="btn" href="/log">Study log (Phase 2)</Link>
         </div>
       </Panel>
