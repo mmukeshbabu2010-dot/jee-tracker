@@ -59,6 +59,8 @@ const COURSES = {
 let activeCourseId = null;
 let activeSubjectId = null;
 let courseTab = "subjects";
+let syllabusSubject = "Physics";
+const syllabusOpen = {};
 
 function videosForCourse(courseId) {
   return state.videos.filter(v => Array.isArray(v.courseIds) && v.courseIds.includes(courseId));
@@ -391,6 +393,7 @@ function showPage(id) {
   if (id === "home") renderHome();
   if (id === "videos") renderVideos();
   if (id === "settings") renderSettings();
+  if (id === "syllabus") renderSyllabus();
   if (id === "course") renderCoursePage();
   if (id === "subject") renderSubjectPage();
 }
@@ -508,6 +511,69 @@ function renderHome() {
   el.querySelectorAll("[data-go]").forEach(a => {
     a.addEventListener("click", (e)=>{ e.preventDefault(); showPage(a.dataset.go); });
   });
+}
+
+// ==================== Rendering: Syllabus ====================
+const SYLLABUS_COLORS = { Physics: "#5a4bda", Chemistry: "#ff693d", Mathematics: "#7c3aed" };
+
+function renderSyllabus() {
+  const el = document.getElementById("syllabusContent");
+  const data = window.SYLLABUS;
+  const meta = window.SYLLABUS_META;
+  if (!el || !data) return;
+  const subject = data.find(s => s.name === syllabusSubject) || data[0];
+  const color = SYLLABUS_COLORS[subject.name] || "#5a4bda";
+  const totalTopics = subject.chapters.reduce((n, c) => n + c.topics.length, 0);
+  const totalSubtopics = subject.chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
+
+  const tabs = `<div class="tabs" role="tablist" aria-label="Syllabus subject">
+    ${data.map(s => `<button type="button" role="tab" aria-selected="${s.name === subject.name}" class="tab-btn${s.name === subject.name ? " active" : ""}" data-syllabus-subject="${escapeHtml(s.name)}" style="${s.name === subject.name ? `background:${SYLLABUS_COLORS[s.name]};border-color:${SYLLABUS_COLORS[s.name]}` : ""}">${escapeHtml(s.name)}</button>`).join("")}
+  </div>`;
+
+  const chapters = subject.chapters.map(ch => {
+    const open = Boolean(syllabusOpen[subject.name + ":" + ch.id]);
+    const subCount = ch.topics.reduce((n, t) => n + t.subtopics.length, 0);
+    return `<div class="card" style="padding:0;overflow:hidden">
+      <button type="button" class="syllabus-chapter" data-syllabus-chapter="${escapeHtml(ch.id)}" aria-expanded="${open}" style="width:100%;text-align:left;padding:14px 16px;background:transparent;border:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+            <span class="subject-chip" style="--subject:${color}">${escapeHtml(ch.id)}</span>
+            <strong style="font-size:15px">${escapeHtml(ch.name)}</strong>
+          </div>
+          <div class="muted small">${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"} · ${subCount} subtopic${subCount === 1 ? "" : "s"}</div>
+          ${ch.note ? `<div class="muted small" style="margin-top:6px">${escapeHtml(ch.note)}</div>` : ""}
+        </div>
+        <span aria-hidden="true" style="color:${color};font-size:18px;line-height:1;margin-top:2px">${open ? "−" : "+"}</span>
+      </button>
+      ${open ? `<div style="padding:0 16px 14px;border-top:1px solid var(--line,#e5e7eb)">
+        ${ch.topics.map(t => `<div style="margin-top:12px">
+          <div style="font-weight:600;font-size:14px;margin-bottom:6px">${escapeHtml(t.name)}</div>
+          <ul style="margin:0;padding-left:18px;color:var(--muted,#6b7280);font-size:13px;line-height:1.7">
+            ${t.subtopics.map(st => `<li>${escapeHtml(st)}</li>`).join("")}
+          </ul>
+        </div>`).join("")}
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  el.innerHTML = `<section class="card">
+      <h2>Syllabus</h2>
+      <p class="card-sub">JEE Main 2028 — Class 11 PCM (${escapeHtml(meta ? meta.status : "provisional")}).</p>
+      <p class="muted small" style="margin-top:0">${escapeHtml(meta ? meta.note : "")}</p>
+      ${tabs}
+      <div class="muted small"><strong style="color:${color}">${escapeHtml(subject.name)}</strong> · ${subject.chapters.length} chapters · ${totalTopics} topics · ${totalSubtopics} subtopics</div>
+    </section>
+    ${chapters}`;
+
+  el.querySelectorAll("[data-syllabus-subject]").forEach(btn => btn.addEventListener("click", () => {
+    syllabusSubject = btn.dataset.syllabusSubject;
+    renderSyllabus();
+  }));
+  el.querySelectorAll("[data-syllabus-chapter]").forEach(btn => btn.addEventListener("click", () => {
+    const key = subject.name + ":" + btn.dataset.syllabusChapter;
+    syllabusOpen[key] = !syllabusOpen[key];
+    renderSyllabus();
+  }));
 }
 
 // ==================== Rendering: Courses ====================
@@ -934,4 +1000,5 @@ renderVideos();
 renderSettings();
 renderCourses();
 renderCoursePage(); // populate course tab content (will re-render on navigation)
+renderSyllabus();
 showPage("home");
