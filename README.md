@@ -1,46 +1,63 @@
 # JEE Tracker
 
-Offline-first JEE study tracker with two clients that share the same product structure:
+An offline-first JEE study tracker with two lightweight clients:
 
-- **Web app (Next.js)** — root of this repo (`src/`, `public/`, etc.)
-- **Mini app (AntiGem/plain HTML)** — [`mini-app/`](./mini-app/) (`index.html`, `style.css`, `app.js`, `manifest.json`)
+- **Web app** — Next.js application in the repository root.
+- **Mini app** — standalone HTML, CSS and JavaScript client in `mini-app/`, designed to run as an AntiGem mini app or from a static file server.
 
-Both include: Home (exam countdown + stats), Courses (JEE 2027 / JEE 2028 → Subjects → Videos), Schedule (date-wise), Notices (empty state), PYQs placeholder, Videos library, and Settings (theme/target/exams/backup).
-
-## What's in this repo
+## Repository structure
 
 ```text
 .
-├── src/                    # Next.js web app (App Router)
-├── public/                 # web static assets (manifest, icons, sw)
-├── mini-app/               # AntiGem/HTML mini app (standalone)
-│   ├── index.html
-│   ├── app.js
-│   ├── style.css
-│   ├── manifest.json
-│   └── thumbs/             # bundled video thumbnails (offline)
+├── src/                  # Next.js web application
+├── public/               # Static assets and PWA files
+├── mini-app/             # Standalone HTML/CSS/JS client
 ├── docs/
 │   └── syllabus/
-│       └── jee-main-2028-class-11-pcm.md   # JEE 2028 Class 11 PCM syllabus reference
-├── tests/                  # Vitest tests
+│       ├── README.md
+│       ├── class-11/
+│       │   ├── Physics/syllabus.md
+│       │   ├── Chemistry/syllabus.md
+│       │   └── Mathematics/syllabus.md
+│       └── class-12/
+│           ├── Physics/syllabus.md
+│           ├── Chemistry/syllabus.md
+│           └── Mathematics/syllabus.md
+├── tests/                # Vitest tests
 ├── package.json
 └── pnpm-lock.yaml
 ```
 
-## Web app (Next.js)
+## Syllabus reference
+
+The subject-wise JEE Main planning documents are maintained separately from the app's runtime data:
+
+- [Syllabus documentation and tracking conventions](docs/syllabus/README.md)
+- [Class 11 Physics](docs/syllabus/class-11/Physics/syllabus.md) · [Chemistry](docs/syllabus/class-11/Chemistry/syllabus.md) · [Mathematics](docs/syllabus/class-11/Mathematics/syllabus.md)
+- [Class 12 Physics](docs/syllabus/class-12/Physics/syllabus.md) · [Chemistry](docs/syllabus/class-12/Chemistry/syllabus.md) · [Mathematics](docs/syllabus/class-12/Mathematics/syllabus.md)
+
+**Syllabus status:** These Class 11/Class 12 files are a provisional study-planning split based on the combined JEE Main syllabus reference. NTA does not publish a separate official Class 11/Class 12 split. Do not treat this mapping as the official JEE Main 2028 syllabus; verify the final scope against the NTA notification when it is released.
+
+The Markdown files are documentation/reference material. They are not yet the live data source for syllabus progress in either client.
+
+## Web app
 
 ### Requirements
+
 - Node.js 20+
 - pnpm
 
 ### Run locally
+
 ```bash
 pnpm install
 pnpm dev
 ```
-Open the local URL shown by Next.js.
+
+Open the local URL printed by Next.js.
 
 ### Checks
+
 ```bash
 pnpm typecheck
 pnpm lint
@@ -48,46 +65,27 @@ pnpm test
 pnpm build --webpack
 ```
 
-### Notes
-- Static-export friendly Next.js setup (`output: "export"`).
-- Data is stored locally in the browser (localStorage). No backend required.
-- Videos are curated in `src/data/seed-videos.ts` and can also be added from the Videos page (saved locally).
+Use the scripts declared in `package.json` as the source of truth if command names change.
 
-## Mini app (`mini-app/`)
+## Mini app
 
-The mini app is a plain HTML/CSS/JS app with an AntiGem `manifest.json`.
-
-- **Entry:** `mini-app/index.html`
-- **Manifest:** `mini-app/manifest.json` (id: `com.vruntime.jeetracker`)
-- **Data:** stored locally on device (localStorage)
-- **Thumbnails:** bundled in `mini-app/thumbs/` so curated video posters work offline
-- **Video playback:** opens YouTube externally (mini-app WebView CSP blocks in-app YouTube embeds)
-
-To use it as an AntiGem mini app, place/copy the `mini-app/` folder as a mini app project (folder name/id matching the manifest) and open it in AntiGem. You can also serve the folder with any static file server to preview in a browser:
+The standalone client is in `mini-app/`. To preview it with Python's static server:
 
 ```bash
 cd mini-app
 python3 -m http.server 8899 --bind 127.0.0.1
-# open http://127.0.0.1:8899/index.html
 ```
 
-## Features / structure
+Then open `http://127.0.0.1:8899/` in a browser. For AntiGem, add or copy the `mini-app/` folder as a mini-app project and keep its manifest alongside the entry point.
 
-- **Bottom nav:** Home, Syllabus, Logs, PYQs, Courses
-- **Courses:** JEE 2027, JEE 2028
-- **Subjects:** Physics, Chemistry, Mathematics, Common
-- **Course flow:** Course → Subject → Videos (with thumbnails, chapter/date metadata)
-- **Schedule:** date-wise (from video upload dates)
-- **Notices:** empty state
-- **Brand color mapping:** Physics `#5A4BDA`, Chemistry `#FF693D`, Mathematics `#7C3AED`, Common `#FACC15`
+## Data and privacy
 
-## Existing syllabus doc
+The current clients store learner data locally in the browser/device. Review the relevant app settings and backup/restore flow before clearing browser or app storage. No hosted account or backend is required by the current local-first setup.
 
-The repo already includes a reference syllabus document:
-- [`docs/syllabus/jee-main-2028-class-11-pcm.md`](./docs/syllabus/jee-main-2028-class-11-pcm.md)
+## Project status
 
-It can be used as the source/reference for building the Syllabus tracker (Phase 2).
+This repository is a work in progress. Some areas, including the syllabus tracker experience, may still be placeholders; the presence of syllabus reference documents does not mean the tracker UI or progress persistence is complete.
 
 ## License / status
 
-Personal project / work-in-progress.
+Personal project / work in progress. Add a license before redistributing the project.
