@@ -60,6 +60,7 @@ let activeCourseId = null;
 let activeSubjectId = null;
 let courseTab = "subjects";
 let syllabusSubject = "Physics";
+let syllabusClass = "all";
 const syllabusOpen = {};
 
 function videosForCourse(courseId) {
@@ -523,14 +524,19 @@ function renderSyllabus() {
   if (!el || !data) return;
   const subject = data.find(s => s.name === syllabusSubject) || data[0];
   const color = SYLLABUS_COLORS[subject.name] || "#5a4bda";
-  const totalTopics = subject.chapters.reduce((n, c) => n + c.topics.length, 0);
-  const totalSubtopics = subject.chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
+  const chapters = subject.chapters.filter(c => syllabusClass === "all" || c.classLevel === syllabusClass);
+  const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
+  const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
 
-  const tabs = `<div class="tabs" role="tablist" aria-label="Syllabus subject">
+  const subjectTabs = `<div class="tabs" role="tablist" aria-label="Syllabus subject">
     ${data.map(s => `<button type="button" role="tab" aria-selected="${s.name === subject.name}" class="tab-btn${s.name === subject.name ? " active" : ""}" data-syllabus-subject="${escapeHtml(s.name)}" style="${s.name === subject.name ? `background:${SYLLABUS_COLORS[s.name]};border-color:${SYLLABUS_COLORS[s.name]}` : ""}">${escapeHtml(s.name)}</button>`).join("")}
   </div>`;
 
-  const chapters = subject.chapters.map(ch => {
+  const classTabs = `<div class="tabs" role="tablist" aria-label="Class level">
+    ${["all", "11", "12"].map(level => `<button type="button" role="tab" aria-selected="${syllabusClass === level}" class="tab-btn${syllabusClass === level ? " active" : ""}" data-syllabus-class="${level}">${level === "all" ? "All classes" : "Class " + level}</button>`).join("")}
+  </div>`;
+
+  const chapterCards = chapters.map(ch => {
     const open = Boolean(syllabusOpen[subject.name + ":" + ch.id]);
     const subCount = ch.topics.reduce((n, t) => n + t.subtopics.length, 0);
     return `<div class="card" style="padding:0;overflow:hidden">
@@ -558,15 +564,20 @@ function renderSyllabus() {
 
   el.innerHTML = `<section class="card">
       <h2>Syllabus</h2>
-      <p class="card-sub">JEE Main 2028 — Class 11 PCM (${escapeHtml(meta ? meta.status : "provisional")}).</p>
+      <p class="card-sub">JEE Main 2028 — PCM (${escapeHtml(meta ? meta.status : "provisional")}).</p>
       <p class="muted small" style="margin-top:0">${escapeHtml(meta ? meta.note : "")}</p>
-      ${tabs}
-      <div class="muted small"><strong style="color:${color}">${escapeHtml(subject.name)}</strong> · ${subject.chapters.length} chapters · ${totalTopics} topics · ${totalSubtopics} subtopics</div>
+      ${subjectTabs}
+      ${classTabs}
+      <div class="muted small"><strong style="color:${color}">${escapeHtml(subject.name)}</strong> · ${chapters.length} chapters · ${totalTopics} topics · ${totalSubtopics} subtopics</div>
     </section>
-    ${chapters}`;
+    ${chapterCards}`;
 
   el.querySelectorAll("[data-syllabus-subject]").forEach(btn => btn.addEventListener("click", () => {
     syllabusSubject = btn.dataset.syllabusSubject;
+    renderSyllabus();
+  }));
+  el.querySelectorAll("[data-syllabus-class]").forEach(btn => btn.addEventListener("click", () => {
+    syllabusClass = btn.dataset.syllabusClass;
     renderSyllabus();
   }));
   el.querySelectorAll("[data-syllabus-chapter]").forEach(btn => btn.addEventListener("click", () => {

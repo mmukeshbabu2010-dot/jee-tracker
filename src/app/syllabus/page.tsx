@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SYLLABUS, SYLLABUS_META } from "@/data/syllabus";
-import type { SyllabusSubject } from "@/data/syllabus";
+import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
 import { Panel } from "@/components/ui";
 
 const SUBJECT_COLORS: Record<string, string> = {
@@ -11,7 +11,7 @@ const SUBJECT_COLORS: Record<string, string> = {
   Mathematics: "#7c3aed",
 };
 
-function ChapterCard({ chapter, color }: { chapter: SyllabusSubject["chapters"][number]; color: string }) {
+function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
   const [open, setOpen] = useState(false);
   const topicCount = chapter.topics.length;
   const subCount = chapter.topics.reduce((n, t) => n + t.subtopics.length, 0);
@@ -64,17 +64,18 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusSubject["chapters"][
 
 export default function SyllabusPage() {
   const [active, setActive] = useState<SyllabusSubject["name"]>("Physics");
+  const [classLevel, setClassLevel] = useState<SyllabusClassLevel | "all">("all");
   const subject = SYLLABUS.find((s) => s.name === active) ?? SYLLABUS[0];
   const color = SUBJECT_COLORS[subject.name] || "#5a4bda";
-  const totalChapters = subject.chapters.length;
-  const totalTopics = subject.chapters.reduce((n, c) => n + c.topics.length, 0);
-  const totalSubtopics = subject.chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
+  const chapters = subject.chapters.filter((c) => classLevel === "all" || c.classLevel === classLevel);
+  const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
+  const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
 
   return (
     <>
       <Panel
         title="Syllabus"
-        sub={`JEE Main 2028 — Class 11 PCM (${SYLLABUS_META.status}).`}
+        sub={`JEE Main 2028 — PCM (${SYLLABUS_META.status}).`}
       >
         <p className="muted small" style={{ marginTop: 0 }}>
           {SYLLABUS_META.note}
@@ -94,13 +95,27 @@ export default function SyllabusPage() {
             </button>
           ))}
         </div>
+        <div className="tabs" role="tablist" aria-label="Class level">
+          {(["all", "11", "12"] as const).map((level) => (
+            <button
+              key={level}
+              type="button"
+              role="tab"
+              aria-selected={classLevel === level}
+              className={`tab-btn${classLevel === level ? " active" : ""}`}
+              onClick={() => setClassLevel(level)}
+            >
+              {level === "all" ? "All classes" : `Class ${level}`}
+            </button>
+          ))}
+        </div>
         <div className="muted small" style={{ marginBottom: 10 }}>
-          <strong style={{ color }}>{subject.name}</strong> · {totalChapters} chapters · {totalTopics} topics · {totalSubtopics} subtopics
+          <strong style={{ color }}>{subject.name}</strong> · {chapters.length} chapters · {totalTopics} topics · {totalSubtopics} subtopics
         </div>
       </Panel>
 
       <div>
-        {subject.chapters.map((chapter) => (
+        {chapters.map((chapter) => (
           <ChapterCard key={chapter.id} chapter={chapter} color={color} />
         ))}
       </div>

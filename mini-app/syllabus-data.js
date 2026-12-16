@@ -1,13 +1,12 @@
-// JEE Main 2028 Class 11 PCM syllabus (provisional, reference: JEE Main 2027)
-// Source: docs/syllabus/jee-main-2028-class-11-pcm.md
+// JEE Main 2028 PCM syllabus (provisional, reference: JEE Main 2027)
+// Source: docs/syllabus/class-{11,12}/<Subject>/syllabus.md
 window.SYLLABUS_META = {
-  syllabusId: "jee-main-2028-class-11-pcm",
+  syllabusId: "jee-main-2028-pcm",
   targetExam: "JEE Main 2028",
-  classLevel: "11",
   referenceSyllabus: "JEE Main 2027",
   status: "provisional",
   lastVerified: "2026-12-16",
-  note: "Provisional Class 11 PCM mapping based on JEE Main 2027 syllabus. Not the complete JEE Main syllabus (Class 12 excluded). Verify against the official NTA 2028 notification when published."
+  note: "Provisional class-wise PCM mapping based on the JEE Main 2027 combined syllabus. NTA does not publish a separate class-wise list. Verify against the official NTA 2028 notification when published."
 };
 window.SYLLABUS = [
   {
@@ -17,33 +16,32 @@ window.SYLLABUS = [
       {
         "id": "P01",
         "name": "Units and Measurements",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Physical quantities and units",
             "subtopics": [
               "Fundamental and derived quantities",
-              "SI base units and derived units",
-              "Systems of units",
-              "Unit conversion"
+              "SI base and derived units",
+              "Systems of units and unit conversion",
+              "Dimensions and dimensional formulae"
             ]
           },
           {
             "name": "Measurement and errors",
             "subtopics": [
-              "Least count",
-              "Accuracy and precision",
+              "Least count, accuracy and precision",
               "Significant figures",
               "Absolute, relative and percentage errors",
-              "Combination/propagation of errors"
+              "Combination and propagation of errors"
             ]
           },
           {
-            "name": "Dimensions",
+            "name": "Dimensional analysis",
             "subtopics": [
-              "Dimensions and dimensional formulae",
               "Dimensional equations",
               "Principle of homogeneity",
-              "Dimensional analysis and its limitations"
+              "Applications and limitations"
             ]
           }
         ]
@@ -51,40 +49,25 @@ window.SYLLABUS = [
       {
         "id": "P02",
         "name": "Motion in a Straight Line",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Kinematics",
             "subtopics": [
               "Position, path length and displacement",
               "Distance and displacement",
-              "Average and instantaneous speed",
-              "Average and instantaneous velocity",
+              "Average and instantaneous speed and velocity",
               "Average and instantaneous acceleration",
               "Uniform and non-uniform motion"
             ]
           },
           {
-            "name": "Equations of motion",
+            "name": "Equations and graphs",
             "subtopics": [
-              "Equations for constant acceleration",
-              "Free fall",
-              "Motion under gravity"
-            ]
-          },
-          {
-            "name": "Motion graphs",
-            "subtopics": [
-              "Position/displacement-time graphs",
-              "Velocity-time graphs",
-              "Acceleration-time graphs",
+              "Equations of motion for constant acceleration",
+              "Free fall and motion under gravity",
+              "Position-time, velocity-time and acceleration-time graphs",
               "Slope and area interpretations"
-            ]
-          },
-          {
-            "name": "Relative motion",
-            "subtopics": [
-              "Relative position and displacement",
-              "Relative velocity and acceleration in one dimension"
             ]
           }
         ]
@@ -92,6 +75,7 @@ window.SYLLABUS = [
       {
         "id": "P03",
         "name": "Motion in a Plane",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Vectors",
@@ -99,25 +83,17 @@ window.SYLLABUS = [
               "Scalars and vectors",
               "Vector representation and components",
               "Unit vectors",
-              "Vector addition and subtraction",
-              "Resolution of vectors",
+              "Addition, subtraction and resolution",
               "Resultant vectors"
             ]
           },
           {
-            "name": "Two-dimensional kinematics",
+            "name": "Two-dimensional motion",
             "subtopics": [
               "Position, velocity and acceleration vectors",
-              "Relative velocity in a plane"
-            ]
-          },
-          {
-            "name": "Projectile motion",
-            "subtopics": [
-              "Horizontal and oblique projection",
-              "Trajectory",
-              "Time of flight, maximum height and range",
-              "Velocity at an arbitrary time"
+              "Relative velocity in a plane",
+              "Horizontal and oblique projectile motion",
+              "Trajectory, time of flight, maximum height and range"
             ]
           },
           {
@@ -126,8 +102,7 @@ window.SYLLABUS = [
               "Angular displacement, velocity and acceleration",
               "Period and frequency",
               "Linear-angular relations",
-              "Uniform circular motion",
-              "Centripetal acceleration"
+              "Uniform circular motion and centripetal acceleration"
             ]
           }
         ]
@@ -135,6 +110,7 @@ window.SYLLABUS = [
       {
         "id": "P04",
         "name": "Laws of Motion",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Newton's laws",
@@ -143,13 +119,6 @@ window.SYLLABUS = [
               "Newton's first, second and third laws",
               "Momentum and impulse",
               "Force as rate of change of momentum"
-            ]
-          },
-          {
-            "name": "Momentum conservation",
-            "subtopics": [
-              "Conservation of linear momentum",
-              "Applications and recoil"
             ]
           },
           {
@@ -162,23 +131,13 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Friction",
+            "name": "Friction and applications",
             "subtopics": [
               "Static, limiting and kinetic friction",
-              "Coefficient of friction",
-              "Laws of friction",
-              "Rolling friction",
-              "Angle of friction and angle of repose (foundation)"
-            ]
-          },
-          {
-            "name": "Dynamics applications",
-            "subtopics": [
-              "Connected bodies and pulleys",
-              "Inclined planes",
+              "Coefficient and laws of friction",
+              "Connected bodies, pulleys and inclined planes",
               "Apparent weight",
-              "Centripetal force",
-              "Banking of roads"
+              "Centripetal force and banking of roads"
             ]
           }
         ]
@@ -186,6 +145,7 @@ window.SYLLABUS = [
       {
         "id": "P05",
         "name": "Work, Energy and Power",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Work and energy",
@@ -194,23 +154,16 @@ window.SYLLABUS = [
               "Positive, negative and zero work",
               "Kinetic and potential energy",
               "Work-energy theorem",
-              "Conservative and non-conservative forces",
-              "Potential energy curves (foundation)"
+              "Conservative and non-conservative forces"
             ]
           },
           {
-            "name": "Conservation of energy",
+            "name": "Conservation and power",
             "subtopics": [
               "Conservation of mechanical energy",
               "Spring potential energy",
-              "Energy transformations"
-            ]
-          },
-          {
-            "name": "Power",
-            "subtopics": [
-              "Average and instantaneous power",
-              "Power delivered by a force"
+              "Energy transformations",
+              "Average and instantaneous power"
             ]
           },
           {
@@ -218,8 +171,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Elastic and inelastic collisions",
               "One- and two-dimensional collisions",
-              "Conservation of momentum and energy",
-              "Coefficient of restitution (foundation)"
+              "Conservation of momentum and energy"
             ]
           }
         ]
@@ -227,6 +179,7 @@ window.SYLLABUS = [
       {
         "id": "P06",
         "name": "System of Particles and Rotational Motion",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Centre of mass",
@@ -237,19 +190,13 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Rotational kinematics",
+            "name": "Rotational dynamics",
             "subtopics": [
               "Rigid bodies and axis of rotation",
               "Angular displacement, velocity and acceleration",
-              "Linear-angular relations"
-            ]
-          },
-          {
-            "name": "Torque and angular momentum",
-            "subtopics": [
+              "Linear-angular relations",
               "Moment of force and torque",
-              "Couple",
-              "Angular momentum",
+              "Couple and angular momentum",
               "Conservation of angular momentum"
             ]
           },
@@ -258,17 +205,9 @@ window.SYLLABUS = [
             "subtopics": [
               "Moment of inertia and radius of gyration",
               "Standard bodies and axes",
-              "Parallel-axis theorem",
-              "Perpendicular-axis theorem"
-            ]
-          },
-          {
-            "name": "Rotational dynamics",
-            "subtopics": [
-              "Torque and angular acceleration",
+              "Parallel- and perpendicular-axis theorems",
               "Rotational kinetic energy",
-              "Rolling motion (foundation)",
-              "Equilibrium of rigid bodies"
+              "Rolling motion and equilibrium of rigid bodies"
             ]
           }
         ]
@@ -276,34 +215,24 @@ window.SYLLABUS = [
       {
         "id": "P07",
         "name": "Gravitation",
+        "classLevel": "11",
         "topics": [
           {
-            "name": "Gravitational force",
+            "name": "Gravitational force and field",
             "subtopics": [
-              "Newton's universal law",
+              "Newton's universal law of gravitation",
               "Gravitational constant",
-              "Superposition of gravitational forces (foundation)"
-            ]
-          },
-          {
-            "name": "Gravity",
-            "subtopics": [
               "Acceleration due to gravity",
               "Variation with altitude and depth",
               "Mass and weight"
             ]
           },
           {
-            "name": "Gravitational potential and energy",
+            "name": "Potential and satellites",
             "subtopics": [
               "Gravitational field and potential",
               "Gravitational potential energy",
-              "Escape speed"
-            ]
-          },
-          {
-            "name": "Planetary and satellite motion",
-            "subtopics": [
+              "Escape speed",
               "Kepler's laws",
               "Orbital velocity and time period",
               "Energy of a satellite",
@@ -315,6 +244,7 @@ window.SYLLABUS = [
       {
         "id": "P08",
         "name": "Mechanical Properties of Solids",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Elasticity",
@@ -330,7 +260,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Young's modulus",
               "Bulk modulus",
-              "Shear/modulus of rigidity",
+              "Shear modulus",
               "Applications of elastic properties"
             ]
           }
@@ -339,11 +269,12 @@ window.SYLLABUS = [
       {
         "id": "P09",
         "name": "Mechanical Properties of Fluids",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Fluid statics",
             "subtopics": [
-              "Pressure and pressure variation with depth",
+              "Pressure and variation with depth",
               "Pascal's law and applications",
               "Hydraulic lift and brakes",
               "Buoyancy and Archimedes' principle",
@@ -360,20 +291,12 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Viscosity",
+            "name": "Viscosity and surface tension",
             "subtopics": [
-              "Viscous force",
-              "Coefficient of viscosity",
-              "Stokes' law",
-              "Terminal velocity"
-            ]
-          },
-          {
-            "name": "Surface tension",
-            "subtopics": [
+              "Viscous force and coefficient of viscosity",
+              "Stokes' law and terminal velocity",
               "Surface tension and surface energy",
-              "Angle of contact",
-              "Capillarity",
+              "Angle of contact and capillarity",
               "Excess pressure in drops and bubbles"
             ]
           }
@@ -382,6 +305,7 @@ window.SYLLABUS = [
       {
         "id": "P10",
         "name": "Thermal Properties of Matter",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Temperature and expansion",
@@ -393,19 +317,12 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Calorimetry",
+            "name": "Calorimetry and heat transfer",
             "subtopics": [
               "Heat capacity and specific heat",
               "Principle of calorimetry",
-              "Change of state and latent heat"
-            ]
-          },
-          {
-            "name": "Heat transfer",
-            "subtopics": [
-              "Conduction",
-              "Convection",
-              "Radiation",
+              "Change of state and latent heat",
+              "Conduction, convection and radiation",
               "Thermal conductivity"
             ]
           }
@@ -414,6 +331,7 @@ window.SYLLABUS = [
       {
         "id": "P11",
         "name": "Thermodynamics",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Basic concepts",
@@ -425,27 +343,13 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "First law",
+            "name": "Laws and processes",
             "subtopics": [
-              "First law of thermodynamics",
-              "Sign conventions",
-              "Applications to thermodynamic processes"
-            ]
-          },
-          {
-            "name": "Thermodynamic processes",
-            "subtopics": [
+              "First law and sign conventions",
               "Isothermal, adiabatic, isobaric and isochoric processes",
-              "Cyclic processes",
-              "P–V diagrams"
-            ]
-          },
-          {
-            "name": "Second law",
-            "subtopics": [
+              "Cyclic processes and P-V diagrams",
               "Reversible and irreversible processes",
-              "Second law of thermodynamics",
-              "Heat engines (foundation)"
+              "Second law and heat engines (foundation)"
             ]
           }
         ]
@@ -453,26 +357,22 @@ window.SYLLABUS = [
       {
         "id": "P12",
         "name": "Kinetic Theory of Gases",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Gas laws",
             "subtopics": [
               "Boyle's, Charles's and Avogadro's laws",
-              "Ideal gas equation"
-            ]
-          },
-          {
-            "name": "Kinetic theory",
-            "subtopics": [
+              "Ideal gas equation",
               "Assumptions of kinetic theory",
-              "Pressure and molecular motion",
-              "Kinetic interpretation of temperature"
+              "Pressure and molecular motion"
             ]
           },
           {
             "name": "Molecular speeds and energy",
             "subtopics": [
               "RMS, average and most probable speeds",
+              "Kinetic interpretation of temperature",
               "Degrees of freedom",
               "Law of equipartition of energy",
               "Specific heat capacities",
@@ -484,6 +384,7 @@ window.SYLLABUS = [
       {
         "id": "P13",
         "name": "Oscillations",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Periodic motion and SHM",
@@ -495,14 +396,9 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Energy in SHM",
+            "name": "Energy and systems",
             "subtopics": [
-              "Kinetic, potential and total energy"
-            ]
-          },
-          {
-            "name": "Oscillating systems",
-            "subtopics": [
+              "Kinetic, potential and total energy in SHM",
               "Spring-mass system",
               "Simple pendulum",
               "Time period and factors affecting it"
@@ -513,32 +409,288 @@ window.SYLLABUS = [
       {
         "id": "P14",
         "name": "Waves",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Wave motion",
             "subtopics": [
-              "Mechanical waves",
-              "Transverse and longitudinal waves",
+              "Mechanical, transverse and longitudinal waves",
               "Wavelength, frequency, period and speed",
-              "Progressive wave equation"
+              "Progressive wave equation",
+              "Superposition and reflection"
             ]
           },
           {
-            "name": "Wave phenomena",
+            "name": "Standing waves and sound",
             "subtopics": [
-              "Superposition",
-              "Reflection of waves",
-              "Standing waves",
-              "Nodes and antinodes",
-              "Beats and beat frequency"
-            ]
-          },
-          {
-            "name": "Sound and air columns",
-            "subtopics": [
+              "Standing waves, nodes and antinodes",
+              "Beats and beat frequency",
               "Waves in strings",
               "Open and closed organ pipes",
               "Fundamental frequency and harmonics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P15",
+        "name": "Electrostatics",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Electric charges and fields",
+            "subtopics": [
+              "Electric charge and conservation",
+              "Coulomb's law and superposition",
+              "Electric field and field lines",
+              "Electric dipole and dipole moment",
+              "Field due to point charges and dipoles",
+              "Torque on an electric dipole in a uniform field"
+            ]
+          },
+          {
+            "name": "Potential and capacitance",
+            "subtopics": [
+              "Electric potential and potential difference",
+              "Potential due to charges and dipoles",
+              "Equipotential surfaces",
+              "Potential energy of charge systems",
+              "Conductors, insulators, dielectrics and polarisation",
+              "Capacitors and capacitance",
+              "Series and parallel combinations",
+              "Parallel-plate capacitor",
+              "Energy stored in a capacitor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P16",
+        "name": "Current Electricity",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Current and circuits",
+            "subtopics": [
+              "Electric current and drift velocity",
+              "Ohm's law",
+              "Resistance, resistivity and conductivity",
+              "V-I characteristics",
+              "Electrical energy and power",
+              "Temperature dependence of resistance"
+            ]
+          },
+          {
+            "name": "Cells and circuit laws",
+            "subtopics": [
+              "EMF and internal resistance",
+              "Cells in series and parallel",
+              "Kirchhoff's laws",
+              "Wheatstone bridge and metre bridge"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P17",
+        "name": "Magnetic Effects of Current and Magnetism",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Magnetic fields and forces",
+            "subtopics": [
+              "Biot-Savart law",
+              "Magnetic field due to current element and circular loop",
+              "Ampere's circuital law",
+              "Field due to long straight wire and solenoid",
+              "Lorentz force on a moving charge",
+              "Force on a current-carrying conductor",
+              "Force between parallel currents",
+              "Torque on a current loop",
+              "Moving-coil galvanometer and conversion to ammeter/voltmeter"
+            ]
+          },
+          {
+            "name": "Magnetism and matter",
+            "subtopics": [
+              "Bar magnet as equivalent solenoid",
+              "Magnetic field lines and dipole moment",
+              "Torque on a magnetic dipole",
+              "Dia-, para- and ferromagnetic substances",
+              "Temperature effects on magnetic properties"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P18",
+        "name": "Electromagnetic Induction and Alternating Currents",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Electromagnetic induction",
+            "subtopics": [
+              "Magnetic flux",
+              "Faraday's laws and Lenz's law",
+              "Motional EMF",
+              "Self and mutual induction"
+            ]
+          },
+          {
+            "name": "Alternating current",
+            "subtopics": [
+              "Alternating current and voltage",
+              "Peak and RMS values",
+              "Reactance and impedance",
+              "Series LCR circuit and resonance",
+              "Power and power factor",
+              "AC generator and transformer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P19",
+        "name": "Electromagnetic Waves",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Electromagnetic waves",
+            "subtopics": [
+              "Displacement current (concept)",
+              "Characteristics and transverse nature",
+              "Electromagnetic spectrum",
+              "Properties and uses of radio, microwave, infrared, visible, ultraviolet, X-ray and gamma-ray bands"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P20",
+        "name": "Optics",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Ray optics",
+            "subtopics": [
+              "Reflection and refraction",
+              "Spherical mirrors and mirror formula",
+              "Refraction at plane and spherical surfaces",
+              "Thin lenses, lens formula and lens maker's formula",
+              "Magnification and power",
+              "Combination of thin lenses",
+              "Total internal reflection and optical fibres",
+              "Refraction through a prism",
+              "Microscope and astronomical telescope"
+            ]
+          },
+          {
+            "name": "Wave optics",
+            "subtopics": [
+              "Wavefront and Huygens' principle",
+              "Reflection and refraction using wavefronts",
+              "Interference and Young's double-slit experiment",
+              "Fringe width and coherent sources",
+              "Diffraction and central maximum",
+              "Polarisation and Brewster's law (where prescribed)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P21",
+        "name": "Dual Nature of Matter and Radiation",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Photoelectric effect",
+            "subtopics": [
+              "Photoelectric effect and observations",
+              "Einstein's photoelectric equation",
+              "Work function and threshold frequency",
+              "Stopping potential and related graphs"
+            ]
+          },
+          {
+            "name": "Matter waves",
+            "subtopics": [
+              "Wave nature of particles",
+              "de Broglie wavelength",
+              "Davisson-Germer experiment (concept)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P22",
+        "name": "Atoms and Nuclei",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Atomic physics",
+            "subtopics": [
+              "Alpha-particle scattering",
+              "Rutherford model",
+              "Bohr model",
+              "Energy levels and hydrogen spectrum"
+            ]
+          },
+          {
+            "name": "Nuclear physics",
+            "subtopics": [
+              "Composition and size of nucleus",
+              "Atomic masses and mass defect",
+              "Binding energy and binding energy per nucleon",
+              "Nuclear fission and fusion",
+              "Radioactivity, decay law and half-life (verify exact prescribed scope)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P23",
+        "name": "Electronic Devices",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Semiconductors",
+            "subtopics": [
+              "Energy bands in conductors, insulators and semiconductors",
+              "Intrinsic and extrinsic semiconductors",
+              "p-type and n-type semiconductors",
+              "p-n junction diode",
+              "Forward and reverse bias",
+              "Diode I-V characteristics",
+              "Rectifier"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P24",
+        "name": "Experimental Skills (Cross-class)",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Measurement and instruments",
+            "subtopics": [
+              "Vernier callipers and screw gauge",
+              "Simple pendulum",
+              "Metre scale and principle of moments",
+              "Young's modulus",
+              "Surface tension and viscosity experiments"
+            ]
+          },
+          {
+            "name": "Electricity, optics and thermal experiments",
+            "subtopics": [
+              "Resistance and resistivity",
+              "Ohm's law",
+              "Galvanometer and electrical measurements",
+              "Focal length of mirrors and lenses",
+              "Prism and refractive index",
+              "Calorimetry and cooling",
+              "Specific heat and related measurements"
             ]
           }
         ]
@@ -552,6 +704,7 @@ window.SYLLABUS = [
       {
         "id": "C01",
         "name": "Some Basic Concepts of Chemistry",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Matter and chemical combination",
@@ -566,7 +719,7 @@ window.SYLLABUS = [
             "name": "Atomic and molecular masses",
             "subtopics": [
               "Atomic, molecular and formula masses",
-              "Mole and Avogadro constant",
+              "Mole concept and Avogadro constant",
               "Molar mass and molar volume"
             ]
           },
@@ -586,6 +739,7 @@ window.SYLLABUS = [
       {
         "id": "C02",
         "name": "Atomic Structure",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Electromagnetic radiation",
@@ -604,19 +758,14 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Wave-particle duality",
+            "name": "Wave-particle duality and quantum model",
             "subtopics": [
               "de Broglie relation",
-              "Heisenberg uncertainty principle"
-            ]
-          },
-          {
-            "name": "Quantum mechanical model",
-            "subtopics": [
+              "Heisenberg uncertainty principle",
               "Orbitals and wave functions",
               "Quantum numbers",
-              "Shapes and orientations of s and p orbitals; d orbitals (as prescribed)",
-              "Nodes and probability distribution (foundation)"
+              "Shapes and orientations of s and p orbitals; d orbitals as prescribed",
+              "Nodes and probability distribution"
             ]
           },
           {
@@ -632,7 +781,8 @@ window.SYLLABUS = [
       },
       {
         "id": "C03",
-        "name": "Classification of Elements and Periodicity in Properties",
+        "name": "Classification of Elements and Periodicity",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Periodic table",
@@ -658,11 +808,12 @@ window.SYLLABUS = [
       {
         "id": "C04",
         "name": "Chemical Bonding and Molecular Structure",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Ionic and covalent bonding",
             "subtopics": [
-              "Lewis symbols and Lewis structures",
+              "Lewis symbols and structures",
               "Octet rule and limitations",
               "Ionic bond and lattice enthalpy",
               "Covalent and coordinate bonds",
@@ -692,8 +843,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Bonding and antibonding orbitals",
               "Molecular orbital configurations",
-              "Bond order",
-              "Magnetic behaviour"
+              "Bond order and magnetic behaviour"
             ]
           },
           {
@@ -708,12 +858,13 @@ window.SYLLABUS = [
       {
         "id": "C05",
         "name": "Chemical Thermodynamics",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Thermodynamic foundations",
             "subtopics": [
               "System, surroundings and types of systems",
-              "State functions and path functions",
+              "State and path functions",
               "Intensive and extensive properties",
               "Internal energy, heat and work"
             ]
@@ -721,7 +872,7 @@ window.SYLLABUS = [
           {
             "name": "First law and enthalpy",
             "subtopics": [
-              "First law of thermodynamics",
+              "First law and sign conventions",
               "Enthalpy and enthalpy changes",
               "Heat capacity",
               "Enthalpy of formation and combustion",
@@ -732,8 +883,7 @@ window.SYLLABUS = [
           {
             "name": "Entropy and spontaneity",
             "subtopics": [
-              "Entropy",
-              "Second law",
+              "Entropy and second law",
               "Gibbs energy",
               "Spontaneous and non-spontaneous processes",
               "Relation between Gibbs energy and equilibrium (where prescribed)"
@@ -744,6 +894,7 @@ window.SYLLABUS = [
       {
         "id": "C06",
         "name": "Equilibrium",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Chemical equilibrium",
@@ -771,8 +922,7 @@ window.SYLLABUS = [
               "Acid-base theories",
               "pH and pOH",
               "Ionic product of water",
-              "Common-ion effect",
-              "Buffer solutions",
+              "Common-ion effect and buffer solutions",
               "Salt hydrolysis",
               "Solubility product and precipitation"
             ]
@@ -782,6 +932,7 @@ window.SYLLABUS = [
       {
         "id": "C07",
         "name": "Redox Reactions",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Redox concepts",
@@ -803,7 +954,8 @@ window.SYLLABUS = [
       },
       {
         "id": "C08",
-        "name": "p-Block Elements (Class 11 mapping)",
+        "name": "p-Block Elements (Class 11 Mapping)",
+        "classLevel": "11",
         "topics": [
           {
             "name": "General introduction",
@@ -819,24 +971,22 @@ window.SYLLABUS = [
       {
         "id": "C09",
         "name": "Purification and Characterisation of Organic Compounds",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Purification",
             "subtopics": [
-              "Crystallisation",
-              "Sublimation",
-              "Distillation",
-              "Differential extraction",
+              "Crystallisation and sublimation",
+              "Distillation and differential extraction",
               "Chromatography and its types"
             ]
           },
           {
             "name": "Qualitative analysis",
             "subtopics": [
-              "Detection of nitrogen",
-              "Detection of sulphur",
+              "Detection of nitrogen and sulphur",
               "Detection of halogens",
-              "Detection of phosphorus (where prescribed)"
+              "Detection of phosphorus, where prescribed"
             ]
           },
           {
@@ -844,7 +994,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Estimation of carbon and hydrogen",
               "Estimation of nitrogen",
-              "Estimation of halogens, sulphur and phosphorus (where prescribed)",
+              "Estimation of halogens, sulphur and phosphorus, where prescribed",
               "Empirical and molecular formula calculations"
             ]
           }
@@ -853,6 +1003,7 @@ window.SYLLABUS = [
       {
         "id": "C10",
         "name": "Some Basic Principles of Organic Chemistry (GOC)",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Fundamentals and classification",
@@ -867,7 +1018,7 @@ window.SYLLABUS = [
             "name": "Nomenclature and isomerism",
             "subtopics": [
               "IUPAC nomenclature",
-              "Common/trivial names",
+              "Common and trivial names",
               "Structural isomerism",
               "Stereoisomerism and geometrical isomerism (foundation)"
             ]
@@ -876,17 +1027,14 @@ window.SYLLABUS = [
             "name": "Bond fission and intermediates",
             "subtopics": [
               "Homolytic and heterolytic fission",
-              "Free radicals",
-              "Carbocations",
-              "Carbanions",
+              "Free radicals, carbocations and carbanions",
               "Stability of reaction intermediates"
             ]
           },
           {
             "name": "Electronic effects",
             "subtopics": [
-              "Inductive effect",
-              "Electromeric effect",
+              "Inductive and electromeric effects",
               "Resonance/mesomeric effect",
               "Hyperconjugation",
               "Applications to stability and reactivity"
@@ -896,11 +1044,9 @@ window.SYLLABUS = [
             "name": "Reaction mechanisms",
             "subtopics": [
               "Electrophiles and nucleophiles",
-              "Substitution reactions",
-              "Addition reactions",
-              "Elimination reactions",
+              "Substitution, addition and elimination",
               "Rearrangement reactions",
-              "Basic reaction mechanism notation"
+              "Basic reaction-mechanism notation"
             ]
           }
         ]
@@ -908,6 +1054,7 @@ window.SYLLABUS = [
       {
         "id": "C11",
         "name": "Hydrocarbons",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Alkanes",
@@ -934,8 +1081,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Structure and nomenclature",
               "Preparation and properties",
-              "Acidic character",
-              "Addition reactions"
+              "Acidic character and addition reactions"
             ]
           },
           {
@@ -945,8 +1091,331 @@ window.SYLLABUS = [
               "Aromaticity (foundation)",
               "Electrophilic substitution",
               "Nitration and halogenation",
-              "Friedel–Crafts alkylation and acylation",
+              "Friedel-Crafts alkylation and acylation",
               "Directive influence of substituents"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C12",
+        "name": "Solutions",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Concentration terms",
+            "subtopics": [
+              "Mass percentage and volume percentage",
+              "Mole fraction",
+              "Molarity and molality",
+              "Parts per million"
+            ]
+          },
+          {
+            "name": "Solubility and vapour pressure",
+            "subtopics": [
+              "Solubility of solids and gases in liquids",
+              "Henry's law",
+              "Vapour pressure of liquid solutions",
+              "Raoult's law",
+              "Ideal and non-ideal solutions",
+              "Positive and negative deviations"
+            ]
+          },
+          {
+            "name": "Colligative properties",
+            "subtopics": [
+              "Relative lowering of vapour pressure",
+              "Elevation of boiling point",
+              "Depression of freezing point",
+              "Osmotic pressure",
+              "Molecular mass determination",
+              "Abnormal molar mass and van't Hoff factor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C13",
+        "name": "Electrochemistry",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Electrochemical cells",
+            "subtopics": [
+              "Electrochemical and electrolytic cells",
+              "Galvanic cells",
+              "Electrode and standard electrode potential",
+              "Cell EMF and Nernst equation",
+              "Relation between cell potential and Gibbs energy"
+            ]
+          },
+          {
+            "name": "Conductance",
+            "subtopics": [
+              "Conductance and conductivity",
+              "Molar conductivity and variation with concentration",
+              "Kohlrausch's law",
+              "Electrolysis and Faraday's laws"
+            ]
+          },
+          {
+            "name": "Batteries and corrosion",
+            "subtopics": [
+              "Primary and secondary cells",
+              "Fuel cells (where prescribed)",
+              "Corrosion and prevention"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C14",
+        "name": "Chemical Kinetics",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Reaction rates",
+            "subtopics": [
+              "Average and instantaneous rates",
+              "Factors affecting reaction rate",
+              "Rate law and rate constant",
+              "Order and molecularity",
+              "Units of rate constant"
+            ]
+          },
+          {
+            "name": "Integrated rate equations",
+            "subtopics": [
+              "Zero- and first-order reactions",
+              "Half-life",
+              "Temperature dependence",
+              "Arrhenius equation and activation energy",
+              "Collision theory (foundation)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C15",
+        "name": "d- and f-Block Elements",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Transition elements",
+            "subtopics": [
+              "Position and electronic configuration",
+              "General properties and oxidation states",
+              "Colour and magnetic properties",
+              "Catalytic behaviour and complex formation",
+              "Alloy formation and interstitial compounds"
+            ]
+          },
+          {
+            "name": "Important compounds and trends",
+            "subtopics": [
+              "Potassium dichromate",
+              "Potassium permanganate",
+              "Lanthanoids and lanthanoid contraction",
+              "Actinoids and their general properties",
+              "Comparison of lanthanoids and actinoids"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C16",
+        "name": "Coordination Compounds",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Basic concepts and nomenclature",
+            "subtopics": [
+              "Ligands and coordination number",
+              "Coordination sphere and oxidation number",
+              "IUPAC nomenclature",
+              "Isomerism in coordination compounds"
+            ]
+          },
+          {
+            "name": "Bonding and properties",
+            "subtopics": [
+              "Werner's theory",
+              "Valence bond theory",
+              "Crystal field theory (as prescribed)",
+              "Colour and magnetic properties",
+              "Stability and applications"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C17",
+        "name": "Haloalkanes and Haloarenes",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Haloalkanes",
+            "subtopics": [
+              "Classification and nomenclature",
+              "Carbon-halogen bond",
+              "Preparation and physical properties",
+              "Nucleophilic substitution",
+              "SN1 and SN2 mechanisms",
+              "Elimination reactions",
+              "Uses and environmental effects"
+            ]
+          },
+          {
+            "name": "Haloarenes",
+            "subtopics": [
+              "Structure and reactivity",
+              "Electrophilic substitution",
+              "Nucleophilic substitution and directing effects",
+              "Uses and environmental effects"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C18",
+        "name": "Alcohols, Phenols and Ethers",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Alcohols",
+            "subtopics": [
+              "Classification and nomenclature",
+              "Preparation and physical properties",
+              "Chemical reactions",
+              "Primary, secondary and tertiary alcohols",
+              "Identification and uses"
+            ]
+          },
+          {
+            "name": "Phenols",
+            "subtopics": [
+              "Preparation and properties",
+              "Acidic character",
+              "Electrophilic substitution",
+              "Important reactions and uses"
+            ]
+          },
+          {
+            "name": "Ethers",
+            "subtopics": [
+              "Nomenclature and structure",
+              "Preparation and properties",
+              "Cleavage of ethers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C19",
+        "name": "Aldehydes, Ketones and Carboxylic Acids",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Aldehydes and ketones",
+            "subtopics": [
+              "Nomenclature and structure",
+              "Preparation and physical properties",
+              "Nucleophilic addition",
+              "Oxidation and reduction",
+              "Aldol condensation",
+              "Cannizzaro and haloform reactions",
+              "Distinguishing tests"
+            ]
+          },
+          {
+            "name": "Carboxylic acids",
+            "subtopics": [
+              "Nomenclature and structure",
+              "Preparation and properties",
+              "Acidic strength and factors affecting it",
+              "Reactions and uses"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C20",
+        "name": "Amines",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Classification and structure",
+            "subtopics": [
+              "Classification and nomenclature",
+              "Structure and basic character",
+              "Factors affecting basicity"
+            ]
+          },
+          {
+            "name": "Preparation and reactions",
+            "subtopics": [
+              "Preparation and properties of amines",
+              "Reactions of primary, secondary and tertiary amines",
+              "Diazonium salts and coupling reactions",
+              "Uses"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C21",
+        "name": "Biomolecules",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Carbohydrates",
+            "subtopics": [
+              "Classification",
+              "Glucose and fructose",
+              "Disaccharides and polysaccharides"
+            ]
+          },
+          {
+            "name": "Proteins and enzymes",
+            "subtopics": [
+              "Amino acids and peptide bond",
+              "Primary and higher-order structure (overview)",
+              "Denaturation",
+              "Enzymes"
+            ]
+          },
+          {
+            "name": "Other biomolecules",
+            "subtopics": [
+              "Vitamins",
+              "Nucleic acids: DNA and RNA",
+              "Hormones (overview, where prescribed)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "C22",
+        "name": "Principles Related to Practical Chemistry",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Detection and analysis",
+            "subtopics": [
+              "Detection of functional groups",
+              "Detection of extra elements in organic compounds",
+              "Principles of titrimetric analysis",
+              "Salt analysis principles and prescribed ions"
+            ]
+          },
+          {
+            "name": "Preparations and experiments",
+            "subtopics": [
+              "Prescribed inorganic compound preparations",
+              "Prescribed organic compound preparations",
+              "Principles behind listed practical experiments",
+              "Chemical tests and observations explicitly listed by NTA"
             ]
           }
         ]
@@ -960,6 +1429,7 @@ window.SYLLABUS = [
       {
         "id": "M01",
         "name": "Sets",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Set concepts",
@@ -967,24 +1437,15 @@ window.SYLLABUS = [
               "Representation of sets",
               "Empty, finite and infinite sets",
               "Equal and equivalent sets",
-              "Subsets and power sets",
-              "Universal set"
+              "Subsets, power sets and universal set"
             ]
           },
           {
             "name": "Set operations",
             "subtopics": [
-              "Union and intersection",
-              "Difference and complement",
-              "Disjoint sets",
-              "Venn diagrams"
-            ]
-          },
-          {
-            "name": "Set algebra",
-            "subtopics": [
+              "Union, intersection, difference and complement",
+              "Disjoint sets and Venn diagrams",
               "Commutative, associative and distributive laws",
-              "Identity and complement laws",
               "De Morgan's laws"
             ]
           }
@@ -992,27 +1453,26 @@ window.SYLLABUS = [
       },
       {
         "id": "M02",
-        "name": "Relations and Functions",
+        "name": "Relations and Functions (Foundations)",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Cartesian products and relations",
             "subtopics": [
-              "Ordered pairs",
-              "Cartesian product",
-              "Relations",
+              "Ordered pairs and Cartesian product",
+              "Relations and their representation",
               "Domain, codomain and range",
               "Reflexive, symmetric and transitive relations",
-              "Equivalence relations"
+              "Equivalence relations (foundation)"
             ]
           },
           {
             "name": "Functions",
             "subtopics": [
               "Domain, codomain and range",
-              "One-one and many-one functions",
-              "Into and onto functions",
+              "One-one, many-one, into and onto functions",
               "Bijective functions",
-              "Composite and inverse functions",
+              "Composition and inverse functions",
               "Graphs of elementary functions"
             ]
           }
@@ -1021,6 +1481,7 @@ window.SYLLABUS = [
       {
         "id": "M03",
         "name": "Trigonometric Functions",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Angle measurement",
@@ -1031,10 +1492,9 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Trigonometric ratios and identities",
+            "name": "Ratios and identities",
             "subtopics": [
-              "Six trigonometric functions",
-              "Signs in quadrants",
+              "Six trigonometric functions and quadrant signs",
               "Fundamental identities",
               "Compound-angle formulae",
               "Multiple- and submultiple-angle formulae",
@@ -1042,20 +1502,12 @@ window.SYLLABUS = [
             ]
           },
           {
-            "name": "Trigonometric functions and equations",
+            "name": "Equations and graphs",
             "subtopics": [
-              "Domains and ranges",
-              "Periodicity and parity",
+              "Domains, ranges, periodicity and parity",
               "Graphs of trigonometric functions",
-              "General and principal solutions"
-            ]
-          },
-          {
-            "name": "Inverse trigonometric functions",
-            "subtopics": [
-              "Principal value branches",
-              "Domains and ranges",
-              "Properties and identities"
+              "General and principal solutions",
+              "Inverse trigonometric functions: principal branches, domains and ranges (foundation)"
             ]
           }
         ]
@@ -1063,17 +1515,17 @@ window.SYLLABUS = [
       {
         "id": "M04",
         "name": "Complex Numbers and Quadratic Equations",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Complex numbers",
             "subtopics": [
               "Imaginary unit and standard form",
               "Real and imaginary parts",
-              "Equality of complex numbers",
-              "Algebra of complex numbers",
+              "Equality and algebra of complex numbers",
               "Conjugate and modulus",
               "Argument and polar form",
-              "Argand plane and geometrical interpretation"
+              "Argand plane and geometric interpretation"
             ]
           },
           {
@@ -1081,7 +1533,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Roots and discriminant",
               "Nature of roots",
-              "Relationship between roots and coefficients",
+              "Relations between roots and coefficients",
               "Formation of quadratic equations",
               "Quadratic equations with complex roots"
             ]
@@ -1091,6 +1543,7 @@ window.SYLLABUS = [
       {
         "id": "M05",
         "name": "Linear Inequalities",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Inequality basics",
@@ -1113,6 +1566,7 @@ window.SYLLABUS = [
       {
         "id": "M06",
         "name": "Permutations and Combinations",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Counting principles",
@@ -1126,7 +1580,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Arrangements of distinct objects",
               "Arrangements with restrictions",
-              "Permutations when objects are repeated",
+              "Arrangements with repeated objects",
               "Circular arrangements (additional practice)"
             ]
           },
@@ -1144,13 +1598,13 @@ window.SYLLABUS = [
       {
         "id": "M07",
         "name": "Binomial Theorem",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Binomial expansion",
             "subtopics": [
               "Binomial theorem for positive integral index",
-              "General term",
-              "Middle term",
+              "General term and middle term",
               "Binomial coefficients",
               "Properties of coefficients"
             ]
@@ -1160,7 +1614,7 @@ window.SYLLABUS = [
             "subtopics": [
               "Finding a specified term",
               "Finding coefficients",
-              "Simple approximations and expansions (foundation)"
+              "Simple approximations (foundation)"
             ]
           }
         ]
@@ -1168,6 +1622,7 @@ window.SYLLABUS = [
       {
         "id": "M08",
         "name": "Sequences and Series",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Sequences",
@@ -1179,8 +1634,7 @@ window.SYLLABUS = [
           {
             "name": "Arithmetic progression",
             "subtopics": [
-              "Common difference",
-              "nth term",
+              "Common difference and nth term",
               "Sum of n terms",
               "Arithmetic mean"
             ]
@@ -1188,8 +1642,7 @@ window.SYLLABUS = [
           {
             "name": "Geometric progression",
             "subtopics": [
-              "Common ratio",
-              "nth term",
+              "Common ratio and nth term",
               "Sum of n terms",
               "Geometric mean"
             ]
@@ -1198,9 +1651,7 @@ window.SYLLABUS = [
             "name": "Special series",
             "subtopics": [
               "Relationship between AM and GM",
-              "Sum of natural numbers",
-              "Sum of squares",
-              "Sum of cubes"
+              "Sum of natural numbers, squares and cubes"
             ]
           }
         ]
@@ -1208,6 +1659,7 @@ window.SYLLABUS = [
       {
         "id": "M09",
         "name": "Straight Lines",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Coordinate geometry",
@@ -1221,14 +1673,13 @@ window.SYLLABUS = [
             "name": "Slope and equations",
             "subtopics": [
               "Slope and angle of inclination",
-              "Slope-intercept form",
-              "Point-slope and two-point forms",
-              "Intercept and normal forms",
+              "Slope-intercept and point-slope forms",
+              "Two-point, intercept and normal forms",
               "General equation of a line"
             ]
           },
           {
-            "name": "Pair of lines and distances",
+            "name": "Lines and distances",
             "subtopics": [
               "Angle between two lines",
               "Parallel and perpendicular conditions",
@@ -1240,9 +1691,7 @@ window.SYLLABUS = [
           {
             "name": "Triangle centres",
             "subtopics": [
-              "Centroid",
-              "Orthocentre",
-              "Circumcentre"
+              "Centroid, orthocentre and circumcentre"
             ]
           }
         ]
@@ -1250,6 +1699,7 @@ window.SYLLABUS = [
       {
         "id": "M10",
         "name": "Conic Sections",
+        "classLevel": "11",
         "topics": [
           {
             "name": "General conics",
@@ -1270,9 +1720,8 @@ window.SYLLABUS = [
             "name": "Parabola",
             "subtopics": [
               "Standard equations",
-              "Focus and directrix",
-              "Vertex, axis and latus rectum",
-              "Basic properties"
+              "Focus, directrix, vertex and axis",
+              "Latus rectum and basic properties"
             ]
           },
           {
@@ -1288,8 +1737,7 @@ window.SYLLABUS = [
             "name": "Hyperbola",
             "subtopics": [
               "Standard equation",
-              "Foci and vertices",
-              "Transverse and conjugate axes",
+              "Foci, vertices and axes",
               "Eccentricity and asymptotes (foundation)"
             ]
           }
@@ -1298,6 +1746,7 @@ window.SYLLABUS = [
       {
         "id": "M11",
         "name": "Introduction to Three-Dimensional Geometry",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Coordinate system",
@@ -1311,23 +1760,21 @@ window.SYLLABUS = [
             "name": "Points in space",
             "subtopics": [
               "Coordinates of a point",
-              "Distance formula",
-              "Section formula",
-              "Midpoint formula"
+              "Distance, section and midpoint formulae"
             ]
           }
         ]
       },
       {
         "id": "M12",
-        "name": "Limits and Derivatives (Class 11 foundation)",
+        "name": "Limits and Derivatives (Class 11 Foundation)",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Limits",
             "subtopics": [
-              "Meaning of a limit",
+              "Meaning and existence of a limit",
               "Left-hand and right-hand limits",
-              "Existence of a limit",
               "Basic limit laws",
               "Limits of elementary functions"
             ]
@@ -1347,23 +1794,20 @@ window.SYLLABUS = [
       {
         "id": "M13",
         "name": "Statistics",
+        "classLevel": "11",
         "topics": [
           {
-            "name": "Measures of central tendency",
+            "name": "Central tendency",
             "subtopics": [
-              "Mean",
-              "Median",
-              "Mode",
+              "Mean, median and mode",
               "Grouped and ungrouped data"
             ]
           },
           {
-            "name": "Measures of dispersion",
+            "name": "Dispersion",
             "subtopics": [
-              "Range",
-              "Mean deviation",
-              "Variance",
-              "Standard deviation",
+              "Range and mean deviation",
+              "Variance and standard deviation",
               "Interpretation and comparison of data"
             ]
           }
@@ -1371,24 +1815,302 @@ window.SYLLABUS = [
       },
       {
         "id": "M14",
-        "name": "Probability (Class 11 foundation)",
+        "name": "Probability (Foundations)",
+        "classLevel": "11",
         "topics": [
           {
             "name": "Basic probability",
             "subtopics": [
-              "Random experiments",
-              "Outcomes and sample space",
+              "Random experiments, outcomes and sample space",
               "Events and types of events",
               "Probability of an event"
             ]
           },
           {
-            "name": "Basic probability rules",
+            "name": "Basic rules",
             "subtopics": [
-              "Complementary events",
-              "Mutually exclusive events",
+              "Complementary and mutually exclusive events",
               "Addition rule",
               "Elementary counting-based probability"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M15",
+        "name": "Relations and Functions",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Relations",
+            "subtopics": [
+              "Types of relations",
+              "Equivalence relations and equivalence classes (foundation)"
+            ]
+          },
+          {
+            "name": "Functions",
+            "subtopics": [
+              "One-one and onto functions",
+              "Composite and invertible functions",
+              "Inverse of a function",
+              "Domain and range"
+            ]
+          },
+          {
+            "name": "Inverse trigonometric functions",
+            "subtopics": [
+              "Definition and principal value branches",
+              "Domains and ranges",
+              "Graphs, properties and elementary identities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M16",
+        "name": "Matrices",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Matrix basics",
+            "subtopics": [
+              "Definition and order",
+              "Types and equality of matrices",
+              "Zero and identity matrices",
+              "Transpose"
+            ]
+          },
+          {
+            "name": "Matrix operations",
+            "subtopics": [
+              "Addition and scalar multiplication",
+              "Multiplication of matrices",
+              "Properties of matrix multiplication",
+              "Symmetric and skew-symmetric matrices"
+            ]
+          },
+          {
+            "name": "Invertibility",
+            "subtopics": [
+              "Invertible matrices",
+              "Inverse of a matrix",
+              "Elementary transformations (as prescribed)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M17",
+        "name": "Determinants",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Determinant concepts",
+            "subtopics": [
+              "Determinants of square matrices",
+              "Minors and cofactors",
+              "Properties of determinants",
+              "Area of a triangle using determinants"
+            ]
+          },
+          {
+            "name": "Applications",
+            "subtopics": [
+              "Adjoint and inverse of a matrix",
+              "Solving linear equations using matrices",
+              "Consistency and uniqueness (where prescribed)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M18",
+        "name": "Continuity and Differentiability",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Limits and continuity",
+            "subtopics": [
+              "Continuity at a point and on an interval",
+              "Algebra of continuous functions",
+              "Types of discontinuity (foundation)"
+            ]
+          },
+          {
+            "name": "Differentiability",
+            "subtopics": [
+              "Derivative and rate of change",
+              "Differentiability and continuity",
+              "Derivatives of composite functions",
+              "Chain rule and implicit differentiation",
+              "Logarithmic differentiation",
+              "Derivatives of inverse trigonometric functions",
+              "Second-order derivatives",
+              "Rolle's theorem and Lagrange's mean value theorem (where prescribed)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M19",
+        "name": "Applications of Derivatives",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Rate of change",
+            "subtopics": [
+              "Related rates",
+              "Increasing and decreasing functions"
+            ]
+          },
+          {
+            "name": "Tangents and normals",
+            "subtopics": [
+              "Equations of tangents and normals",
+              "Approximation using derivatives (foundation)"
+            ]
+          },
+          {
+            "name": "Maxima and minima",
+            "subtopics": [
+              "Local and absolute extrema",
+              "First and second derivative tests",
+              "Optimisation problems"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M20",
+        "name": "Integral Calculus",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Indefinite integration",
+            "subtopics": [
+              "Integration as inverse of differentiation",
+              "Standard integrals",
+              "Substitution",
+              "Integration by parts",
+              "Partial fractions",
+              "Trigonometric integrals"
+            ]
+          },
+          {
+            "name": "Definite integration",
+            "subtopics": [
+              "Definite integral as limit of a sum",
+              "Properties of definite integrals",
+              "Fundamental theorem of calculus",
+              "Evaluation using standard methods"
+            ]
+          },
+          {
+            "name": "Applications",
+            "subtopics": [
+              "Area under a curve",
+              "Area between curves",
+              "Areas bounded by lines and standard curves"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M21",
+        "name": "Differential Equations",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Basic concepts",
+            "subtopics": [
+              "Order and degree",
+              "Formation of differential equations",
+              "General and particular solutions"
+            ]
+          },
+          {
+            "name": "First-order equations",
+            "subtopics": [
+              "Separation of variables",
+              "Homogeneous differential equations",
+              "Linear differential equations",
+              "Initial-value problems (foundation)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M22",
+        "name": "Vector Algebra",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Vectors",
+            "subtopics": [
+              "Scalars and vectors",
+              "Magnitude, direction and unit vectors",
+              "Components and direction cosines",
+              "Addition and scalar multiplication"
+            ]
+          },
+          {
+            "name": "Products",
+            "subtopics": [
+              "Scalar (dot) product",
+              "Vector (cross) product",
+              "Geometrical interpretation",
+              "Applications to angles, areas and projections"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M23",
+        "name": "Three-Dimensional Geometry",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Lines in space",
+            "subtopics": [
+              "Direction ratios and direction cosines",
+              "Equation of a line in vector and Cartesian forms",
+              "Angle between two lines",
+              "Shortest distance between skew lines (where prescribed)"
+            ]
+          },
+          {
+            "name": "Planes",
+            "subtopics": [
+              "Equation of a plane and normal vector",
+              "Intercepts and distances",
+              "Angle between planes",
+              "Angle between a line and a plane",
+              "Distance of a point from a plane"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M24",
+        "name": "Probability",
+        "classLevel": "12",
+        "topics": [
+          {
+            "name": "Conditional probability",
+            "subtopics": [
+              "Conditional probability",
+              "Multiplication theorem",
+              "Independent events"
+            ]
+          },
+          {
+            "name": "Bayes' theorem and distributions",
+            "subtopics": [
+              "Bayes' theorem",
+              "Random variables (foundation)",
+              "Probability distributions",
+              "Mean of a random variable (where prescribed)"
             ]
           }
         ]
