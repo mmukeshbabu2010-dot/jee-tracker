@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEE Tracker — Palette Mockup</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0b0f14;
+    color: #e6edf3;
+  }
+  header.top { padding: 20px 20px 6px; }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top p { margin: 6px 0 0; color: #8b98a5; font-size: 13px; max-width: 920px; line-height: 1.5; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 16px;
+    padding: 16px 20px 40px;
+  }
+  .col {
+    background: #11161c;
+    border: 1px solid #232b34;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .col-head h2 { margin: 0; font-size: 15px; color: #f0f4f8; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 999px; background: #232b34; color: #9aa7b4; white-space: nowrap;
+  }
+  .badge.rec { background: #123b2a; color: #52d99b; }
+  .col-sub { margin: 0 0 10px; font-size: 11.5px; color: #8b98a5; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .sw {
+    width: 56px; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255,255,255,.08);
+  }
+  .sw i { display: block; height: 22px; }
+  .sw b { display: block; font-size: 8.5px; font-weight: 600; color: #c6d0d9; background: #0d1117; padding: 2px 3px; text-align: center; font-family: ui-monospace, monospace; }
+  .sw em { display: block; font-style: normal; font-size: 8px; color: #6e7b87; padding: 0 3px 2px; background: #0d1117; text-align: center; }
+
+  /* ---- mini app preview ---- */
+  .preview {
+    border-radius: 12px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .pv-top {
+    display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .pv-badge {
+    width: 18px; height: 18px; border-radius: 5px; background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800;
+  }
+  .pv-top strong { font-size: 10.5px; }
+  .pv-top span.sub { color: var(--muted); font-size: 8.5px; display: block; }
+  .pv-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .pv-hero {
+    background: var(--hero); border-radius: 8px; padding: 8px 9px;
+  }
+  .pv-hero .lbl { color: var(--accent); font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .pv-hero .exam { font-weight: 700; font-size: 10.5px; margin-top: 1px; }
+  .pv-hero .days { color: var(--accent); font-weight: 800; font-size: 18px; line-height: 1.15; }
+  .pv-hero .days small { font-size: 8.5px; font-weight: 600; margin-left: 4px; }
+  .pv-hero .date { color: var(--muted); font-size: 8.5px; }
+  .pv-btn {
+    display: inline-block; margin-top: 5px; background: var(--accent); color: #fff;
+    font-size: 8.5px; font-weight: 600; padding: 4px 8px; border-radius: 5px;
+  }
+  .pv-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pv-stat {
+    background: color-mix(in srgb, var(--sc) 9%, var(--surface));
+    border-radius: 7px; padding: 6px 8px;
+  }
+  .pv-stat .k { color: var(--muted); font-size: 8px; }
+  .pv-stat .v { color: var(--sc); font-weight: 800; font-size: 12px; }
+  .pv-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pv-chip {
+    font-size: 7.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 13%, var(--surface)); color: var(--c);
+  }
+  .pv-tabs { display: flex; gap: 4px; }
+  .pv-tab { font-size: 8px; padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); background: var(--surface); }
+  .pv-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .pv-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--c, var(--accent));
+    border-radius: 7px; padding: 7px 8px;
+  }
+  .pv-card .t { font-weight: 700; font-size: 9.5px; }
+  .pv-card .m { color: var(--muted); font-size: 8px; margin-top: 1px; }
+  .pv-video { display: flex; gap: 7px; align-items: center; }
+  .pv-thumb {
+    width: 58px; height: 32px; border-radius: 5px; background: #1f2730; flex: none;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .pv-thumb i {
+    width: 14px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.65);
+    display: flex; align-items: center; justify-content: center; font-size: 6px; font-style: normal;
+  }
+  .pv-nav {
+    display: flex; background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .pv-nav span {
+    flex: 1; text-align: center; font-size: 7.5px; padding: 5px 2px; color: var(--muted);
+  }
+  .pv-nav span.on { color: var(--accent); font-weight: 800; border-top: 2px solid var(--accent); background: var(--soft); margin-top: -1px; }
+
+  .legend { margin-top: 10px; display: grid; gap: 6px; }
+  .legend-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legend-row .cap { font-size: 9px; color: #8b98a5; width: 52px; flex: none; text-transform: uppercase; letter-spacing: .3px; }
+  .dot { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: #c6d0d9; font-family: ui-monospace, monospace; }
+  .dot i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>JEE Tracker — palette mockup</h1>
+  <p>Side by side: the shipped themes and the three directions from <code>agents/jee-tracker-color-system-research.md</code>. Each column renders the same mini UI (hero, stats, subject chips, tabs, cards, nav) with that palette's tokens. HEX values are candidate tokens from the research doc, not certified brand specs.</p>
+</header>
+<div class="board" id="board"></div>
+
+<script>
+const PALETTES = [
+  {
+    name: "Current (Blue)", tag: "shipped", sub: "main @ 1e9aa08 · accent #1D4ED8",
+    accent: "#1d4ed8", soft: "#dbeafe", hero: "#dbeafe",
+    bg: "#fbfbfe", surface: "#ffffff", text: "#111827", muted: "#6b7280", border: "#e5e7eb",
+    success: "#059669", warning: "#b45309", error: "#dc2626", info: "#0284c7",
+    subjects: { Physics: "#2563eb", Chemistry: "#ff693d", Mathematics: "#059669", Common: "#facc15" },
+  },
+  {
+    name: "Previous (Purple)", tag: "rejected", sub: "accent #5A4BDA · read as purple",
+    accent: "#5a4bda", soft: "#e8d8f5", hero: "#e8d8f5",
+    bg: "#fbfbfe", surface: "#ffffff", text: "#111827", muted: "#6b7280", border: "#e5e7eb",
+    success: "#059669", warning: "#b45309", error: "#dc2626", info: "#0284c7",
+    subjects: { Physics: "#5a4bda", Chemistry: "#ff693d", Mathematics: "#7c3aed", Common: "#facc15" },
+  },
+  {
+    name: "Option A", tag: "Warm-Energetic", sub: "orange-red + navy + olive accent",
+    accent: "#e75e26", soft: "#fde8df", hero: "#fde8df",
+    bg: "#fafafa", surface: "#ffffff", text: "#263238", muted: "#59666d", border: "#d9e0e3",
+    success: "#237a3b", warning: "#9a5b00", error: "#b3261e", info: "#006b9a",
+    subjects: { Physics: "#1769aa", Chemistry: "#00796b", Mathematics: "#9a6500", Common: "#64748b" },
+    secondary: "#264653",
+  },
+  {
+    name: "Option B", tag: "recommended", rec: true, sub: "teal-blue + slate + terracotta",
+    accent: "#087e8b", soft: "#dcecee", hero: "#e3eff0",
+    bg: "#f4f7f9", surface: "#ffffff", text: "#172b36", muted: "#52636d", border: "#cfd9de",
+    success: "#237a45", warning: "#8a5700", error: "#b3261e", info: "#155e9a",
+    subjects: { Physics: "#2457a6", Chemistry: "#087b68", Mathematics: "#946000", Common: "#64748b" },
+    secondary: "#425b76",
+  },
+  {
+    name: "Option C", tag: "Neutral + Purple", sub: "purple primary + teal accent",
+    accent: "#63369a", soft: "#ece4f5", hero: "#ece4f5",
+    bg: "#f7f7f8", surface: "#ffffff", text: "#202832", muted: "#56616d", border: "#d8dce1",
+    success: "#237a45", warning: "#8a5700", error: "#b3261e", info: "#155e9a",
+    subjects: { Physics: "#2457a6", Chemistry: "#087b68", Mathematics: "#946000", Common: "#64748b" },
+    secondary: "#394653",
+  },
+];
+
+function sw(hex, cap) {
+  return `<div class="sw"><i style="background:${hex}"></i><b>${hex.replace('#','').toUpperCase()}</b><em>${cap}</em></div>`;
+}
+
+function render(p) {
+  const subj = p.subjects;
+  const chips = Object.entries(subj).slice(0, 4).map(([k, c]) =>
+    `<span class="pv-chip" style="--c:${c}">${k}</span>`).join("");
+  return `
+  <div class="col" style="--bg:${p.bg};--surface:${p.surface};--text:${p.text};--muted:${p.muted};--border:${p.border};--accent:${p.accent};--soft:${p.soft};--hero:${p.hero}">
+    <div class="col-head">
+      <h2>${p.name}</h2>
+      <span class="badge${p.rec ? ' rec' : ''}">${p.tag}</span>
+    </div>
+    <p class="col-sub">${p.sub}</p>
+
+    <div class="swatches">
+      ${sw(p.accent, 'primary')}
+      ${sw(subj.Physics, 'physics')}
+      ${sw(subj.Chemistry, 'chemistry')}
+      ${sw(subj.Mathematics, 'maths')}
+      ${sw(p.success, 'success')}
+      ${sw(p.warning, 'warning')}
+      ${sw(p.error, 'error')}
+    </div>
+
+    <div class="preview">
+      <div class="pv-top">
+        <span class="pv-badge">J</span>
+        <div><strong>JEE Tracker</strong><span class="sub">Your JEE study space</span></div>
+      </div>
+      <div class="pv-body">
+        <div class="pv-hero">
+          <div class="lbl">Next exam</div>
+          <div class="exam">JEE Main 2027 S1</div>
+          <div class="days">42<small>days to go</small></div>
+          <div class="date">Sat, Jan 24, 2027</div>
+          <span class="pv-btn">Manage exams</span>
+        </div>
+        <div class="pv-stats">
+          <div class="pv-stat" style="--sc:${p.accent}"><div class="k">Daily target</div><div class="v">3h</div></div>
+          <div class="pv-stat" style="--sc:${subj.Chemistry}"><div class="k">Videos saved</div><div class="v">5</div></div>
+        </div>
+        <div class="pv-chips">${chips}</div>
+        <div class="pv-tabs">
+          <span class="pv-tab on">Subjects</span><span class="pv-tab">Schedule</span><span class="pv-tab">Notices</span>
+        </div>
+        <div class="pv-card" style="--c:${subj.Physics}">
+          <div class="t">⚛ Physics</div><div class="m">1 video · Open →</div>
+        </div>
+        <div class="pv-card" style="--c:${subj.Mathematics}">
+          <div class="pv-video">
+            <div class="pv-thumb"><i>▶</i></div>
+            <div><div class="t">JEE Main 2027 Maths Strategy</div><div class="m">Mathematics · Strategy · Dec 14</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-nav">
+        <span class="on">Home</span><span>Syllabus</span><span>Logs</span><span>PYQs</span><span>Courses</span>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-row"><span class="cap">Subjects</span>
+        ${Object.entries(subj).map(([k, c]) => `<span class="dot"><i style="background:${c}"></i>${k.slice(0,4)} ${c.toUpperCase()}</span>`).join("")}
+      </div>
+      <div class="legend-row"><span class="cap">Status</span>
+        <span class="dot"><i style="background:${p.success}"></i>done</span>
+        <span class="dot"><i style="background:${p.warning}"></i>due</span>
+        <span class="dot"><i style="background:${p.error}"></i>overdue</span>
+        <span class="dot"><i style="background:${p.info}"></i>info</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('board').innerHTML = PALETTES.map(render).join('');
+</script>
+</body>
+</html>
