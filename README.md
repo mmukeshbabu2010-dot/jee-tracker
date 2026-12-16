@@ -1,93 +1,113 @@
 # JEE Tracker
 
-Offline-first JEE study tracker with two clients that share the same product structure:
+An offline-first JEE study tracker with two clients:
 
-- **Web app (Next.js)** — root of this repo (`src/`, `public/`, etc.)
-- **Mini app (AntiGem/plain HTML)** — [`mini-app/`](./mini-app/) (`index.html`, `style.css`, `app.js`, `manifest.json`)
+- **Web app:** Next.js application in the repository root.
+- **Mini app:** standalone HTML, CSS and JavaScript client in `mini-app/`, designed for AntiGem or a static file server.
 
-Both include: Home (exam countdown + stats), Courses (JEE 2027 / JEE 2028 → Subjects → Videos), Schedule (date-wise), Notices (empty state), PYQs placeholder, Videos library, and Settings (theme/target/exams/backup).
-
-## What's in this repo
+## Repository structure
 
 ```text
 .
-├── src/                    # Next.js web app (App Router)
-├── public/                 # web static assets (manifest, icons, sw)
-├── mini-app/               # AntiGem/HTML mini app (standalone)
+├── src/
+│   ├── app/                  # Next.js routes
+│   └── data/
+│       └── syllabus.ts       # Web app's structured syllabus dataset
+├── public/                   # Static assets and PWA files
+├── mini-app/
 │   ├── index.html
 │   ├── app.js
 │   ├── style.css
 │   ├── manifest.json
-│   └── thumbs/             # bundled video thumbnails (offline)
+│   └── syllabus-data.js      # Mini app's structured syllabus dataset
 ├── docs/
 │   └── syllabus/
-│       └── jee-main-2028-class-11-pcm.md   # JEE 2028 Class 11 PCM syllabus reference
-├── tests/                  # Vitest tests
+│       ├── README.md
+│       ├── class-11/
+│       │   ├── Physics/syllabus.md
+│       │   ├── Chemistry/syllabus.md
+│       │   └── Mathematics/syllabus.md
+│       └── class-12/
+│           ├── Physics/syllabus.md
+│           ├── Chemistry/syllabus.md
+│           └── Mathematics/syllabus.md
+├── tests/                    # Vitest tests
 ├── package.json
 └── pnpm-lock.yaml
 ```
 
-## Web app (Next.js)
+## Syllabus
+
+The syllabus browser is available in both clients. The six Markdown files under `docs/syllabus/` are the human-readable reference documents; the apps currently consume separate structured datasets:
+
+- Web: `src/data/syllabus.ts`
+- Mini app: `mini-app/syllabus-data.js`
+
+Keep the Markdown reference and both runtime datasets in sync when syllabus content changes. The Markdown files are not imported directly by the clients.
+
+- [Syllabus index and tracking conventions](docs/syllabus/README.md)
+- **Class 11:** [Physics](docs/syllabus/class-11/Physics/syllabus.md) · [Chemistry](docs/syllabus/class-11/Chemistry/syllabus.md) · [Mathematics](docs/syllabus/class-11/Mathematics/syllabus.md)
+- **Class 12:** [Physics](docs/syllabus/class-12/Physics/syllabus.md) · [Chemistry](docs/syllabus/class-12/Chemistry/syllabus.md) · [Mathematics](docs/syllabus/class-12/Mathematics/syllabus.md)
+
+**Syllabus status:** The Class 11/Class 12 organisation is a provisional study-planning split of the combined JEE Main syllabus reference. NTA does not publish a separate official Class 11/Class 12 split. Do not treat this mapping as the confirmed JEE Main 2028 syllabus; verify the final scope against the official NTA notification when it is released.
+
+## Web app
 
 ### Requirements
-- Node.js 20+
+
+- Node.js 20.9 or newer
 - pnpm
 
 ### Run locally
+
 ```bash
 pnpm install
 pnpm dev
 ```
-Open the local URL shown by Next.js.
 
-### Checks
+Open the local URL printed by Next.js.
+
+### Quality checks
+
+Run the checks before submitting changes:
+
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm build --webpack
+pnpm build
 ```
 
-### Notes
-- Static-export friendly Next.js setup (`output: "export"`).
-- Data is stored locally in the browser (localStorage). No backend required.
-- Videos are curated in `src/data/seed-videos.ts` and can also be added from the Videos page (saved locally).
+These commands map to the scripts in `package.json`.
 
-## Mini app (`mini-app/`)
+## Mini app
 
-The mini app is a plain HTML/CSS/JS app with an AntiGem `manifest.json`.
+The standalone client is in `mini-app/`. Serve this folder locally to preview it in a browser.
 
-- **Entry:** `mini-app/index.html`
-- **Manifest:** `mini-app/manifest.json` (id: `com.vruntime.jeetracker`)
-- **Data:** stored locally on device (localStorage)
-- **Thumbnails:** bundled in `mini-app/thumbs/` so curated video posters work offline
-- **Video playback:** opens YouTube externally (mini-app WebView CSP blocks in-app YouTube embeds)
+**Windows PowerShell:**
 
-To use it as an AntiGem mini app, place/copy the `mini-app/` folder as a mini app project (folder name/id matching the manifest) and open it in AntiGem. You can also serve the folder with any static file server to preview in a browser:
+```powershell
+cd mini-app
+py -m http.server 8899 --bind 127.0.0.1
+```
+
+**macOS / Linux:**
 
 ```bash
 cd mini-app
 python3 -m http.server 8899 --bind 127.0.0.1
-# open http://127.0.0.1:8899/index.html
 ```
 
-## Features / structure
+Then open `http://127.0.0.1:8899/`. For AntiGem, add or copy the complete `mini-app/` folder as a mini-app project and keep the manifest and all referenced assets alongside the entry point.
 
-- **Bottom nav:** Home, Syllabus, Logs, PYQs, Courses
-- **Courses:** JEE 2027, JEE 2028
-- **Subjects:** Physics, Chemistry, Mathematics, Common
-- **Course flow:** Course → Subject → Videos (with thumbnails, chapter/date metadata)
-- **Schedule:** date-wise (from video upload dates)
-- **Notices:** empty state
-- **Brand color mapping:** Physics `#5A4BDA`, Chemistry `#FF693D`, Mathematics `#7C3AED`, Common `#FACC15`
+## Data and privacy
 
-## Existing syllabus doc
+The current clients are designed for local-first use and store user data on the device/browser. Review the app's backup/restore options before clearing app or browser storage. A hosted account or backend is not required for the current local-first setup.
 
-The repo already includes a reference syllabus document:
-- [`docs/syllabus/jee-main-2028-class-11-pcm.md`](./docs/syllabus/jee-main-2028-class-11-pcm.md)
+## Project status
 
-It can be used as the source/reference for building the Syllabus tracker (Phase 2).
+This is an actively developed project. Some areas outside the syllabus browser are still placeholders or planned phases. Check the relevant screen and source before assuming that a listed destination is fully implemented.
 
-## License / status
+## License
 
-Personal project / work-in-progress.
+No license file is currently provided. Add an explicit license before redistributing this project.

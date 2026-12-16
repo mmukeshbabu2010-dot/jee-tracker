@@ -1,36 +1,44 @@
-# JEE Main Syllabus — Tracker Data
+# JEE Main Syllabus Reference — Tracker Data
 
-Target: JEE Main 2028 · Reference: NTA JEE Main 2027 · Status: provisional.
+**Target examination:** JEE Main 2028  
+**Reference baseline:** JEE Main 2027 syllabus  
+**Dataset status:** Provisional  
+**Organisation:** Class 11 and Class 12 × Physics, Chemistry and Mathematics
 
-NTA publishes a combined Class 11–12 syllabus, not an official class-wise split. These folders are a study-planning map. Confirm exact inclusion against the JEE Main 2028 notification before marking the dataset official.
+> **Important:** NTA publishes a combined JEE Main syllabus, not an official Class 11/Class 12 split. The folders in this directory organise that combined syllabus for study planning. They are not an official class-wise classification. Do not label this dataset as the confirmed JEE Main 2028 syllabus until NTA publishes the relevant notification.
 
-## Structure
+## Documents
 
-- class-11/Physics/syllabus.md
-- class-11/Mathematics/syllabus.md
-- class-11/Chemistry/syllabus.md
-- class-12/Physics/syllabus.md
-- class-12/Mathematics/syllabus.md
-- class-12/Chemistry/syllabus.md
+| Class | Subject | Document |
+|---|---|---|
+| 11 | Physics | [Open syllabus](class-11/Physics/syllabus.md) |
+| 11 | Chemistry | [Open syllabus](class-11/Chemistry/syllabus.md) |
+| 11 | Mathematics | [Open syllabus](class-11/Mathematics/syllabus.md) |
+| 12 | Physics | [Open syllabus](class-12/Physics/syllabus.md) |
+| 12 | Chemistry | [Open syllabus](class-12/Chemistry/syllabus.md) |
+| 12 | Mathematics | [Open syllabus](class-12/Mathematics/syllabus.md) |
 
-## Class 11
-- [Physics](class-11/Physics/syllabus.md)
-- [Mathematics](class-11/Mathematics/syllabus.md)
-- [Chemistry](class-11/Chemistry/syllabus.md)
+## Data conventions
 
-## Class 12
-- [Physics](class-12/Physics/syllabus.md)
-- [Mathematics](class-12/Mathematics/syllabus.md)
-- [Chemistry](class-12/Chemistry/syllabus.md)
+- Each subject document contains chapter, topic and subtopic headings for planning and tracking.
+- Keep identifiers stable and unique across the dataset.
+- Track syllabus inclusion/verification separately from a learner's completion status.
+- Suggested learner states: Not Started, Learning, Practicing, Completed and Needs Revision.
+- Preserve the reference year and provisional status in generated data, exports and documentation.
+- When NTA changes the syllabus, update the reference mapping and record the source/version instead of silently relabelling old data.
 
-## Tracker rules
-- Stable unique IDs for subjects, chapters, topics and subtopics.
-- Track completion at subtopic level; calculate parent progress from child records.
-- Keep syllabus inclusion (official, foundation, verify) separate from learner completion status.
-- Store reference syllabus year and version.
-- Do not mark JEE Main 2028 as officially confirmed until NTA publishes it.
+## Runtime data and app integration
+
+The Markdown files in this directory are human-readable reference documents. They are **not imported directly** by either client. The current apps use structured copies:
+
+- Web app: [`src/data/syllabus.ts`](../../src/data/syllabus.ts)
+- Mini app: [`mini-app/syllabus-data.js`](../../mini-app/syllabus-data.js)
+
+The syllabus browsing UI is wired to these structured datasets. Keep both runtime copies aligned with the Markdown documents when making content changes. Changes to syllabus data should be checked in both clients to prevent the web and mini-app experiences from drifting.
 
 ## Official references
-- [NTA Documents](https://jeemain.nta.nic.in/documents/)
-- [JEE Main 2027 Syllabus](https://jeemain.nta.nic.in/document/syllabus-2027/)
-- [JEE Main portal](https://jeemain.nta.nic.in/)
+
+- [NTA JEE Main documents](https://jeemain.nta.nic.in/documents/)
+- [NTA JEE Main portal](https://jeemain.nta.nic.in/)
+
+Always prefer the latest official NTA information over this planning map.
