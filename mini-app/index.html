@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c2410c">
   <title>JEE Tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,8 +17,9 @@
         <h1 id="pageTitle">Home</h1>
         <div class="topbar-sub">Your JEE study space</div>
       </div>
-      <button class="icon-btn" id="quickSettingsBtn" aria-label="Open settings" title="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8.2l-.1-.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a2 2 0 0 0 .2-1.8l-.1-.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1.8.2l.1.1a2 2 0 1 1 2.8 2.8l-.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-.5.2z"/></svg>
+      <button class="btn" id="accountBtn" aria-label="Account" title="Account" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Account</span>
       </button>
     </header>
 
@@ -88,6 +91,11 @@
         <div class="card"><h2>Mistakes notebook</h2><p class="sub">Coming in Phase 3.</p><div class="empty">Save questions you got wrong and review them before tests.</div></div>
       </section>
 
+      <!-- ACCOUNT -->
+      <section class="page" id="page-account">
+        <div id="accountContent"></div>
+      </section>
+
       <!-- ABOUT -->
       <section class="page" id="page-about">
         <div class="card">
@@ -97,6 +105,7 @@
         </div>
         <div class="card">
           <h2>Credits</h2>
+          <p class="muted">JEE Tracker is built by Mukesh Babu.</p>
           <p class="muted">UI theme inspired by <strong>vruntime-ink-theme</strong> (Vruntime Labs).</p>
           <p class="muted small">Made for JEE students. Free to use.</p>
         </div>

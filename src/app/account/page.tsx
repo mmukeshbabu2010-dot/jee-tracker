@@ -1,0 +1,104 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { store } from "@/lib/store";
+import { exportBackup, importBackup } from "@/lib/backup";
+import { EmptyState, Panel } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { showToast } from "@/lib/toast";
+
+export default function AccountPage() {
+  const [importError, setImportError] = useState<string | null>(null);
+  const [confirmImport, setConfirmImport] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  function handleExport() {
+    try {
+      const backup = exportBackup(store);
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "jee-tracker-backup.json";
+      anchor.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded.");
+    } catch {
+      showToast("Couldn’t create the backup file. Try again.", { tone: "warning" });
+    }
+  }
+
+  async function runImport(file: File) {
+    setImportError(null);
+    try {
+      const text = await file.text();
+      const backup = JSON.parse(text) as unknown;
+      importBackup(store, backup as never);
+      window.location.reload();
+    } catch (e) {
+      setImportError(e instanceof Error ? e.message : "Couldn’t read this file.");
+    }
+  }
+
+  return (
+    <div>
+      <Panel title="Account">
+        <p className="card-sub">Sign in to sync your progress across devices.</p>
+        <EmptyState
+          title="Login coming soon"
+          message="Account sign-in is not available yet. Your data is safely stored on this device for now."
+        />
+        <div style={{ display: "grid", gap: 10, marginTop: 12, maxWidth: 420 }}>
+          <label className="field">
+            <span>Email</span>
+            <input className="input" type="email" placeholder="you@example.com" disabled />
+          </label>
+          <label className="field">
+            <span>Password</span>
+            <input className="input" type="password" placeholder="Password" disabled />
+          </label>
+          <div>
+            <button className="btn primary" type="button" disabled>Sign in (coming soon)</button>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="Your data">
+        <p className="card-sub">Export a backup of your data or import one back.</p>
+        <div className="row">
+          <button className="btn primary" type="button" onClick={handleExport}>Export data</button>
+          <button className="btn" type="button" onClick={() => fileInput.current?.click()}>Import backup</button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) setConfirmImport(file);
+            }}
+          />
+        </div>
+        {importError ? <p className="hint" style={{ color: "var(--bad)", marginTop: 10 }} role="alert">{importError}</p> : null}
+        <p className="hint" style={{ marginTop: 10 }}>
+          Export downloads a JSON backup. Import replaces the current data on this device.
+        </p>
+      </Panel>
+
+      <ConfirmDialog
+        open={confirmImport !== null}
+        title="Replace current data?"
+        message="Importing a backup will replace the data on this device. Download a backup first if you want to keep a copy."
+        confirmLabel="Import backup"
+        destructive
+        onCancel={() => setConfirmImport(null)}
+        onConfirm={() => {
+          const file = confirmImport;
+          setConfirmImport(null);
+          if (file) void runImport(file);
+        }}
+      />
+    </div>
+  );
+}

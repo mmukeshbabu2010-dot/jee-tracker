@@ -49,13 +49,17 @@ export default function HomePage() {
       )}
 
       <div className="stat-grid">
-        <div className="stat-card" style={{ "--stat-color": "#1d4ed8" } as React.CSSProperties}>
+        <div className="stat-card" style={{ "--stat-color": "var(--accent)" } as React.CSSProperties}>
           <p className="stat-label">Daily target</p>
           <p className="stat-num">{formatMinutes(settings.dailyTargetMinutes)}</p>
         </div>
-        <div className="stat-card" style={{ "--stat-color": "#ff693d" } as React.CSSProperties}>
+        <div className="stat-card" style={{ "--stat-color": "var(--chemistry)" } as React.CSSProperties}>
           <p className="stat-label">Videos saved</p>
           <p className="stat-num">{videos.length}</p>
+        </div>
+        <div className="stat-card" style={{ "--stat-color": "var(--mathematics)" } as React.CSSProperties}>
+          <p className="stat-label">Exams</p>
+          <p className="stat-num">{exams.length}</p>
         </div>
       </div>
 

@@ -51,6 +51,14 @@ function IconSettings() {
     </svg>
   );
 }
+function IconAccount() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 21a8 8 0 0 0-16 0" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -93,8 +101,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <h1>{activeItem?.label ?? "Home"}</h1>
             <div className="topbar-sub">Your JEE study space</div>
           </div>
-          <Link className="icon-btn" href="/settings" aria-label="Open settings" title="Settings">
-            <IconSettings />
+          <Link className="icon-btn" href="/account" aria-label="Account" title="Account">
+            <IconAccount />
           </Link>
         </div>
         <div className="content">{children}</div>

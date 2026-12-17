@@ -9,8 +9,8 @@ export const SYLLABUS_META = {
   targetExam: "JEE Main 2028",
   referenceSyllabus: "JEE Main 2027",
   status: "provisional" as const,
-  lastVerified: "2026-12-16",
-  note: "Provisional class-wise PCM mapping based on the JEE Main 2027 combined syllabus. NTA does not publish a separate class-wise list. Verify against the official NTA 2028 notification when published.",
+  lastVerified: "2026-12-17",
+  note: "Provisional class-wise PCM mapping based on the JEE Main 2027 combined syllabus, checked unit by unit against the official NTA JEE (Main) 2027 syllabus PDF on 17 Dec 2026. NTA does not publish a separate class-wise list. Verify against the official NTA 2028 notification when published.",
 };
 
 export const SYLLABUS: SyllabusSubject[] = [
@@ -140,6 +140,7 @@ export const SYLLABUS: SyllabusSubject[] = [
             "subtopics": [
               "Static, limiting and kinetic friction",
               "Coefficient and laws of friction",
+              "Rolling friction",
               "Connected bodies, pulleys and inclined planes",
               "Apparent weight",
               "Centripetal force and banking of roads"
@@ -166,6 +167,7 @@ export const SYLLABUS: SyllabusSubject[] = [
             "name": "Conservation and power",
             "subtopics": [
               "Conservation of mechanical energy",
+              "Motion in a vertical circle",
               "Spring potential energy",
               "Energy transformations",
               "Average and instantaneous power"
@@ -450,7 +452,9 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Electric field and field lines",
               "Electric dipole and dipole moment",
               "Field due to point charges and dipoles",
-              "Torque on an electric dipole in a uniform field"
+              "Torque on an electric dipole in a uniform field",
+              "Electric flux and Gauss's law",
+              "Applications of Gauss's law: wire, plane sheet and spherical shell"
             ]
           },
           {
@@ -478,9 +482,11 @@ export const SYLLABUS: SyllabusSubject[] = [
             "name": "Current and circuits",
             "subtopics": [
               "Electric current and drift velocity",
+              "Mobility and its relation to current",
               "Ohm's law",
               "Resistance, resistivity and conductivity",
               "V-I characteristics",
+              "Series and parallel combinations of resistors",
               "Electrical energy and power",
               "Temperature dependence of resistance"
             ]
@@ -538,7 +544,8 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Magnetic flux",
               "Faraday's laws and Lenz's law",
               "Motional EMF",
-              "Self and mutual induction"
+              "Self and mutual induction",
+              "Eddy currents"
             ]
           },
           {
@@ -549,6 +556,7 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Reactance and impedance",
               "Series LCR circuit and resonance",
               "Power and power factor",
+              "Wattless current",
               "AC generator and transformer"
             ]
           }
@@ -666,7 +674,10 @@ export const SYLLABUS: SyllabusSubject[] = [
               "p-n junction diode",
               "Forward and reverse bias",
               "Diode I-V characteristics",
-              "Rectifier"
+              "Rectifier",
+              "LED, photodiode and solar cell",
+              "Zener diode and voltage regulator",
+              "Logic gates (OR, AND, NOT, NAND, NOR)"
             ]
           }
         ]
@@ -683,7 +694,8 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Simple pendulum",
               "Metre scale and principle of moments",
               "Young's modulus",
-              "Surface tension and viscosity experiments"
+              "Surface tension and viscosity experiments",
+              "Speed of sound using a resonance tube"
             ]
           },
           {
@@ -695,7 +707,10 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Focal length of mirrors and lenses",
               "Prism and refractive index",
               "Calorimetry and cooling",
-              "Specific heat and related measurements"
+              "Specific heat and related measurements",
+              "Diode and Zener diode characteristic curves",
+              "Identification of diode, LED, resistor and capacitor",
+              "Angle of deviation vs angle of incidence for a prism"
             ]
           }
         ]
@@ -848,7 +863,8 @@ export const SYLLABUS: SyllabusSubject[] = [
             "subtopics": [
               "Bonding and antibonding orbitals",
               "Molecular orbital configurations",
-              "Bond order and magnetic behaviour"
+              "Bond order and magnetic behaviour",
+              "Bond length and bond energy"
             ]
           },
           {
@@ -881,6 +897,7 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Enthalpy and enthalpy changes",
               "Heat capacity",
               "Enthalpy of formation and combustion",
+              "Enthalpies of atomization, hydration, ionisation and solution",
               "Bond enthalpy and phase transitions",
               "Hess's law"
             ]
@@ -908,7 +925,8 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Law of mass action",
               "Equilibrium constants Kc and Kp",
               "Reaction quotient",
-              "Relationship between Kp and Kc"
+              "Relationship between Kp and Kc",
+              "Significance of ΔG and ΔG° in chemical equilibrium"
             ]
           },
           {
@@ -1237,6 +1255,7 @@ export const SYLLABUS: SyllabusSubject[] = [
             "name": "Basic concepts and nomenclature",
             "subtopics": [
               "Ligands and coordination number",
+              "Denticity and chelation",
               "Coordination sphere and oxidation number",
               "IUPAC nomenclature",
               "Isomerism in coordination compounds"
@@ -1293,6 +1312,7 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Classification and nomenclature",
               "Preparation and physical properties",
               "Chemical reactions",
+              "Mechanism of dehydration of alcohols",
               "Primary, secondary and tertiary alcohols",
               "Identification and uses"
             ]
@@ -1303,7 +1323,8 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Preparation and properties",
               "Acidic character",
               "Electrophilic substitution",
-              "Important reactions and uses"
+              "Important reactions and uses",
+              "Reimer-Tiemann reaction"
             ]
           },
           {
@@ -1329,6 +1350,8 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Nucleophilic addition",
               "Oxidation and reduction",
               "Aldol condensation",
+              "Grignard reagent",
+              "Wolff-Kishner and Clemmensen reductions",
               "Cannizzaro and haloform reactions",
               "Distinguishing tests"
             ]
@@ -1546,29 +1569,6 @@ export const SYLLABUS: SyllabusSubject[] = [
         ]
       },
       {
-        "id": "M05",
-        "name": "Linear Inequalities",
-        "classLevel": "11",
-        "topics": [
-          {
-            "name": "Inequality basics",
-            "subtopics": [
-              "Properties of inequalities",
-              "Linear inequalities in one variable",
-              "Solution sets and interval notation"
-            ]
-          },
-          {
-            "name": "Graphical interpretation",
-            "subtopics": [
-              "Number-line representation",
-              "Compound inequalities",
-              "Basic applications"
-            ]
-          }
-        ]
-      },
-      {
         "id": "M06",
         "name": "Permutations and Combinations",
         "classLevel": "11",
@@ -1689,6 +1689,7 @@ export const SYLLABUS: SyllabusSubject[] = [
               "Angle between two lines",
               "Parallel and perpendicular conditions",
               "Intersection of lines",
+              "Conditions for concurrence of three lines",
               "Distance of a point from a line",
               "Distance between parallel lines"
             ]
@@ -1718,7 +1719,8 @@ export const SYLLABUS: SyllabusSubject[] = [
             "subtopics": [
               "Standard and general equations",
               "Centre and radius",
-              "Circle with diameter endpoints given"
+              "Circle with diameter endpoints given",
+              "Points of intersection of a line and a circle"
             ]
           },
           {

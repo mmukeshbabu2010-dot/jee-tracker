@@ -11,7 +11,8 @@ const SEED_VIDEOS = [
 
 const DEFAULT = {
   settings: { theme: "system", dailyTargetMinutes: 180, exams: [] },
-  videos: []
+  videos: [],
+  syllabusProgress: {}
 };
 
 const NAV = [
@@ -92,7 +93,7 @@ function showSubject(courseId, subjectId) {
 function renderCoursePage() {
   const course = COURSES[activeCourseId];
   if (!course) return;
-  const band = `<div class="course-band">
+  const band = `<div class="course-band${course.id === "jee2028" ? " band-2028" : ""}">
     <a class="btn small" href="#" data-go="courses">← Courses</a>
     <h2>${escapeHtml(course.title)}</h2>
     <p>${escapeHtml(course.description)}</p>
@@ -137,22 +138,16 @@ function renderCoursePage() {
   const el = document.getElementById("courseTabContent");
   if (!el) return;
   el.innerHTML = band + tabs + content;
-  el.querySelectorAll("[data-course-tab]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      courseTab = btn.dataset.courseTab;
-      renderCoursePage();
-    });
-  });
-  el.querySelectorAll("[data-open-subject]").forEach(btn => {
-    btn.addEventListener("click", () => showSubject(activeCourseId, btn.dataset.openSubject));
-  });
+  // Tab and subject clicks are handled by the delegated listeners in bind().
+  // Do not attach direct listeners here: they fire together on the same click
+  // and the re-render corrupts the second handler (tabs lag one step behind).
 }
 
 function renderSubjectPage() {
   const course = COURSES[activeCourseId];
   const subject = course && course.subjects.find(s => s.id === activeSubjectId);
   if (!course || !subject) return;
-  const band = `<div class="course-band">
+  const band = `<div class="course-band${course.id === "jee2028" ? " band-2028" : ""}">
     <a class="btn small" href="#" data-go-course-back="1">← Back</a>
     <h2>${escapeHtml(subject.icon)} ${escapeHtml(subject.name)} <span style="opacity: 0.8; font-size: 14px">· ${escapeHtml(course.badge)}</span></h2>
   </div>`;
@@ -181,18 +176,18 @@ function thumbButton(v) {
 function renderVideoCard(v) {
   const subj = v.subject === "Other" ? "Common" : v.subject;
   const subjSlug = v.subject === "Other" ? "common" : v.subject.toLowerCase();
-  return `<div class="video-card subject-${subjSlug}" style="marginBottom: 12">
+  return `<div class="video-card subject-${subjSlug}">
     ${thumbButton(v)}
-    <div style="display: flex; justify-content: space-between; gap: 8; align-items: flex-start; marginTop: 10;">
+    <div class="video-head">
       <div>
         <h2>${escapeHtml(v.title)}</h2>
-        <p class="muted small" style="margin: 0; display: flex; gap: 6; align-items: center; flexWrap: wrap;">
-          <span class="subject-chip subject-${subjSlug}">${escapeHtml(v.subject)}</span>
+        <p class="video-meta">
+          <span class="subject-chip subject-${subjSlug}">${escapeHtml(subj)}</span>
           ${v.chapter ? `<span>• ${escapeHtml(v.chapter)}</span>` : ""}
           ${v.date ? `<span>• ${escapeHtml(fmtDay(v.date))}</span>` : ""}
         </p>
       </div>
-      <div style="display: flex; gap: 6; flexShrink: 0;">
+      <div class="video-actions">
         <a class="btn small" href="${escapeHtml(v.url)}" target="_blank" rel="noreferrer">YouTube ↗</a>
       </div>
     </div>
@@ -250,7 +245,8 @@ function load() {
         dailyTargetMinutes: clampInt(parsed?.settings?.dailyTargetMinutes, 5, 600, 180),
         exams: Array.isArray(parsed?.settings?.exams) ? parsed.settings.exams.filter(validExam).map(e => ({ id: String(e.id || uid()), label: String(e.label || ""), date: String(e.date || "") })) : []
       },
-      videos: mergeSeedVideos(videos)
+      videos: mergeSeedVideos(videos),
+      syllabusProgress: sanitizeSyllabusProgress(parsed?.syllabusProgress)
     };
   } catch {
     return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]) };
@@ -317,6 +313,27 @@ function debounce(fn, ms) {
 }
 
 function uid() { return "id_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function sanitizeSyllabusProgress(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out = {};
+  for (const [key, done] of Object.entries(value)) {
+    if (typeof key === "string" && done === true) out[key] = true;
+  }
+  return out;
+}
+function syllabusKey(chapterId, topicName, subtopic) { return chapterId + "|" + topicName + "|" + subtopic; }
+function syllabusKeys(chapter) {
+  const keys = [];
+  for (const topic of chapter.topics) {
+    for (const subtopic of topic.subtopics) keys.push(syllabusKey(chapter.id, topic.name, subtopic));
+  }
+  return keys;
+}
+function countDone(keys) {
+  let n = 0;
+  for (const k of keys) if (state.syllabusProgress[k]) n++;
+  return n;
+}
 function clampInt(v, min, max, fallback) { const n = Number(v); if (!Number.isFinite(n)) return fallback; return Math.min(max, Math.max(min, Math.trunc(n))); }
 function validExam(e) { return e && typeof e === "object" && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && isRealDate(e.date); }
 function isRealDate(s) { const [y,m,d]=s.split("-").map(Number); const dt=new Date(y,m-1,d); return dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d; }
@@ -382,6 +399,7 @@ function showPage(id) {
   let title = "Home";
   const item = NAV.find(n => n.id === id);
   if (item) title = item.label;
+  if (id === "account") title = "Account";
   if (id === "course" && activeCourseId && COURSES[activeCourseId]) title = COURSES[activeCourseId].title;
   if (id === "subject" && activeCourseId && activeSubjectId) {
     const course = COURSES[activeCourseId];
@@ -392,11 +410,13 @@ function showPage(id) {
   closeDrawer();
   window.scrollTo({ top: 0, behavior: "instant" });
   if (id === "home") renderHome();
+  if (id === "courses") renderCourses();
   if (id === "videos") renderVideos();
   if (id === "settings") renderSettings();
   if (id === "syllabus") renderSyllabus();
   if (id === "course") renderCoursePage();
   if (id === "subject") renderSubjectPage();
+  if (id === "account") renderAccount();
 }
 
 function openDrawer() {
@@ -455,15 +475,15 @@ function renderHome() {
   const statExams = String(exams.length);
   const stats = `
   <div class="stat-grid">
-    <div class="stat-card" style="--stat-color: #1d4ed8;">
+    <div class="stat-card" style="--stat-color: var(--accent);">
       <p class="stat-label">Daily target</p>
       <p class="stat-num">${escapeHtml(statTarget)}</p>
     </div>
-    <div class="stat-card" style="--stat-color: #ff693d;">
+    <div class="stat-card" style="--stat-color: var(--chemistry);">
       <p class="stat-label">Videos saved</p>
       <p class="stat-num">${escapeHtml(statVideos)}</p>
     </div>
-    <div class="stat-card" style="--stat-color: #059669;">
+    <div class="stat-card" style="--stat-color: var(--mathematics);">
       <p class="stat-label">Exams</p>
       <p class="stat-num">${escapeHtml(statExams)}</p>
     </div>
@@ -515,7 +535,12 @@ function renderHome() {
 }
 
 // ==================== Rendering: Syllabus ====================
-const SYLLABUS_COLORS = { Physics: "#2563eb", Chemistry: "#ff693d", Mathematics: "#059669" };
+const SYLLABUS_COLORS = { Physics: "var(--physics)", Chemistry: "var(--chemistry)", Mathematics: "var(--mathematics)" };
+const SYLLABUS_INK = { Physics: "var(--physics-ink)", Chemistry: "var(--chemistry-ink)", Mathematics: "var(--mathematics-ink)" };
+
+function subjectSlug(name) {
+  return name === "Common" || name === "Other" ? "common" : String(name).toLowerCase();
+}
 
 function renderSyllabus() {
   const el = document.getElementById("syllabusContent");
@@ -523,13 +548,17 @@ function renderSyllabus() {
   const meta = window.SYLLABUS_META;
   if (!el || !data) return;
   const subject = data.find(s => s.name === syllabusSubject) || data[0];
-  const color = SYLLABUS_COLORS[subject.name] || "#1d4ed8";
+  const color = SYLLABUS_COLORS[subject.name] || "var(--accent)";
+  const ink = SYLLABUS_INK[subject.name] || "var(--accent-contrast)";
   const chapters = subject.chapters.filter(c => syllabusClass === "all" || c.classLevel === syllabusClass);
   const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
-  const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
+  const allKeys = chapters.flatMap(syllabusKeys);
+  const totalSubtopics = allKeys.length;
+  const totalDone = countDone(allKeys);
+  const overallPct = totalSubtopics === 0 ? 0 : Math.round((totalDone / totalSubtopics) * 100);
 
   const subjectTabs = `<div class="tabs" role="tablist" aria-label="Syllabus subject">
-    ${data.map(s => `<button type="button" role="tab" aria-selected="${s.name === subject.name}" class="tab-btn${s.name === subject.name ? " active" : ""}" data-syllabus-subject="${escapeHtml(s.name)}" style="${s.name === subject.name ? `background:${SYLLABUS_COLORS[s.name]};border-color:${SYLLABUS_COLORS[s.name]}` : ""}">${escapeHtml(s.name)}</button>`).join("")}
+    ${data.map(s => `<button type="button" role="tab" aria-selected="${s.name === subject.name}" class="tab-btn subject-${subjectSlug(s.name)}${s.name === subject.name ? " active" : ""}" data-syllabus-subject="${escapeHtml(s.name)}" style="${s.name === subject.name ? `background:${SYLLABUS_COLORS[s.name]};border-color:${SYLLABUS_COLORS[s.name]};color:${SYLLABUS_INK[s.name]}` : ""}">${escapeHtml(s.name)}</button>`).join("")}
   </div>`;
 
   const classTabs = `<div class="tabs" role="tablist" aria-label="Class level">
@@ -538,27 +567,40 @@ function renderSyllabus() {
 
   const chapterCards = chapters.map(ch => {
     const open = Boolean(syllabusOpen[subject.name + ":" + ch.id]);
-    const subCount = ch.topics.reduce((n, t) => n + t.subtopics.length, 0);
-    return `<div class="card" style="padding:0;overflow:hidden">
-      <button type="button" class="syllabus-chapter" data-syllabus-chapter="${escapeHtml(ch.id)}" aria-expanded="${open}" style="width:100%;text-align:left;padding:14px 16px;background:transparent;border:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
-        <div>
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+    const keys = syllabusKeys(ch);
+    const done = countDone(keys);
+    const total = keys.length;
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    const topicsHtml = ch.topics.map(t => `<div class="syllabus-topic">
+      <div class="syllabus-topic-name">${escapeHtml(t.name)}</div>
+      <ul class="subtopic-list">
+        ${t.subtopics.map(st => {
+          const key = syllabusKey(ch.id, t.name, st);
+          const checked = Boolean(state.syllabusProgress[key]);
+          return `<li><label class="subtopic${checked ? " done" : ""}" style="--subject:${color}">
+            <input type="checkbox" data-syllabus-check="${escapeHtml(key)}"${checked ? " checked" : ""}>
+            <span>${escapeHtml(st)}</span>
+          </label></li>`;
+        }).join("")}
+      </ul>
+    </div>`).join("");
+    return `<div class="card syllabus-card">
+      <button type="button" class="syllabus-chapter" data-syllabus-chapter="${escapeHtml(ch.id)}" aria-expanded="${open}">
+        <div class="syllabus-chapter-main">
+          <div class="syllabus-chapter-head">
             <span class="subject-chip" style="--subject:${color}">${escapeHtml(ch.id)}</span>
-            <strong style="font-size:15px">${escapeHtml(ch.name)}</strong>
+            <strong class="syllabus-chapter-name">${escapeHtml(ch.name)}</strong>
           </div>
-          <div class="muted small">${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"} · ${subCount} subtopic${subCount === 1 ? "" : "s"}</div>
-          ${ch.note ? `<div class="muted small" style="margin-top:6px">${escapeHtml(ch.note)}</div>` : ""}
+          <div class="muted small">${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"} · ${total} subtopic${total === 1 ? "" : "s"}</div>
+          ${ch.note ? `<div class="muted small syllabus-note">${escapeHtml(ch.note)}</div>` : ""}
+          <div class="chapter-progress">
+            <div class="progress" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}" aria-label="${escapeHtml(ch.name)} progress"><span style="width:${pct}%;background:${color}"></span></div>
+            <span class="progress-label">${done}/${total} done</span>
+          </div>
         </div>
-        <span aria-hidden="true" style="color:${color};font-size:18px;line-height:1;margin-top:2px">${open ? "−" : "+"}</span>
+        <span aria-hidden="true" class="chapter-toggle" style="color:${color}">${open ? "−" : "+"}</span>
       </button>
-      ${open ? `<div style="padding:0 16px 14px;border-top:1px solid var(--line,#e5e7eb)">
-        ${ch.topics.map(t => `<div style="margin-top:12px">
-          <div style="font-weight:600;font-size:14px;margin-bottom:6px">${escapeHtml(t.name)}</div>
-          <ul style="margin:0;padding-left:18px;color:var(--muted,#6b7280);font-size:13px;line-height:1.7">
-            ${t.subtopics.map(st => `<li>${escapeHtml(st)}</li>`).join("")}
-          </ul>
-        </div>`).join("")}
-      </div>` : ""}
+      ${open ? `<div class="syllabus-body">${topicsHtml}</div>` : ""}
     </div>`;
   }).join("");
 
@@ -568,7 +610,11 @@ function renderSyllabus() {
       <p class="muted small" style="margin-top:0">${escapeHtml(meta ? meta.note : "")}</p>
       ${subjectTabs}
       ${classTabs}
-      <div class="muted small"><strong style="color:${color}">${escapeHtml(subject.name)}</strong> · ${chapters.length} chapters · ${totalTopics} topics · ${totalSubtopics} subtopics</div>
+      <div class="muted small syllabus-summary"><strong style="color:${color}">${escapeHtml(subject.name)}</strong> · ${chapters.length} chapters · ${totalTopics} topics · ${totalDone}/${totalSubtopics} subtopics done</div>
+      <div class="chapter-progress">
+        <div class="progress" role="progressbar" aria-valuenow="${totalDone}" aria-valuemin="0" aria-valuemax="${totalSubtopics}" aria-label="${escapeHtml(subject.name)} overall progress"><span style="width:${overallPct}%;background:${color}"></span></div>
+        <span class="progress-label">${overallPct}%</span>
+      </div>
     </section>
     ${chapterCards}`;
 
@@ -588,6 +634,55 @@ function renderSyllabus() {
 }
 
 // ==================== Rendering: Courses ====================
+function renderAccount() {
+  const root = document.getElementById("accountContent");
+  if (!root) return;
+  root.innerHTML = `
+  <div class="card">
+    <h2>Account</h2>
+    <p class="sub">Sign in to sync your progress across devices.</p>
+    <div class="empty-state">
+      <div class="empty-glyph">👤</div>
+      <h3>Login coming soon</h3>
+      <p>Account sign-in is not available yet. Your data is safely stored on this device for now.</p>
+    </div>
+    <div style="display:grid; gap:10px; margin-top:12px; max-width:420px;">
+      <label class="field"><span>Email</span><input class="input" type="email" placeholder="you@example.com" disabled></label>
+      <label class="field"><span>Password</span><input class="input" type="password" placeholder="Password" disabled></label>
+      <div><button class="btn primary" type="button" disabled>Sign in (coming soon)</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Your data</h2>
+    <p class="sub">Export a backup of your data or import one back.</p>
+    <div class="row">
+      <button class="btn primary" type="button" id="accountExportBtn">Export data</button>
+      <button class="btn" type="button" id="accountImportBtn">Import backup</button>
+      <input id="accountImportFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="hint" id="accountImportError" style="color:var(--bad); margin-top:10px; display:none;" role="alert"></p>
+    <p class="hint" style="margin-top:10px;">Export downloads a JSON backup. Import replaces the current data on this device.</p>
+  </div>`;
+
+  const exp = root.querySelector("#accountExportBtn");
+  if (exp) exp.addEventListener("click", () => { exportBackup(); });
+  const fileInput = root.querySelector("#accountImportFile");
+  const err = root.querySelector("#accountImportError");
+  const impBtn = root.querySelector("#accountImportBtn");
+  if (impBtn && fileInput) impBtn.addEventListener("click", () => fileInput.click());
+  if (fileInput) fileInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    try {
+      await importBackup(file);
+    } catch (e2) {
+      if (err) { err.textContent = e2 instanceof Error ? e2.message : "Could not read this file."; err.style.display = "block"; }
+    }
+  });
+}
+
 function renderCourses() {
   const el = document.getElementById("courseGrid");
   if (!el) return;
@@ -866,7 +961,8 @@ function bind() {
   document.getElementById("menuBtn").addEventListener("click", openDrawer);
   document.getElementById("drawerClose").addEventListener("click", closeDrawer);
   document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
-  document.getElementById("quickSettingsBtn").addEventListener("click", () => showPage("settings"));
+    const acct = document.getElementById("accountBtn");
+  if (acct) acct.addEventListener("click", () => showPage("account"));
 
   // Generic data-go clicks (bottom nav, drawer links, in-content links)
   document.addEventListener("click", (e) => {
@@ -930,6 +1026,18 @@ function bind() {
       applyTheme();
       save(state);
     }
+  });
+
+  // Syllabus checklist
+  document.addEventListener("change", (e) => {
+    const box = e.target.closest("[data-syllabus-check]");
+    if (!box) return;
+    const key = box.dataset.syllabusCheck;
+    if (!key) return;
+    if (state.syllabusProgress[key]) delete state.syllabusProgress[key];
+    else state.syllabusProgress[key] = true;
+    save(state);
+    renderSyllabus();
   });
 
   // Settings: target input

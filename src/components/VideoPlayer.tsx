@@ -17,6 +17,10 @@ function subjectSlug(subject: string): string {
   return subject === "Other" ? "common" : subject.toLowerCase();
 }
 
+function subjectLabel(subject: string): string {
+  return subject === "Other" ? "Common" : subject;
+}
+
 export function VideoPlayer({ video }: { video: PlayerVideo }) {
   const [playing, setPlaying] = useState(false);
 
@@ -47,7 +51,7 @@ export function VideoPlayer({ video }: { video: PlayerVideo }) {
         <div>
           <h2>{video.title}</h2>
           <p className="muted small" style={{ margin: "2px 0 0", display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-            <span className={`subject-chip subject-${subjectSlug(video.subject)}`}>{video.subject}</span>
+            <span className={`subject-chip subject-${subjectSlug(video.subject)}`}>{subjectLabel(video.subject)}</span>
             {video.chapter ? <span>• {video.chapter}</span> : null}
             {video.date ? <span>• {formatDay(video.date)}</span> : null}
           </p>

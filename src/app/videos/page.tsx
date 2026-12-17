@@ -14,6 +14,10 @@ function subjectSlug(subject: string): string {
   return subject === "Other" ? "common" : subject.toLowerCase();
 }
 
+function subjectLabel(subject: string): string {
+  return subject === "Other" ? "Common" : subject;
+}
+
 function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => void }) {
   const [playing, setPlaying] = useState(false);
   return (
@@ -42,7 +46,7 @@ function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => vo
         <div>
           <h2 style={{ marginBottom: 2 }}>{video.title}</h2>
           <p className="muted small" style={{ margin: 0, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-            <span className={`subject-chip subject-${subjectSlug(video.subject)}`}>{video.subject}</span>
+            <span className={`subject-chip subject-${subjectSlug(video.subject)}`}>{subjectLabel(video.subject)}</span>
             {video.chapter ? <span>• {video.chapter}</span> : null}
             {video.source === "seed" ? <span>• Added by you (curated)</span> : null}
           </p>

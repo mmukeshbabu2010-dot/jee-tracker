@@ -6,5 +6,5 @@
   "description": "Offline-first JEE study tracker: countdown, daily target, video library, and settings.",
   "entry": "index.html",
   "icon": "icon.png",
-  "theme_color": "#1d4ed8"
+  "theme_color": "#c2410c"
 }

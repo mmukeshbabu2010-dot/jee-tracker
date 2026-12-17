@@ -4,55 +4,87 @@ import { useState } from "react";
 import { SYLLABUS, SYLLABUS_META } from "@/data/syllabus";
 import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
 import { Panel } from "@/components/ui";
+import {
+  countDone,
+  isDone,
+  keysForChapter,
+  progressKey,
+  toggleSubtopic,
+  useSyllabusProgress,
+} from "@/lib/syllabusProgress";
 
-const SUBJECT_COLORS: Record<string, string> = {
-  Physics: "#2563eb",
-  Chemistry: "#ff693d",
-  Mathematics: "#059669",
-};
+function subjectSlug(name: string): string {
+  return name === "Common" || name === "Other" ? "common" : name.toLowerCase();
+}
+
+function subjectColor(name: string): string {
+  return `var(--${subjectSlug(name)})`;
+}
 
 function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
   const [open, setOpen] = useState(false);
+  const progress = useSyllabusProgress();
+  const keys = keysForChapter(chapter);
+  const done = countDone(progress, keys);
+  const total = keys.length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   const topicCount = chapter.topics.length;
-  const subCount = chapter.topics.reduce((n, t) => n + t.subtopics.length, 0);
+  const subCount = total;
+
   return (
-    <div className="card" style={{ marginBottom: 10, padding: 0, overflow: "hidden" }}>
+    <div className="card syllabus-card">
       <button
         type="button"
+        className="syllabus-chapter"
         onClick={() => setOpen((v) => !v)}
-        style={{
-          width: "100%",
-          textAlign: "left",
-          padding: "14px 16px",
-          background: "transparent",
-          border: "none",
-          cursor: "pointer",
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 12,
-          alignItems: "flex-start",
-        }}
         aria-expanded={open}
       >
-        <div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4, flexWrap: "wrap" }}>
+        <div className="syllabus-chapter-main">
+          <div className="syllabus-chapter-head">
             <span className="subject-chip" style={{ ["--subject" as string]: color }}>{chapter.id}</span>
-            <strong style={{ fontSize: 15 }}>{chapter.name}</strong>
+            <strong className="syllabus-chapter-name">{chapter.name}</strong>
           </div>
-          <div className="muted small">{topicCount} topic{topicCount === 1 ? "" : "s"} · {subCount} subtopic{subCount === 1 ? "" : "s"}</div>
-          {chapter.note ? <div className="muted small" style={{ marginTop: 6 }}>{chapter.note}</div> : null}
+          <div className="muted small">
+            {topicCount} topic{topicCount === 1 ? "" : "s"} · {subCount} subtopic{subCount === 1 ? "" : "s"}
+          </div>
+          {chapter.note ? <div className="muted small syllabus-note">{chapter.note}</div> : null}
+          <div className="chapter-progress">
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuenow={done}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-label={`${chapter.name} progress`}
+            >
+              <span style={{ width: `${pct}%`, background: color }} />
+            </div>
+            <span className="progress-label">{done}/{total} done</span>
+          </div>
         </div>
-        <span aria-hidden="true" style={{ color, fontSize: 18, lineHeight: 1, marginTop: 2 }}>{open ? "−" : "+"}</span>
+        <span aria-hidden="true" className="chapter-toggle" style={{ color }}>{open ? "−" : "+"}</span>
       </button>
       {open ? (
-        <div style={{ padding: "0 16px 14px", borderTop: "1px solid var(--line, #e5e7eb)" }}>
+        <div className="syllabus-body">
           {chapter.topics.map((topic) => (
-            <div key={topic.name} style={{ marginTop: 12 }}>
-              <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{topic.name}</div>
-              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted, #6b7280)", fontSize: 13, lineHeight: 1.7 }}>
-                {topic.subtopics.map((st) => (
-                  <li key={st}>{st}</li>
-                ))}
+            <div key={topic.name} className="syllabus-topic">
+              <div className="syllabus-topic-name">{topic.name}</div>
+              <ul className="subtopic-list">
+                {topic.subtopics.map((st) => {
+                  const key = progressKey(chapter.id, topic.name, st);
+                  const checked = isDone(progress, key);
+                  return (
+                    <li key={st}>
+                      <label
+                        className={`subtopic${checked ? " done" : ""}`}
+                        style={{ ["--subject" as string]: color }}
+                      >
+                        <input type="checkbox" checked={checked} onChange={() => toggleSubtopic(key)} />
+                        <span>{st}</span>
+                      </label>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
@@ -65,11 +97,15 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: stri
 export default function SyllabusPage() {
   const [active, setActive] = useState<SyllabusSubject["name"]>("Physics");
   const [classLevel, setClassLevel] = useState<SyllabusClassLevel | "all">("all");
+  const progress = useSyllabusProgress();
   const subject = SYLLABUS.find((s) => s.name === active) ?? SYLLABUS[0];
-  const color = SUBJECT_COLORS[subject.name] || "#1d4ed8";
+  const color = subjectColor(subject.name);
   const chapters = subject.chapters.filter((c) => classLevel === "all" || c.classLevel === classLevel);
   const totalTopics = chapters.reduce((n, c) => n + c.topics.length, 0);
-  const totalSubtopics = chapters.reduce((n, c) => n + c.topics.reduce((m, t) => m + t.subtopics.length, 0), 0);
+  const allKeys = chapters.flatMap((c) => keysForChapter(c));
+  const totalSubtopics = allKeys.length;
+  const totalDone = countDone(progress, allKeys);
+  const overallPct = totalSubtopics === 0 ? 0 : Math.round((totalDone / totalSubtopics) * 100);
 
   return (
     <>
@@ -87,9 +123,8 @@ export default function SyllabusPage() {
               type="button"
               role="tab"
               aria-selected={active === s.name}
-              className={`tab-btn${active === s.name ? " active" : ""}`}
+              className={`tab-btn subject-${subjectSlug(s.name)}${active === s.name ? " active" : ""}`}
               onClick={() => setActive(s.name)}
-              style={active === s.name ? { background: SUBJECT_COLORS[s.name], borderColor: SUBJECT_COLORS[s.name] } : undefined}
             >
               {s.name}
             </button>
@@ -109,8 +144,21 @@ export default function SyllabusPage() {
             </button>
           ))}
         </div>
-        <div className="muted small" style={{ marginBottom: 10 }}>
-          <strong style={{ color }}>{subject.name}</strong> · {chapters.length} chapters · {totalTopics} topics · {totalSubtopics} subtopics
+        <div className="muted small syllabus-summary">
+          <strong style={{ color }}>{subject.name}</strong> · {chapters.length} chapters · {totalTopics} topics · {totalDone}/{totalSubtopics} subtopics done
+        </div>
+        <div className="chapter-progress">
+          <div
+            className="progress"
+            role="progressbar"
+            aria-valuenow={totalDone}
+            aria-valuemin={0}
+            aria-valuemax={totalSubtopics}
+            aria-label={`${subject.name} overall progress`}
+          >
+            <span style={{ width: `${overallPct}%`, background: color }} />
+          </div>
+          <span className="progress-label">{overallPct}%</span>
         </div>
       </Panel>
 

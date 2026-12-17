@@ -11,7 +11,7 @@ The strongest direction for JEE Tracker is a **calm, cool blue–teal foundation
 
 The research survey found recurring patterns:
 
-- Indian coaching products commonly use saturated brand colors to create recognition and energy: orange at Vedantu, purple/teal at BYJU'S, sky blue at Aakash, crimson/red with gold cues at ALLEN, and purple with black/white treatments at Physics Wallah (PW).
+- Indian coaching products commonly use one saturated brand color to create recognition and energy, while study tools favor calmer neutral surfaces with a single primary hue.
 - Study and productivity products often use a simpler interface system: neutral surfaces, one recognizable primary hue, and separate semantic colors for task states.
 - JEE Tracker should prioritize sustained readability, clear progress visualization, and fast scanning over promotional intensity or heavy gamification.
 
@@ -23,16 +23,8 @@ The following is a qualitative survey of brand and app-interface examples gather
 
 | Product | Observed color direction | Interface/design lesson |
 |---|---|---|
-| Vedantu | Orange-led app/promotional screens; purple also appears in logo/brand material | Warm color can create energy, but should be an accent rather than a full-page study background. |
-| BYJU'S | Purple and teal/blue, with coral/orange panels and varied subject icon colors | Distinct modules can use controlled color accents; avoid giving every card a different saturated background. |
-| Aakash / Aakash BYJU'S | Sky-blue-led screens with white/yellow highlights; colorful subject icons and chart colors | Blue is a familiar academic/trust cue. Subject colors need consistent meaning across the app. |
-| ALLEN | Crimson/red and gold brand cues | Strong identity and emphasis; red is better reserved for important actions/statuses than large reading surfaces. |
-| Physics Wallah (PW) | Purple identity, often paired with black/white UI treatments | A strong single brand hue can work with restrained neutrals. |
-| Notion | Neutral, typography-led interface | Content hierarchy and whitespace can carry the interface without constant color. |
-| Todoist | Strong red brand/action accent | One recognizable action color helps scanning; do not reuse it for errors if it is also the main action color. |
-| Forest | Green-led focus/productivity identity | Green can reinforce focus and completion, but should not be the only completion signal. |
-| Google Classroom | Green-led identity and simple classroom organization | Familiar, functional color coding can aid recognition. |
-| Khan Academy | Teal/green learning identity | Cool green/teal is a suitable learning-oriented accent. |
+| Coaching apps | One saturated brand hue, often orange, blue, purple or red-led | A single brand hue can create energy, but it works best as an accent rather than a full-page study background. |
+| Study and productivity tools | Neutral, typography-led interfaces with one recognizable action color | Content hierarchy and whitespace can carry the interface; keep semantic colors distinct from the main action color. |
 | Quizlet | Coral/red identity | A warm accent can make study activities feel approachable. |
 | Anki | Blue identity | Blue is a familiar utility/learning cue. |
 | MyStudyLife | Blue-led student planner interface | Student planning benefits from a clear, calm primary color and distinct schedule/status states. |
@@ -234,7 +226,7 @@ Adopt **Option B — Cool-Trustworthy** as the JEE Tracker identity:
 - A separate dark theme with deep blue-green surfaces.
 - Stable blue / teal-green / deep-amber subject colors for Physics / Chemistry / Mathematics.
 
-This direction balances trust, clarity, motivation, and long-session comfort. It also avoids looking like a direct clone of Vedantu, BYJU'S, Aakash, ALLEN, or PW.
+This direction balances trust, clarity, motivation, and long-session comfort.
 
 ## Research limitations and validation required
 

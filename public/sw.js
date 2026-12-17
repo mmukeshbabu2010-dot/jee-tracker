@@ -1,4 +1,4 @@
-const CACHE_NAME = "jee-tracker-v1";
+const CACHE_NAME = "jee-tracker-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -21,13 +21,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isPage = event.request.mode === "navigate";
-  if (isPage) {
+  // Pages and RSC payloads change with every build: always try the network
+  // first so a new deploy is visible immediately, and fall back to the cache
+  // only when offline.
+  const isRsc = url.searchParams.has("_rsc") || url.pathname.endsWith(".txt");
+  if (event.request.mode === "navigate" || isRsc) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(event.request).then((r) => r || caches.match("/"))),
@@ -35,6 +40,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Content-hashed build assets never change: cache-first is safe and fast.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(
+      caches.match(event.request).then(
+        (cached) =>
+          cached ||
+          fetch(event.request).then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+          }),
+      ),
+    );
+    return;
+  }
+
+  // Everything else: serve the cache but refresh it in the background.
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

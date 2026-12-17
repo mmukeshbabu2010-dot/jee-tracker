@@ -18,6 +18,7 @@ export default function AboutPage() {
         </p>
       </Panel>
       <Panel title="Credits">
+        <p className="muted">JEE Tracker is built by Mukesh Babu.</p>
         <p className="muted">
           UI theme design is inspired by{" "}
           <a href="https://github.com/vruntime-lab/vruntime-ink-theme/" target="_blank" rel="noreferrer">
