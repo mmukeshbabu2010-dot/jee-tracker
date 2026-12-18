@@ -81,6 +81,7 @@ describe('chapter status persistence', () => {
       'could not be saved on this device'
     );
     expect(container.textContent).toContain('Retry saving statuses');
+    expect((status as HTMLSelectElement).value).toBe('in-progress');
 
     act(() => {
       setStorageFailure(false);
@@ -91,6 +92,7 @@ describe('chapter status persistence', () => {
     });
 
     expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect((status as HTMLSelectElement).value).toBe('in-progress');
     const persisted = JSON.parse(storage.getItem('jee_tracker_chapter_study_v1') ?? '{}');
     expect(persisted[chapter.id].theory).toBe('in-progress');
   });
