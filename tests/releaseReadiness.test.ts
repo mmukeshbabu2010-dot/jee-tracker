@@ -73,7 +73,7 @@ describe("About-page feature accuracy", () => {
     ["website", websiteAbout],
     ["mini-app", miniAppHtml],
   ])("%s clearly states that sign-in and cloud sync are unavailable", (_name, content) => {
-    expect(content).toMatch(/account sign-in and cloud sync are not available yet/i);
+    expect(content).toMatch(/account sign-in and cloud sync are not\\s+available yet/i);
     expect(content).toMatch(/stored locally/i);
   });
 });
