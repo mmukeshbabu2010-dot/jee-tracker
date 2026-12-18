@@ -32,10 +32,40 @@ export function isSafeHttpUrl(value) {
 }
 
 /**
- * External link target for a video: keep a safe URL supplied by the user,
- * otherwise fall back to YouTube's watch page for a valid ID.
+ * Extract a video ID only from an exact, trusted YouTube hostname.
+ * Userinfo and non-default ports are rejected to avoid deceptive URLs.
+ */
+function youtubeIdFromTrustedUrl(value) {
+  if (typeof value !== "string" || value.trim() === "") return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (parsed.username || parsed.password || parsed.port) return null;
+
+    const host = parsed.hostname.toLowerCase();
+    let candidate = null;
+    if (host === "youtu.be" || host === "www.youtu.be") {
+      candidate = parsed.pathname.split("/").filter(Boolean)[0] ?? null;
+    } else if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
+      if (parsed.pathname === "/watch") {
+        candidate = parsed.searchParams.get("v");
+      } else {
+        const match = /^\/(?:embed|shorts|live)\/([^/]+)\/?$/.exec(parsed.pathname);
+        candidate = match?.[1] ?? null;
+      }
+    }
+    return isValidYouTubeId(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Always return a canonical YouTube watch URL. Never forward an arbitrary
+ * HTTP(S) URL supplied by stored or imported video data.
  */
 export function videoExternalUrl(url, id) {
-  if (isSafeHttpUrl(url)) return url;
-  return youtubeWatchUrl(id);
+  if (isValidYouTubeId(id)) return youtubeWatchUrl(id);
+  const urlId = youtubeIdFromTrustedUrl(url);
+  return urlId ? youtubeWatchUrl(urlId) : null;
 }
