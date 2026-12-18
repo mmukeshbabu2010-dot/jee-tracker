@@ -4,6 +4,7 @@
 
 ### What's new
 - Clearer About-page guidance in both the web app and mini-app describing the features that are available today.
+- Matching Account-page messaging in both clients, so the disabled sign-in form is not presented as an available sync option.
 - An explicit explanation that account sign-in and cloud sync are not available yet.
 
 ### What's updated
@@ -13,7 +14,7 @@
 
 ### What's fixed
 - Removed wording that suggested study logs, streaks, mock-test tracking, a weekly planner, revision reminders, weekly reports and a mistake notebook were already available.
-- Removed the implication that signing in and syncing data across devices is currently supported.
+- Removed the implication on both About and Account screens that signing in and syncing data across devices is currently supported.
 - Added regression coverage to keep the About-page feature claims and release-version metadata accurate.
 
 ### Why students should update
