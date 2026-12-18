@@ -35,6 +35,7 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
   const study = useChapterStudyRecord(chapter.id);
   const [memoDraft, setMemoDraft] = useState(study.memo);
   const [memoSaveState, setMemoSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [statusSaveFailed, setStatusSaveFailed] = useState(false);
   const memoDraftRef = useRef(study.memo);
   const savedMemoRef = useRef(study.memo);
   const deferredExternalMemoRef = useRef<string | null>(null);
@@ -174,7 +175,10 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
                     className="select"
                     aria-label={`${chapter.name} ${label} status`}
                     value={study[field]}
-                    onChange={(event) => setChapterStudyStatus(chapter.id, field, event.target.value as ChapterStudyStatus)}
+                    onChange={(event) => {
+                      const saved = setChapterStudyStatus(chapter.id, field, event.target.value as ChapterStudyStatus);
+                      setStatusSaveFailed(!saved);
+                    }}
                   >
                     <option value="not-started">Not started</option>
                     <option value="in-progress">In progress</option>
@@ -183,6 +187,26 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
                 </label>
               ))}
             </div>
+            {statusSaveFailed ? (
+              <div role="alert" aria-live="assertive" className="hint" style={{ marginTop: 8 }}>
+                Study status changed in this session but could not be saved on this device. It may be lost after refresh.
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ marginLeft: 8 }}
+                  onClick={() => {
+                    const saved = updateChapterStudy(chapter.id, {
+                      theory: study.theory,
+                      questions: study.questions,
+                      revision: study.revision,
+                    });
+                    setStatusSaveFailed(!saved);
+                  }}
+                >
+                  Retry saving statuses
+                </button>
+              </div>
+            ) : null}
             <label className="field" style={{ marginBottom: 0 }}>
               <span>Study memo · What subtopics are left to study?</span>
               <textarea
