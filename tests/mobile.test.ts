@@ -26,7 +26,8 @@ describe("Capacitor Android wrapper", () => {
     expect(existsSync(resolve(root, "mobile", capacitorConfig.webDir, "index.html"))).toBe(true);
   });
 
-  it("pins matching Capacitor versions and keeps the lockfile in sync", () => {
+  it("uses the v1.2.0 app version and pins matching Capacitor versions", () => {
+    expect(mobilePackage.version).toBe("1.2.0");
     const versions = [
       mobilePackage.dependencies["@capacitor/core"],
       mobilePackage.dependencies["@capacitor/android"],
@@ -38,6 +39,13 @@ describe("Capacitor Android wrapper", () => {
     expect(lockedRoot.version).toBe(mobilePackage.version);
     expect(lockedRoot.dependencies).toEqual(mobilePackage.dependencies);
     expect(lockedRoot.devDependencies).toEqual(mobilePackage.devDependencies);
+  });
+
+  it("sets the native APK version from the wrapper package metadata", () => {
+    const buildScript = readFileSync(resolve(root, "mobile/scripts/build-android.mjs"), "utf8");
+    expect(buildScript).toContain("mobilePackage.version");
+    expect(buildScript).toContain("versionName");
+    expect(buildScript).toContain("versionCode");
   });
 
   it("installs reproducibly from the lockfile and only adds Android when needed", () => {
