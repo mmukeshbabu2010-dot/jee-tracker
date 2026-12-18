@@ -3,7 +3,7 @@
   "id": "com.vruntime.jeetracker",
   "name": "JEE Tracker",
   "version": "1.1.1",
-  "description": "Offline-first JEE study tracker: countdown, daily target, video library, and settings.",
+  "description": "Offline-first JEE study tracker for syllabus progress, exam countdowns, daily targets, courses, YouTube revision videos and local backups.",
   "entry": "index.html",
   "icon": "icon.png",
   "theme_color": "#c2410c"
