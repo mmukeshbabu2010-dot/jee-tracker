@@ -9,7 +9,6 @@ import {
   useSyllabusProgress,
 } from '@/lib/syllabusProgress';
 import {
-  setChapterStudyStatus,
   updateChapterStudy,
   useChapterStudyRecord,
   type ChapterStudyStatus,
@@ -196,15 +195,10 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                     value={pendingStatuses[field] ?? study[field]}
                     onChange={(event) => {
                       const nextStatus = event.target.value as ChapterStudyStatus;
-                      setPendingStatuses((current) => ({ ...current, [field]: nextStatus }));
-                      const saved = setChapterStudyStatus(chapter.id, field, nextStatus);
-                      if (saved) {
-                        setPendingStatuses((current) => {
-                          const next = { ...current };
-                          delete next[field];
-                          return next;
-                        });
-                      }
+                      const nextPending = { ...pendingStatuses, [field]: nextStatus };
+                      setPendingStatuses(nextPending);
+                      const saved = updateChapterStudy(chapter.id, nextPending);
+                      if (saved) setPendingStatuses({});
                       setStatusSaveFailed(!saved);
                     }}
                   >
