@@ -8,7 +8,7 @@ It does **not** package the Next.js website from the repository root.
 - Node.js 22 or newer
 - Java 21 (Android Studio's bundled JDK is suitable)
 - Android Studio 2025.2.1 or newer
-- Android SDK Platform 24 or newer
+- Android SDK Platform 36 (the compile SDK used by Capacitor 8.7.1; minimum supported Android version is 7.0 / API 24)
 
 Capacitor 8 is used because it supports Node 22 and Android 7.0 (API 24) and newer.
 
@@ -44,7 +44,7 @@ The same command works on Windows, macOS, and Linux. The Android project is gene
 
 ## Automated build
 
-The `Android APK` GitHub Actions workflow creates the Android project, builds a debug APK, and uploads it as the `jee-tracker-debug-apk` artifact. This is an unsigned debug build for testing, not a Play Store release.
+The `Android APK` GitHub Actions workflow installs dependencies from the committed lockfile, creates the Android project when needed, builds a debug APK, and uploads it as the `jee-tracker-debug-apk` artifact. This is a debug-signed build for testing, not a Play Store release.
 
 ## Important behaviour to verify on a real device
 

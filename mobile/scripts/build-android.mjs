@@ -14,7 +14,8 @@ if (!fs.existsSync(gradleWrapper)) {
 }
 
 const result = spawnSync(
-  isWindows ? gradleWrapper : "./gradlew",
+  // Use a relative command so paths containing spaces still work on Windows.
+  isWindows ? ".\\gradlew.bat" : "./gradlew",
   ["assembleDebug"],
   {
     cwd: androidDir,
