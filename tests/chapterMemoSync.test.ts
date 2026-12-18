@@ -81,6 +81,17 @@ describe('chapter memo component synchronization', () => {
     expect(container.textContent).toContain('Saved on this device.');
   });
 
+  it('saves an unfinished memo when the chapter card unmounts', () => {
+    const memo = renderOpenChapter();
+    act(() => memo.focus());
+    typeMemo(memo, 'Saved during unmount');
+
+    act(() => root?.unmount());
+    root = null;
+
+    expect(readChapterStudyRecord(chapter.id).memo).toBe('Saved during unmount');
+  });
+
   it('persists a dirty memo after the automatic debounce', async () => {
     vi.useFakeTimers();
     const memo = renderOpenChapter();
