@@ -1,0 +1,22 @@
+{
+  "name": "jee-tracker-android",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Capacitor Android wrapper for the JEE Tracker mini-app",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:build:debug": "cap sync android && node scripts/build-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}
