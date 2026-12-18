@@ -13,13 +13,13 @@ const appGradlePath = path.join(androidDir, "app", "build.gradle");
 
 const mobilePackage = JSON.parse(fs.readFileSync(mobilePackagePath, "utf8"));
 const miniManifest = JSON.parse(fs.readFileSync(miniManifestPath, "utf8"));
-if (miniManifest.version !== miniManifest.version) {
+if (mobilePackage.version !== miniManifest.version) {
   console.error("mobile/package.json and mini-app/manifest.json must use the same app version.");
   process.exit(1);
 }
-const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(mobilePackage.version ?? "");
+const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(miniManifest.version ?? "");
 if (!versionMatch) {
-  console.error("Root package.json must contain a semantic version such as 1.2.0.");
+  console.error("mini-app/manifest.json must contain a semantic version such as 1.2.0.");
   process.exit(1);
 }
 const [, major, minor, patch] = versionMatch;
@@ -42,7 +42,7 @@ if (!/versionCode\s+\d+/.test(gradleConfig) || !/versionName\s+["'][^"']+["']/.t
 }
 gradleConfig = gradleConfig
   .replace(/versionCode\s+\d+/, "versionCode " + versionCode)
-  .replace(/versionName\s+["'][^"']+["']/, 'versionName "' + mobilePackage.version + '"');
+  .replace(/versionName\s+["'][^"']+["']/, 'versionName "' + miniManifest.version + '"');
 fs.writeFileSync(appGradlePath, gradleConfig);
 
 const result = spawnSync(
