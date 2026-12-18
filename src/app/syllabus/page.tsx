@@ -40,7 +40,7 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
   const deferredExternalMemoRef = useRef<string | null>(null);
   const memoFocusedRef = useRef(false);
   const memoDirtyRef = useRef(false);
-  const memoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const memoTimerRef = useRef<number | null>(null);
 
   const saveMemo = useCallback(() => {
     const value = memoDraftRef.current.slice(0, 2000);
