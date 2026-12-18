@@ -175,11 +175,10 @@ export function createStore(
     const previousCache = new Map<string, { had: boolean; value: unknown }>();
     for (const key of changes.keys()) {
       previousCache.set(key, { had: cache.has(key), value: cache.get(key) });
-      try {
-        previousRaw.set(key, storage.getItem(key));
-      } catch {
-        previousRaw.set(key, null);
-      }
+      // Reading the previous value is part of the transaction preflight. If it
+      // fails, abort before the first write; treating an unreadable value as
+      // null could delete valid user data during rollback.
+      previousRaw.set(key, storage.getItem(key));
     }
 
     try {
