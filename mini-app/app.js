@@ -194,24 +194,6 @@ function renderVideoCard(v) {
   </div>`;
 }
 
-function openYouTube(url) {
-  const AG = window.AntiGem;
-  if (AG && AG.device && typeof AG.device.openUrl === "function") {
-    AG.device.openUrl(url).catch(() => { window.open(url, "_blank"); });
-    return;
-  }
-  window.open(url, "_blank");
-}
-
-function bindPlayButtons(container) {
-  container.querySelectorAll("[data-play-video]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const video = state.videos.find(v => v.id === btn.dataset.playVideo);
-      if (!video) return;
-      openYouTube(video.url);
-    });
-  });
-}
 
 // ==================== Data layer ====================
 function mergeSeedVideos(videos) {
@@ -1005,18 +987,6 @@ function bind() {
     if (!el) return;
     e.preventDefault();
     if (activeCourseId) showSubject(activeCourseId, el.dataset.openSubject);
-  });
-
-  // Video thumbnail play (data-play-video)
-  document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-play-video]");
-    if (!el) return;
-    e.preventDefault();
-    const btn = el.closest("[data-play-video]");
-    if (!btn) return;
-    const video = state.videos.find(v => v.id === btn.dataset.playVideo);
-    if (!video) return;
-    openYouTube(video.url);
   });
 
   // Settings: theme change
