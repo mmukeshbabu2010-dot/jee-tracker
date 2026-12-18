@@ -6,6 +6,7 @@ import { EmptyState, FieldError, Panel } from "@/components/ui";
 import { COURSES, type CourseId } from "@/data/courses";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { showToast } from "@/lib/toast";
+import { videoExternalUrl, youtubeEmbedUrl } from "@/lib/youtube";
 
 const SUBJECTS = ["All", "Physics", "Chemistry", "Mathematics", "Other"] as const;
 type SubjectFilter = (typeof SUBJECTS)[number];
@@ -20,12 +21,14 @@ function subjectLabel(subject: string): string {
 
 function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => void }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const embedUrl = youtubeEmbedUrl(video.id);
+  const watchUrl = videoExternalUrl(video.url, video.id);
   return (
     <div className={`video-card subject-${subjectSlug(video.subject)}`} style={{ marginBottom: 12 }}>
-      {isPlaying ? (
+      {embedUrl && isPlaying ? (
         <div className="video-player-frame">
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?rel=0&playsinline=1`}
+            src={embedUrl}
             title={video.title}
             loading="lazy"
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -33,7 +36,7 @@ function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => vo
             allowFullScreen
           />
         </div>
-      ) : (
+      ) : embedUrl ? (
         <button
           className="video-thumb"
           type="button"
@@ -44,6 +47,13 @@ function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => vo
           <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
           <span className="play-badge" aria-hidden="true">▶</span>
         </button>
+      ) : (
+        // Not a valid YouTube ID: never build an iframe from it. Keep the
+        // thumbnail and the external link as a graceful fallback.
+        <div className="video-thumb video-thumb-fallback" role="img" aria-label={`Thumbnail for ${video.title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
+          <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
+        </div>
       )}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start", marginTop: 10 }}>
         <div>
@@ -55,7 +65,9 @@ function VideoCard({ video, onRemove }: { video: VideoEntry; onRemove?: () => vo
           </p>
         </div>
         <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-          <a className="btn small" href={video.url} target="_blank" rel="noopener noreferrer"><span>Open on YouTube</span><svg className="external-link-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></a>
+          {watchUrl ? (
+            <a className="btn small" href={watchUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${video.title} on YouTube (opens in a new tab)`}><span>Open on YouTube</span><svg className="external-link-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></a>
+          ) : null}
           {video.source === "local" && onRemove ? (
             <button className="btn small danger" onClick={onRemove}>Remove</button>
           ) : null}

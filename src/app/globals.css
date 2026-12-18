@@ -1438,6 +1438,9 @@ label.field span {
   background: #0b0f14;
   cursor: pointer;
 }
+.video-thumb-fallback {
+  cursor: default;
+}
 .video-thumb img {
   inline-size: 100%;
   block-size: 100%;

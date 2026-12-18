@@ -1,3 +1,5 @@
+import { isValidYouTubeId, videoExternalUrl, youtubeEmbedUrl } from "./youtube.js";
+
 const AG = window.AntiGem;
 
 const STORAGE_KEY = "jee_tracker_v1";
@@ -167,6 +169,14 @@ function thumbUrl(id) {
 }
 
 function thumbButton(v) {
+  const embedUrl = youtubeEmbedUrl(v.id);
+  if (!embedUrl) {
+    // Not a valid YouTube id: never build an iframe from it. Keep the
+    // thumbnail and the external link as a graceful fallback.
+    return `<div class="video-thumb video-thumb-fallback" role="img" aria-label="Thumbnail for ${escapeHtml(v.title)}">
+    <img src="${thumbUrl(v.id)}" alt="" loading="lazy">
+  </div>`;
+  }
   return `<button class="video-thumb" type="button" data-play-video="${escapeHtml(v.id)}" aria-label="Play in JEE Tracker: ${escapeHtml(v.title)}">
     <img src="${thumbUrl(v.id)}" alt="" loading="lazy">
     <span class="play-badge" aria-hidden="true">▶</span>
@@ -176,6 +186,10 @@ function thumbButton(v) {
 function renderVideoCard(v) {
   const subj = v.subject === "Other" ? "Common" : v.subject;
   const subjSlug = v.subject === "Other" ? "common" : v.subject.toLowerCase();
+  const watchUrl = videoExternalUrl(v.url, v.id);
+  const externalLink = watchUrl
+    ? `<a class="btn small" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(v.title)} on YouTube (opens in a new tab)"><span>Open on YouTube</span><svg class="external-link-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></a>`
+    : "";
   return `<div class="video-card subject-${subjSlug}">
     ${thumbButton(v)}
     <div class="video-head">
@@ -188,7 +202,7 @@ function renderVideoCard(v) {
         </p>
       </div>
       <div class="video-actions">
-        <a class="btn small" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer"><span>Open on YouTube</span><svg class="external-link-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></a>
+        ${externalLink}
       </div>
     </div>
   </div>`;
@@ -344,6 +358,10 @@ function fmtMinutes(mins) {
   return `${h}h ${m}m`;
 }
 function youtubeId(rawUrl) {
+  const candidate = youtubeIdCandidate(rawUrl);
+  return isValidYouTubeId(candidate) ? candidate : null;
+}
+function youtubeIdCandidate(rawUrl) {
   let url = String(rawUrl||"").trim();
   if (!url) return null;
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
@@ -951,11 +969,12 @@ function bind() {
     const button = e.target.closest("[data-play-video]");
     if (!button) return;
     const id = button.dataset.playVideo;
-    if (!/^[\w-]{11}$/.test(id || "")) return;
+    const embedUrl = youtubeEmbedUrl(id);
+    if (!embedUrl) return;
     const video = state.videos.find(v => v.id === id);
     if (!video) return;
     const frame = document.createElement("iframe");
-    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0&playsinline=1";
+    frame.src = embedUrl;
     frame.title = video.title;
     frame.loading = "lazy";
     frame.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share";

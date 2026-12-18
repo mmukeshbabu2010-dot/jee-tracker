@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { store } from "./store";
 import { storageKey } from "./storage";
 import { SEED_VIDEOS, type SeedVideo } from "@/data/seed-videos";
+import { isValidYouTubeId } from "./youtube";
 import type { CourseId } from "@/data/courses";
 
 export type Subject = SeedVideo["subject"];
@@ -109,6 +110,11 @@ export function useVideos(): VideoEntry[] {
 }
 
 export function extractYouTubeId(rawUrl: string): string | null {
+  const candidate = youtubeIdCandidate(rawUrl);
+  return isValidYouTubeId(candidate) ? candidate : null;
+}
+
+function youtubeIdCandidate(rawUrl: string): string | null {
   let url = rawUrl.trim();
   if (!url) return null;
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
