@@ -33,6 +33,7 @@ describe("PWA resources work under any base path", () => {
     icons: { src: string }[];
   };
   const sw = readFileSync(resolve(root, "public/sw.js"), "utf8");
+  const workflow = readFileSync(resolve(root, ".github/workflows/deploy.yml"), "utf8");
 
   it("manifest uses relative URLs resolved against the manifest location", () => {
     expect(manifest.start_url).not.toMatch(/^\//);
@@ -46,5 +47,11 @@ describe("PWA resources work under any base path", () => {
     expect(sw).toContain("self.registration.scope");
     expect(sw).not.toContain('"/jee-tracker');
     expect(sw).not.toContain("'/jee-tracker");
+  });
+});
+
+describe("Pages deployment safety", () => {
+  it("only deploys from the main branch", () => {
+    expect(workflow).toContain("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'");
   });
 });
