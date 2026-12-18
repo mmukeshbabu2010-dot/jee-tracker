@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "JEE Tracker",
   description: "Offline-first JEE study tracker: syllabus, study log, mock tests, planner, revision reminders and weekly reports.",
-  manifest: "/manifest.webmanifest",
+  manifest: "/jee-tracker/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

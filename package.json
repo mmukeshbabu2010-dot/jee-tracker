@@ -1,6 +1,6 @@
 {
   "name": "jee-tracker",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A free, offline-first JEE study tracker: syllabus progress, study log, mock tests, planner, revision reminders and weekly reports.",
   "scripts": {

@@ -1,5 +1,5 @@
 const CACHE_NAME = "jee-tracker-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const APP_SHELL = ["/jee-tracker/", "/jee-tracker/manifest.webmanifest", "/jee-tracker/icons/icon-192.png", "/jee-tracker/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,13 +35,13 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request).then((r) => r || caches.match("/"))),
+        .catch(() => caches.match(event.request).then((r) => r || caches.match("/jee-tracker/"))),
     );
     return;
   }
 
   // Content-hashed build assets never change: cache-first is safe and fast.
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith("/jee-tracker/_next/static/")) {
     event.respondWith(
       caches.match(event.request).then(
         (cached) =>
