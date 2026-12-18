@@ -26,6 +26,10 @@ export default function AboutPage() {
           </a>{" "}
           (Vruntime Labs).
         </p>
+        <p className="muted">
+          Videos featured in JEE Tracker are provided by Team MasterClass from their YouTube channel{" "}
+          <strong>JEE MasterClass</strong>. Thank you for allowing us to feature them.
+        </p>
       </Panel>
     </>
   );
