@@ -92,6 +92,14 @@ export function updateChapterStudy(
   store.write(KEY, updateChapterStudyRecord(readChapterStudyProgress(), chapterId, patch));
 }
 
+export function setChapterStudyStatus(
+  chapterId: string,
+  field: ChapterStudyField,
+  status: ChapterStudyStatus,
+): void {
+  updateChapterStudy(chapterId, { [field]: status });
+}
+
 export function useChapterStudyProgress(): ChapterStudyProgress {
   return useSyncExternalStore(store.subscribe, readChapterStudyProgress, readChapterStudyProgress);
 }
