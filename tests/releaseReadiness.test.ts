@@ -12,7 +12,7 @@ describe("v1.2.0 release metadata", () => {
   it("keeps package, mini-app manifest and changelog on v1.2.0", () => {
     expect(packageJson.version).toBe("1.2.0");
     expect(miniManifest.version).toBe(packageJson.version);
-    expect(changelog).toMatch(/^## \\[1\\.2\\.0\\] - 2026-12-18$/m);
+    expect(changelog).toContain("## [1.2.0] - 2026-12-18");
   });
 
   it("keeps the mini-app description aligned with the web package", () => {
@@ -22,17 +22,17 @@ describe("v1.2.0 release metadata", () => {
   });
 
   it("documents the shipped chapter tracker and memo limits", () => {
-    expect(changelog).toMatch(/Theory, Questions and Revision independently/i);
-    expect(changelog).toMatch(/2,000 characters per chapter/i);
-    expect(changelog).toMatch(/retry the pending values/i);
+    expect(changelog).toContain("Theory, Questions and Revision independently");
+    expect(changelog).toContain("2,000 characters per chapter");
+    expect(changelog).toContain("retry the pending values");
   });
 
   it("clearly states local-only storage and unavailable cloud sync", () => {
     for (const path of ["src/app/about/page.tsx", "mini-app/index.html"]) {
       const content = read(path);
-      expect(content).toMatch(/chapter-wise Theory, Questions and Revision/i);
-      expect(content).toMatch(/account sign-in and cloud sync are not available yet/i);
-      expect(content).toMatch(/stored locally|stored on this device/i);
+      expect(content).toContain("chapter-wise Theory, Questions and Revision");
+      expect(content).toContain("account sign-in and cloud sync are not available yet");
+      expect(content.includes("stored locally") || content.includes("stored on this device")).toBe(true);
     }
     for (const path of ["src/app/account/page.tsx", "mini-app/app.js"]) {
       const content = read(path);
