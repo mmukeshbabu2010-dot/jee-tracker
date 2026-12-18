@@ -644,7 +644,7 @@ function renderAccount() {
     <div class="empty-state">
       <div class="empty-glyph">👤</div>
       <h3>Login coming soon</h3>
-      <p>Account sign-in is not available yet. Your data is safely stored on this device for now.</p>
+      <p>Account sign-in is not available yet. Your data is stored on this device only for now.</p>
     </div>
     <div style="display:grid; gap:10px; margin-top:12px; max-width:420px;">
       <label class="field"><span>Email</span><input class="input" type="email" placeholder="you@example.com" disabled></label>

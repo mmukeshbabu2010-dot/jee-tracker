@@ -52,6 +52,12 @@ describe("PWA resources work under any base path", () => {
 
 describe("Pages deployment safety", () => {
   it("only deploys from the main branch", () => {
-    expect(deployWorkflow).toContain("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'");
+    const deployJobStart = deployWorkflow.search(/^  deploy:\s*$/m);
+    expect(deployJobStart).toBeGreaterThanOrEqual(0);
+    const deployJob = deployWorkflow.slice(deployJobStart);
+    expect(deployJob).toMatch(
+      /^\s+if:\s*github\.event_name != 'pull_request'\s*&&\s*github\.ref == 'refs\/heads\/main'\s*$/m,
+    );
+    expect(deployJob).toMatch(/^\s+needs:\s*verify\s*$/m);
   });
 });

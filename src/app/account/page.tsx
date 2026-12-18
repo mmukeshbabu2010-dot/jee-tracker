@@ -46,7 +46,7 @@ export default function AccountPage() {
         <p className="card-sub">Account sign-in and cloud sync are not available yet.</p>
         <EmptyState
           title="Login coming soon"
-          message="Account sign-in is not available yet. Your data is safely stored on this device for now."
+          message="Account sign-in is not available yet. Your data is stored on this device only for now."
         />
         <div style={{ display: "grid", gap: 10, marginTop: 12, maxWidth: 420 }}>
           <label className="field">

@@ -15,11 +15,15 @@ const miniManifest = JSON.parse(readFileSync(resolve(root, "mini-app/manifest.js
   version: string;
   description: string;
 };
+const changelog = readFileSync(resolve(root, "CHANGELOG.md"), "utf8");
 
 describe("release metadata", () => {
-  it("keeps the package and mini-app manifest on the same release version", () => {
-    expect(packageJson.version).toBe("1.1.1");
+  it("keeps package, mini-app manifest and changelog on the same release version", () => {
+    expect(packageJson.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(miniManifest.version).toBe(packageJson.version);
+    const releases = [...changelog.matchAll(/^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})$/gm)];
+    expect(releases.length).toBeGreaterThan(0);
+    expect(releases[0][1]).toBe(packageJson.version);
   });
 
   it("keeps the mini-app manifest description accurate", () => {
@@ -48,7 +52,9 @@ describe("About-page feature accuracy", () => {
     expect(content).toMatch(/syllabus progress/i);
     expect(content).toMatch(/daily study target/i);
     expect(content).toMatch(/exam countdown/i);
+    expect(content).toMatch(/courses/i);
     expect(content).toMatch(/YouTube revision videos/i);
+    expect(content).toMatch(/theme/i);
     expect(content).toMatch(/export a backup/i);
     expect(content).toMatch(/import/i);
   });
@@ -85,6 +91,7 @@ describe("Account-page availability messaging", () => {
   ])("%s does not promise unavailable cross-device sync", (_name, content) => {
     expect(content).toContain("Account sign-in and cloud sync are not available yet.");
     expect(content).not.toContain("Sign in to sync your progress across devices.");
+    expect(content).not.toMatch(/safely stored/i);
     expect(content).toMatch(/stored on this device|stored locally/i);
   });
 });
