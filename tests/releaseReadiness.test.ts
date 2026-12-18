@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 const root = process.cwd();
 const websiteAbout = readFileSync(resolve(root, "src/app/about/page.tsx"), "utf8");
 const miniAppHtml = readFileSync(resolve(root, "mini-app/index.html"), "utf8");
+const websiteAccount = readFileSync(resolve(root, "src/app/account/page.tsx"), "utf8");
+const miniAppJs = readFileSync(resolve(root, "mini-app/app.js"), "utf8");
 const packageJson = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
   version: string;
   description: string;
@@ -68,5 +70,16 @@ describe("About-page feature accuracy", () => {
   ])("%s clearly states that sign-in and cloud sync are unavailable", (_name, content) => {
     expect(content).toMatch(/account sign-in and cloud sync are not available yet/i);
     expect(content).toMatch(/stored locally/i);
+  });
+});
+
+describe("Account-page availability messaging", () => {
+  it.each([
+    ["website", websiteAccount],
+    ["mini-app", miniAppJs],
+  ])("%s does not promise unavailable cross-device sync", (_name, content) => {
+    expect(content).toContain("Account sign-in and cloud sync are not available yet.");
+    expect(content).not.toContain("Sign in to sync your progress across devices.");
+    expect(content).toMatch(/stored on this device|stored locally/i);
   });
 });
