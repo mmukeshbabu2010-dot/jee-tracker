@@ -7,11 +7,11 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const androidDir = path.resolve(scriptDir, "../android");
 const isWindows = process.platform === "win32";
 const gradleWrapper = path.join(androidDir, isWindows ? "gradlew.bat" : "gradlew");
-const rootPackagePath = path.resolve(scriptDir, "../../package.json");
+const mobilePackagePath = path.resolve(scriptDir, "../package.json");
 const appGradlePath = path.join(androidDir, "app", "build.gradle");
 
-const rootPackage = JSON.parse(fs.readFileSync(rootPackagePath, "utf8"));
-const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(rootPackage.version ?? "");
+const mobilePackage = JSON.parse(fs.readFileSync(mobilePackagePath, "utf8"));
+const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(mobilePackage.version ?? "");
 if (!versionMatch) {
   console.error("Root package.json must contain a semantic version such as 1.2.0.");
   process.exit(1);
