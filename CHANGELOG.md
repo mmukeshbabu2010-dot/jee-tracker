@@ -9,7 +9,7 @@
 
 ### What's updated
 - Updated the application package version and mini-app manifest version to `1.1.1`.
-- Corrected the package description to list the currently implemented capabilities: syllabus progress, exam countdowns, daily targets, courses, YouTube revision videos and local backups.
+- Corrected the package and mini-app manifest descriptions to list the currently implemented capabilities: syllabus progress, exam countdowns, daily targets, courses, YouTube revision videos and local backups.
 - Clarified that progress is stored locally in the current browser and that users should export a backup before clearing browser data or moving to another device.
 
 ### What's fixed
