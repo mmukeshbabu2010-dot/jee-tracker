@@ -1,5 +1,16 @@
-const CACHE_NAME = "jee-tracker-v2";
-const APP_SHELL = ["/jee-tracker/", "/jee-tracker/manifest.webmanifest", "/jee-tracker/icons/icon-192.png", "/jee-tracker/icons/icon-512.png"];
+// Resolve the deployment prefix from the service worker's own scope, so the
+// same file works under GitHub Pages (/jee-tracker/) and at the root (Vercel).
+const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/+$/, "");
+
+const CACHE_NAME = "jee-tracker-v3";
+const APP_SHELL = [
+  `${BASE_PATH}/`,
+  `${BASE_PATH}/manifest.webmanifest`,
+  `${BASE_PATH}/icons/icon-192.png`,
+  `${BASE_PATH}/icons/icon-512.png`,
+];
+const OFFLINE_FALLBACK = `${BASE_PATH}/`;
+const STATIC_PREFIX = `${BASE_PATH}/_next/static/`;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,13 +46,13 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request).then((r) => r || caches.match("/jee-tracker/"))),
+        .catch(() => caches.match(event.request).then((r) => r || caches.match(OFFLINE_FALLBACK))),
     );
     return;
   }
 
   // Content-hashed build assets never change: cache-first is safe and fast.
-  if (url.pathname.startsWith("/jee-tracker/_next/static/")) {
+  if (url.pathname.startsWith(STATIC_PREFIX)) {
     event.respondWith(
       caches.match(event.request).then(
         (cached) =>

@@ -53,8 +53,11 @@ export default function ErrorBoundary({
         confirmLabel="Clear data"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
-          store.clear();
-          window.location.reload();
+          try {
+            store.clear();
+          } finally {
+            window.location.reload();
+          }
         }}
       />
     </section>

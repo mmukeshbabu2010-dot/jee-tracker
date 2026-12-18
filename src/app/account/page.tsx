@@ -33,7 +33,7 @@ export default function AccountPage() {
     try {
       const text = await file.text();
       const backup = JSON.parse(text) as unknown;
-      importBackup(store, backup as never);
+      importBackup(store, backup);
       window.location.reload();
     } catch (e) {
       setImportError(e instanceof Error ? e.message : "Couldn’t read this file.");

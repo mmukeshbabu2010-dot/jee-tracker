@@ -10,10 +10,12 @@ const inter = Inter({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: "JEE Tracker",
   description: "Offline-first JEE study tracker: syllabus, study log, mock tests, planner, revision reminders and weekly reports.",
-  manifest: "/jee-tracker/manifest.webmanifest",
+  manifest: `${basePath}/manifest.webmanifest`,
 };
 
 export const viewport: Viewport = {

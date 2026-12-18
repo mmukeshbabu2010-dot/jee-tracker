@@ -41,6 +41,25 @@ function reportStorageError(message: string): void {
   }
 }
 
+/** Prefix for every key the app is allowed to read, write or delete. */
+export const STORAGE_PREFIX = "jee_tracker_";
+
+/** True for keys inside the JEE Tracker namespace. Other apps' keys are never touched. */
+export function isStorageKey(key: string): boolean {
+  return typeof key === "string" && key.startsWith(STORAGE_PREFIX) && key.length > STORAGE_PREFIX.length;
+}
+
+function assertStorageKey(key: string): void {
+  if (!isStorageKey(key)) {
+    throw new Error(`Refusing to access "${key}": it is outside the JEE Tracker storage namespace.`);
+  }
+}
+
+/** A batched write/remove inside {@link Store.transaction}. */
+export interface StoreTransaction {
+  write<T>(key: string, value: T): void;
+  remove(key: string): void;
+}
 
 export interface Store {
   read<T>(key: string): T | undefined;
@@ -49,11 +68,17 @@ export interface Store {
   clear(): void;
   keys(): string[];
   subscribe(listener: StoreListener): () => void;
+  /**
+   * Apply several writes/removals as one unit: one notification at the end,
+   * and a rollback to the previous values if persistent storage rejects any
+   * change. Throws when the change cannot be saved.
+   */
+  transaction(run: (tx: StoreTransaction) => void): void;
 }
 
 /** Storage key namespace: jee_tracker_<name>_v1 */
 export function storageKey(name: string): string {
-  return `jee_tracker_${name}_v1`;
+  return `${STORAGE_PREFIX}${name}_v1`;
 }
 
 const UPDATE_EVENT = "jee-tracker:update";
@@ -100,6 +125,8 @@ export function getDefaultEventTarget(): StoreEventTargetLike | null {
   return hasWindow();
 }
 
+const REMOVED = Symbol("removed");
+
 export function createStore(
   storage: StorageLike = getDefaultStorage(),
   target: StoreEventTargetLike | null = null,
@@ -108,7 +135,19 @@ export function createStore(
   const cache = new Map<string, unknown>();
   const listeners = new Set<StoreListener>();
 
+  // Each subscriber is called once per mutation: emit() walks the listener set
+  // itself instead of registering one DOM event listener per subscriber (which
+  // used to notify everyone N times when there were N subscribers).
   function emit(): void {
+    if (listeners.size > 0) {
+      for (const listener of Array.from(listeners)) {
+        try {
+          listener();
+        } catch {
+          // A broken listener must not stop the others from being notified.
+        }
+      }
+    }
     if (!eventTarget) return;
     try {
       eventTarget.dispatchEvent(new Event(UPDATE_EVENT) as unknown as Event);
@@ -117,8 +156,63 @@ export function createStore(
     }
   }
 
+  /**
+   * Write a batch of changes. Persists to storage first; if any write fails,
+   * every touched key is restored to its previous raw value and the cache is
+   * rolled back before the error is thrown.
+   */
+  function applyChanges(changes: Map<string, unknown>): void {
+    if (changes.size === 0) return;
+
+    // Serialize everything up front so a serialization error cannot leave
+    // storage half-written.
+    const serialized = new Map<string, string | null>();
+    for (const [key, value] of changes) {
+      serialized.set(key, value === REMOVED ? null : JSON.stringify(value));
+    }
+
+    const previousRaw = new Map<string, string | null>();
+    const previousCache = new Map<string, { had: boolean; value: unknown }>();
+    for (const key of changes.keys()) {
+      previousCache.set(key, { had: cache.has(key), value: cache.get(key) });
+      // Reading the previous value is part of the transaction preflight. If it
+      // fails, abort before the first write; treating an unreadable value as
+      // null could delete valid user data during rollback.
+      previousRaw.set(key, storage.getItem(key));
+    }
+
+    try {
+      for (const [key, raw] of serialized) {
+        if (raw === null) storage.removeItem(key);
+        else storage.setItem(key, raw);
+      }
+    } catch (error) {
+      // Roll back whatever already reached storage.
+      for (const [key, raw] of previousRaw) {
+        try {
+          if (raw === null) storage.removeItem(key);
+          else storage.setItem(key, raw);
+        } catch {
+          // Best effort: keep restoring the remaining keys.
+        }
+      }
+      for (const [key, entry] of previousCache) {
+        if (entry.had) cache.set(key, entry.value);
+        else cache.delete(key);
+      }
+      throw error instanceof Error ? error : new Error("Couldn’t save to this device.");
+    }
+
+    for (const [key, value] of changes) {
+      if (value === REMOVED) cache.delete(key);
+      else cache.set(key, value);
+    }
+    emit();
+  }
+
   const store: Store = {
     read<T>(key: string): T | undefined {
+      if (!isStorageKey(key)) return undefined;
       if (cache.has(key)) {
         return cache.get(key) as T | undefined;
       }
@@ -141,6 +235,7 @@ export function createStore(
     },
 
     write<T>(key: string, value: T): void {
+      assertStorageKey(key);
       try {
         storage.setItem(key, JSON.stringify(value));
       } catch {
@@ -154,6 +249,7 @@ export function createStore(
     },
 
     remove(key: string): void {
+      assertStorageKey(key);
       try {
         storage.removeItem(key);
       } catch {
@@ -164,33 +260,46 @@ export function createStore(
     },
 
     clear(): void {
-      for (const key of store.keys()) store.remove(key);
+      const keys = store.keys();
+      if (keys.length === 0) return;
+      store.transaction((tx) => {
+        for (const key of keys) tx.remove(key);
+      });
     },
 
     keys(): string[] {
       const keys: string[] = [];
       for (let i = 0; i < storage.length; i++) {
         const key = storage.key(i);
-        if (key !== null) keys.push(key);
+        if (key !== null && isStorageKey(key)) keys.push(key);
       }
       return keys;
     },
 
     subscribe(listener: StoreListener): () => void {
       listeners.add(listener);
-      if (eventTarget) {
-        const handler = () => {
-          listeners.forEach((fn) => fn());
-        };
-        eventTarget.addEventListener(UPDATE_EVENT, handler as unknown as (event: Event) => void);
-        return () => {
-          listeners.delete(listener);
-          eventTarget.removeEventListener(UPDATE_EVENT, handler as unknown as (event: Event) => void);
-        };
-      }
+      let active = true;
       return () => {
+        if (!active) return;
+        active = false;
         listeners.delete(listener);
       };
+    },
+
+    transaction(run: (tx: StoreTransaction) => void): void {
+      const changes = new Map<string, unknown>();
+      const tx: StoreTransaction = {
+        write<T>(key: string, value: T): void {
+          assertStorageKey(key);
+          changes.set(key, value);
+        },
+        remove(key: string): void {
+          assertStorageKey(key);
+          changes.set(key, REMOVED);
+        },
+      };
+      run(tx);
+      applyChanges(changes);
     },
   };
 
