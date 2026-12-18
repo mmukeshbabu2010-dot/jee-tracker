@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { resolveBasePath } from "../next.config";
 
 const root = process.cwd();
+const deployWorkflow = readFileSync(resolve(root, ".github/workflows/deploy.yml"), "utf8");
 
 describe("deployment base path", () => {
   it("uses /jee-tracker on GitHub Actions (GitHub Pages)", () => {
@@ -33,7 +34,6 @@ describe("PWA resources work under any base path", () => {
     icons: { src: string }[];
   };
   const sw = readFileSync(resolve(root, "public/sw.js"), "utf8");
-  const workflow = readFileSync(resolve(root, ".github/workflows/deploy.yml"), "utf8");
 
   it("manifest uses relative URLs resolved against the manifest location", () => {
     expect(manifest.start_url).not.toMatch(/^\//);
@@ -52,6 +52,6 @@ describe("PWA resources work under any base path", () => {
 
 describe("Pages deployment safety", () => {
   it("only deploys from the main branch", () => {
-    expect(workflow).toContain("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'");
+    expect(deployWorkflow).toContain("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'");
   });
 });
