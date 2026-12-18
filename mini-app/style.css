@@ -905,14 +905,6 @@ table.table th {
   margin-bottom: 8px;
 }
 
-.video-frame {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 8px;
-  background: #000;
-}
-
 /* ---------- Validation ---------- */
 
 .input.invalid,
@@ -1991,7 +1983,6 @@ table.table th {
   block-size: 100%;
   border: 0;
 }
-.video-thumb {
-  font: inherit;
-  color: inherit;
+.external-link-icon {
+  flex: 0 0 auto;
 }
