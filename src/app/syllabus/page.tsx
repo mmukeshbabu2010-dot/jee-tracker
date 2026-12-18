@@ -29,7 +29,7 @@ function subjectColor(name: string): string {
   return `var(--${subjectSlug(name)})`;
 }
 
-function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
+export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
   const [open, setOpen] = useState(false);
   const progress = useSyllabusProgress();
   const study = useChapterStudyRecord(chapter.id);

@@ -1,13 +1,96 @@
-import { describe, expect, it } from "vitest";
-import { shouldDeferExternalMemoUpdate } from "../src/lib/chapterStudy";
+// @vitest-environment jsdom
+import { act, createElement, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe("chapter memo synchronization", () => {
-  it("defers external changes while a locally edited memo is focused", () => {
-    expect(shouldDeferExternalMemoUpdate(true, true)).toBe(true);
+vi.mock('@/components/ui', () => ({
+  Panel: ({ children }: { children: ReactNode }) => createElement('section', null, children),
+}));
+
+import { SYLLABUS } from '../src/data/syllabus';
+import { ChapterCardView } from '../src/app/syllabus/page';
+import { readChapterStudyRecord, updateChapterStudy } from '../src/lib/chapterStudy';
+import { store } from '../src/lib/store';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+const chapter = SYLLABUS[0].chapters[0];
+let root: Root | null = null;
+let container: HTMLDivElement;
+
+function renderOpenChapter(): HTMLTextAreaElement {
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+  act(() => root?.render(createElement(ChapterCardView, { chapter, color: 'var(--physics)' })));
+  const chapterButton = Array.from(container.querySelectorAll('button')).find((button) =>
+    button.textContent?.includes(chapter.name)
+  );
+  if (!chapterButton) throw new Error('Chapter expand button was not rendered');
+  act(() => chapterButton.click());
+  const memo = container.querySelector('textarea[aria-label]');
+  if (!(memo instanceof HTMLTextAreaElement))
+    throw new Error('Chapter memo textarea was not rendered');
+  return memo;
+}
+
+function typeMemo(memo: HTMLTextAreaElement, value: string): void {
+  act(() => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    setter?.call(memo, value);
+    memo.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+describe('chapter memo component synchronization', () => {
+  beforeEach(() => {
+    store.clear();
   });
 
-  it("accepts external changes when the memo is not actively edited", () => {
-    expect(shouldDeferExternalMemoUpdate(false, true)).toBe(false);
-    expect(shouldDeferExternalMemoUpdate(true, false)).toBe(false);
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    vi.useRealTimers();
+    root = null;
+    container?.remove();
+  });
+
+  it('renders an external memo update when the user is not editing', () => {
+    const memo = renderOpenChapter();
+
+    act(() => {
+      updateChapterStudy(chapter.id, { memo: 'Updated in another view' });
+    });
+
+    expect(memo.value).toBe('Updated in another view');
+  });
+
+  it('preserves active local typing when an external update arrives, then saves the local draft on blur', () => {
+    const memo = renderOpenChapter();
+    act(() => memo.focus());
+    typeMemo(memo, 'My local draft');
+
+    act(() => {
+      updateChapterStudy(chapter.id, { memo: 'External change' });
+    });
+
+    expect(memo.value).toBe('My local draft');
+
+    act(() => memo.blur());
+
+    expect(readChapterStudyRecord(chapter.id).memo).toBe('My local draft');
+    expect(container.textContent).toContain('Saved on this device.');
+  });
+
+  it('persists a dirty memo after the automatic debounce', async () => {
+    vi.useFakeTimers();
+    const memo = renderOpenChapter();
+    act(() => memo.focus());
+    typeMemo(memo, 'Debounced memo');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(readChapterStudyRecord(chapter.id).memo).toBe('Debounced memo');
+    expect(container.textContent).toContain('Saved on this device.');
   });
 });
