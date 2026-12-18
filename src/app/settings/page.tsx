@@ -86,10 +86,14 @@ export default function SettingsPage() {
     try {
       const text = await file.text();
       const backup = JSON.parse(text) as unknown;
-      importBackup(store, backup as never);
+      importBackup(store, backup);
       window.location.reload();
-    } catch {
-      setImportError("That file isn’t a JEE Tracker backup. Nothing was changed.");
+    } catch (e) {
+      setImportError(
+        e instanceof Error && e.message
+          ? e.message
+          : "That file isn’t a JEE Tracker backup. Nothing was changed.",
+      );
     }
   }
 
