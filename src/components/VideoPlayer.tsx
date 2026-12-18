@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { formatDay } from "@/lib/dates";
 import { thumbnailUrl } from "@/lib/videos";
 
@@ -22,30 +21,19 @@ function subjectLabel(subject: string): string {
 }
 
 export function VideoPlayer({ video }: { video: PlayerVideo }) {
-  const [playing, setPlaying] = useState(false);
-
   return (
     <div className="video-card">
-      {playing ? (
-        <iframe
-          className="video-frame"
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}`}
-          title={video.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
-      ) : (
-        <button
-          className="video-thumb"
-          type="button"
-          onClick={() => setPlaying(true)}
-          aria-label={`Play: ${video.title}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
-          <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
-          <span className="play-badge" aria-hidden="true">▶</span>
-        </button>
-      )}
+      <a
+        className="video-thumb"
+        href={video.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open on YouTube: ${video.title}`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
+        <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
+        <span className="play-badge" aria-hidden="true">▶</span>
+      </a>
 
       <div className="video-head" style={{ marginTop: 10, marginBottom: 0 }}>
         <div>
@@ -56,8 +44,8 @@ export function VideoPlayer({ video }: { video: PlayerVideo }) {
             {video.date ? <span>• {formatDay(video.date)}</span> : null}
           </p>
         </div>
-        <a className="btn small" href={video.url} target="_blank" rel="noreferrer">
-          YouTube ↗
+        <a className="btn small" href={video.url} target="_blank" rel="noopener noreferrer">
+          Open on YouTube
         </a>
       </div>
     </div>
