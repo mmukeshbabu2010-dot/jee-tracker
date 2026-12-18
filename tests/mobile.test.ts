@@ -13,6 +13,7 @@ const capacitorConfig = JSON.parse(
 ) as { appId: string; webDir: string };
 const miniManifest = JSON.parse(readFileSync(resolve(root, "mini-app/manifest.json"), "utf8")) as {
   id: string;
+  version: string;
 };
 const lockfile = JSON.parse(readFileSync(resolve(root, "mobile/package-lock.json"), "utf8")) as {
   packages: Record<string, { version?: string; dependencies?: Record<string, string>; devDependencies?: Record<string, string> }>;
@@ -22,6 +23,7 @@ const workflow = readFileSync(resolve(root, ".github/workflows/android-apk.yml")
 describe("Capacitor Android wrapper", () => {
   it("uses the mini-app app id and bundles the standalone mini-app entry point", () => {
     expect(capacitorConfig.appId).toBe(miniManifest.id);
+    expect(miniManifest.version).toBe(mobilePackage.version);
     expect(capacitorConfig.webDir).toBe("../mini-app");
     expect(existsSync(resolve(root, "mobile", capacitorConfig.webDir, "index.html"))).toBe(true);
   });
