@@ -193,6 +193,27 @@ describe("storage", () => {
   });
 
   describe("transactions", () => {
+    it("aborts before writing when a previous value cannot be read", () => {
+      const mem = createMemoryStorage();
+      const a = storageKey("a");
+      const b = storageKey("b");
+      mem.setItem(a, JSON.stringify("original-a"));
+      const originalGet = mem.getItem.bind(mem);
+      mem.getItem = (key: string) => {
+        if (key === b) throw new Error("Storage read failed");
+        return originalGet(key);
+      };
+      const store = createStore(mem, null);
+      expect(() =>
+        store.transaction((tx) => {
+          tx.write(a, "changed-a");
+          tx.write(b, "new-b");
+        }),
+      ).toThrow("Storage read failed");
+      expect(originalGet(a)).toBe(JSON.stringify("original-a"));
+      expect(originalGet(b)).toBeNull();
+    });
+
     it("applies all changes and emits once", () => {
       const store = createStore(createMemoryStorage(), null);
       let calls = 0;
