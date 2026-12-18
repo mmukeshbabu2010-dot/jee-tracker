@@ -1,6 +1,7 @@
 import type { Store } from "./storage";
 import { isStorageKey, storageKey } from "./storage";
 import { validateSettings } from "./settings";
+import { isChapterStudyProgress } from "./chapterStudy";
 
 export const BACKUP_VERSION = 1;
 
@@ -127,6 +128,15 @@ const validators: Record<string, { label: string; validate: Validator }> = {
         clean[key] = true;
       }
       return clean;
+    },
+  },
+  [storageKey("chapter_study")]: {
+    label: "chapter study progress",
+    validate(value) {
+      if (!isChapterStudyProgress(value)) {
+        fail("Backup chapter study progress contains an invalid entry.");
+      }
+      return value;
     },
   },
 };
