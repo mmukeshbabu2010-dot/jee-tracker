@@ -14,9 +14,9 @@ import {
 } from "@/lib/syllabusProgress";
 import {
   DEFAULT_CHAPTER_STUDY_RECORD,
+  setChapterStudyStatus,
   updateChapterStudy,
   useChapterStudyProgress,
-  type ChapterStudyField,
   type ChapterStudyStatus,
 } from "@/lib/chapterStudy";
 
@@ -112,7 +112,7 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: stri
                     className="select"
                     aria-label={`${chapter.name} ${label} status`}
                     value={study[field]}
-                    onChange={(event) => updateChapterStudy(chapter.id, field as ChapterStudyField, { [field]: event.target.value as ChapterStudyStatus } as never)}
+                    onChange={(event) => setChapterStudyStatus(chapter.id, field, event.target.value as ChapterStudyStatus)}
                   >
                     <option value="not-started">Not started</option>
                     <option value="in-progress">In progress</option>
