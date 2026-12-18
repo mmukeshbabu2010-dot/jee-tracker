@@ -8,9 +8,15 @@ const androidDir = path.resolve(scriptDir, "../android");
 const isWindows = process.platform === "win32";
 const gradleWrapper = path.join(androidDir, isWindows ? "gradlew.bat" : "gradlew");
 const mobilePackagePath = path.resolve(scriptDir, "../package.json");
+const miniManifestPath = path.resolve(scriptDir, "../../mini-app/manifest.json");
 const appGradlePath = path.join(androidDir, "app", "build.gradle");
 
 const mobilePackage = JSON.parse(fs.readFileSync(mobilePackagePath, "utf8"));
+const miniManifest = JSON.parse(fs.readFileSync(miniManifestPath, "utf8"));
+if (miniManifest.version !== miniManifest.version) {
+  console.error("mobile/package.json and mini-app/manifest.json must use the same app version.");
+  process.exit(1);
+}
 const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(mobilePackage.version ?? "");
 if (!versionMatch) {
   console.error("Root package.json must contain a semantic version such as 1.2.0.");
