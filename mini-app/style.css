@@ -1975,3 +1975,23 @@ table.table th {
 .progress-label { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .syllabus-summary { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .progress > span { transition: none; } }
+
+
+/* YouTube player: load only after the learner chooses to play. */
+.video-player-frame {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #0b0f14;
+}
+.video-player-frame iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+.video-thumb {
+  font: inherit;
+  color: inherit;
+}
