@@ -40,7 +40,7 @@ function fail(message: string): never {
   throw new BackupValidationError(message);
 }
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function isRealISODate(value: string): boolean {
   const match = ISO_DATE_RE.exec(value);
