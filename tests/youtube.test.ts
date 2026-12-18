@@ -93,17 +93,41 @@ describe("YouTube URL construction", () => {
     expect(youtubeWatchUrl("OJyBjpCJ-qU")).toBe("https://www.youtube.com/watch?v=OJyBjpCJ-qU");
   });
 
-  it("keeps safe http(s) external links and rejects unsafe schemes", () => {
-    expect(isSafeHttpUrl("https://www.youtube.com/watch?v=OJyBjpCJ-qU")).toBe(true);
+  it("allows only trusted YouTube destinations and emits canonical watch URLs", () => {
+    const canonical = "https://www.youtube.com/watch?v=OJyBjpCJ-qU";
+    expect(isSafeHttpUrl(canonical)).toBe(true);
     expect(isSafeHttpUrl("http://example.com/lesson")).toBe(true);
     expect(isSafeHttpUrl("javascript:alert(1)")).toBe(false);
     expect(isSafeHttpUrl("data:text/html,<script>alert(1)</script>")).toBe(false);
     expect(isSafeHttpUrl("not a url")).toBe(false);
     expect(isSafeHttpUrl(null)).toBe(false);
-    expect(videoExternalUrl("javascript:alert(1)", "OJyBjpCJ-qU")).toBe(
-      "https://www.youtube.com/watch?v=OJyBjpCJ-qU",
-    );
-    expect(videoExternalUrl("javascript:alert(1)", "bad-id")).toBeNull();
+
+    // A valid ID wins over any supplied URL, so unrelated destinations cannot be forwarded.
+    expect(videoExternalUrl("https://example.com/lesson", "OJyBjpCJ-qU")).toBe(canonical);
+    expect(videoExternalUrl("https://evil.example/?next=youtube.com", "OJyBjpCJ-qU")).toBe(canonical);
+    expect(videoExternalUrl("javascript:alert(1)", "OJyBjpCJ-qU")).toBe(canonical);
+
+    // If the ID field is invalid, recover only from a trusted YouTube URL.
+    expect(videoExternalUrl("https://youtu.be/OJyBjpCJ-qU", "bad-id")).toBe(canonical);
+    expect(videoExternalUrl("https://m.youtube.com/watch?v=OJyBjpCJ-qU", "bad-id")).toBe(canonical);
+    expect(videoExternalUrl("https://www.youtube.com/shorts/OJyBjpCJ-qU", "bad-id")).toBe(canonical);
+    expect(videoExternalUrl("http://youtube.com/embed/OJyBjpCJ-qU", "bad-id")).toBe(canonical);
+
+    // Reject lookalike hosts, credentials, ports, unsupported schemes and malformed URLs.
+    for (const url of [
+      "https://youtube.com.evil.example/watch?v=OJyBjpCJ-qU",
+      "https://evil-youtube.com/watch?v=OJyBjpCJ-qU",
+      "https://youtube.com@evil.example/watch?v=OJyBjpCJ-qU",
+      "https://user:pass@youtube.com/watch?v=OJyBjpCJ-qU",
+      "https://youtube.com:8443/watch?v=OJyBjpCJ-qU",
+      "javascript:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "not a url",
+      "https://example.com/watch?v=OJyBjpCJ-qU",
+    ]) {
+      expect(videoExternalUrl(url, "bad-id")).toBeNull();
+    }
+    expect(videoExternalUrl(null, "bad-id")).toBeNull();
   });
 
   it("extracts only valid IDs from YouTube URLs", () => {
