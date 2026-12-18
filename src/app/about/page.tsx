@@ -27,12 +27,27 @@ export default function AboutPage() {
           (Vruntime Labs).
         </p>
         <p className="muted">
-          Videos featured in JEE Tracker are provided by{" "}
-          <a href="https://github.com/icse-cbse-10-12" target="_blank" rel="noreferrer">
-            Team MasterClass
-          </a>{" "}
-          from their YouTube channel <strong>JEE MasterClass</strong>. Thank you for allowing us to
-          feature them.
+          Videos featured in JEE Tracker come from Team MasterClass’s YouTube channel{" "}
+          <a
+            className="credit-link"
+            href="https://www.youtube.com/@JEEByMasterClass"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="JEE MasterClass on YouTube (opens in a new tab)"
+          >
+            JEE MasterClass
+          </a>
+          . All credit belongs to the original creator. Find Team MasterClass on{" "}
+          <a
+            className="credit-link"
+            href="https://github.com/icse-cbse-10-12"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Team MasterClass on GitHub (opens in a new tab)"
+          >
+            GitHub
+          </a>
+          .
         </p>
       </Panel>
     </>
