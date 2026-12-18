@@ -230,3 +230,28 @@ describe("backup export / import", () => {
     expect(mem.getItem("theme")).toBe("dark");
   });
 });
+
+describe("lastBackupAt local-only metadata", () => {
+  const LAST_BACKUP_KEY = storageKey("lastBackupAt");
+  const LAST_BACKUP_ISO = "2026-12-18T10:00:00.000Z";
+
+  it("excludes lastBackupAt from exported backup files", () => {
+    const store = createStore(createMemoryStorage(), null);
+    store.write(SETTINGS_KEY, validSettings);
+    store.write(LAST_BACKUP_KEY, LAST_BACKUP_ISO);
+    const backup = exportBackup(store);
+    expect(Object.keys(backup.data)).toEqual([SETTINGS_KEY]);
+    expect(JSON.stringify(backup)).not.toContain("lastBackupAt");
+  });
+
+  it("preserves lastBackupAt across an import", () => {
+    const store = createStore(createMemoryStorage(), null);
+    store.write(SETTINGS_KEY, { theme: "light", dailyTargetMinutes: 180, exams: [] });
+    store.write(LAST_BACKUP_KEY, LAST_BACKUP_ISO);
+
+    const result = importBackup(store, validBackup({ data: { [SETTINGS_KEY]: validSettings } }));
+    expect(result.imported).toEqual([SETTINGS_KEY]);
+    expect(store.read(SETTINGS_KEY)).toEqual(validSettings);
+    expect(store.read<string>(LAST_BACKUP_KEY)).toBe(LAST_BACKUP_ISO);
+  });
+});

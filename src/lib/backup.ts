@@ -1,6 +1,7 @@
 import type { Store } from "./storage";
 import { isStorageKey, storageKey } from "./storage";
 import { validateSettings } from "./settings";
+import { isLocalOnlyBackupKey } from "./backupMeta";
 
 export const BACKUP_VERSION = 1;
 
@@ -189,11 +190,16 @@ export function validateBackup(input: unknown): ValidatedBackup {
   };
 }
 
-/** Collect every stored JEE Tracker value into a backup file. */
+/**
+ * Collect every stored JEE Tracker value into a backup file.
+ * Local-only metadata (e.g. `lastBackupAt`) is excluded: it describes this
+ * device's backup history and must not travel inside the backup.
+ */
 export function exportBackup(store: Store): BackupFile {
   const data: Record<string, unknown> = {};
   for (const key of store.keys()) {
     if (!isStorageKey(key)) continue;
+    if (isLocalOnlyBackupKey(key)) continue;
     const value = store.read<unknown>(key);
     if (value !== undefined) {
       data[key] = value;
@@ -228,8 +234,10 @@ export function importBackup(store: Store, input: unknown): ImportResult {
   try {
     store.transaction((tx) => {
       // Remove stale JEE Tracker keys that the backup does not carry.
+      // Local-only metadata (e.g. `lastBackupAt`) is preserved: importing a
+      // backup must not erase this device's backup history.
       for (const key of store.keys()) {
-        if (isStorageKey(key) && !(key in backup.data)) tx.remove(key);
+        if (isStorageKey(key) && !isLocalOnlyBackupKey(key) && !(key in backup.data)) tx.remove(key);
       }
       for (const [key, value] of entries) tx.write(key, value);
     });
