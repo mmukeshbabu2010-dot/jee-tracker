@@ -97,7 +97,13 @@ export function setChapterStudyStatus(
   field: ChapterStudyField,
   status: ChapterStudyStatus,
 ): void {
-  updateChapterStudy(chapterId, { [field]: status });
+  const patch: Partial<ChapterStudyRecord> =
+    field === "theory"
+      ? { theory: status }
+      : field === "questions"
+        ? { questions: status }
+        : { revision: status };
+  updateChapterStudy(chapterId, patch);
 }
 
 export function useChapterStudyProgress(): ChapterStudyProgress {
