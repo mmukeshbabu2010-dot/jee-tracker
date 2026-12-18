@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { SYLLABUS, SYLLABUS_META } from "@/data/syllabus";
 import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
 import { Panel } from "@/components/ui";
@@ -13,10 +13,9 @@ import {
   useSyllabusProgress,
 } from "@/lib/syllabusProgress";
 import {
-  DEFAULT_CHAPTER_STUDY_RECORD,
   setChapterStudyStatus,
   updateChapterStudy,
-  useChapterStudyProgress,
+  useChapterStudyRecord,
   type ChapterStudyStatus,
 } from "@/lib/chapterStudy";
 
@@ -28,11 +27,35 @@ function subjectColor(name: string): string {
   return `var(--${subjectSlug(name)})`;
 }
 
-function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
+function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
   const [open, setOpen] = useState(false);
   const progress = useSyllabusProgress();
-  const studyProgress = useChapterStudyProgress();
-  const study = studyProgress[chapter.id] ?? DEFAULT_CHAPTER_STUDY_RECORD;
+  const study = useChapterStudyRecord(chapter.id);
+  const [memoDraft, setMemoDraft] = useState(study.memo);
+  const memoDraftRef = useRef(study.memo);
+  const savedMemoRef = useRef(study.memo);
+
+  useEffect(() => {
+    memoDraftRef.current = study.memo;
+    savedMemoRef.current = study.memo;
+    setMemoDraft(study.memo);
+  }, [study.memo]);
+
+  useEffect(() => {
+    if (memoDraft === study.memo) return;
+    const timeout = window.setTimeout(() => {
+      updateChapterStudy(chapter.id, { memo: memoDraft });
+      savedMemoRef.current = memoDraft;
+    }, 500);
+    return () => window.clearTimeout(timeout);
+  }, [chapter.id, memoDraft, study.memo]);
+
+  useEffect(() => () => {
+    if (memoDraftRef.current !== savedMemoRef.current) {
+      updateChapterStudy(chapter.id, { memo: memoDraftRef.current });
+    }
+  }, [chapter.id]);
+
   const keys = keysForChapter(chapter);
   const done = countDone(progress, keys);
   const total = keys.length;
@@ -129,8 +152,17 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: stri
                 maxLength={2000}
                 aria-label={`${chapter.name} pending subtopics memo`}
                 placeholder="Write the subtopics you still need to study…"
-                value={study.memo}
-                onChange={(event) => updateChapterStudy(chapter.id, { memo: event.target.value })}
+                value={memoDraft}
+                onChange={(event) => {
+                  memoDraftRef.current = event.target.value;
+                  setMemoDraft(event.target.value);
+                }}
+                onBlur={() => {
+                  if (memoDraftRef.current !== savedMemoRef.current) {
+                    updateChapterStudy(chapter.id, { memo: memoDraftRef.current });
+                    savedMemoRef.current = memoDraftRef.current;
+                  }
+                }}
                 style={{ resize: "vertical", lineHeight: 1.5 }}
               />
               <span className="hint">Optional · Up to 2,000 characters · Saved automatically</span>
@@ -141,6 +173,8 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: stri
     </div>
   );
 }
+
+const ChapterCard = memo(ChapterCardView);
 
 export default function SyllabusPage() {
   const [active, setActive] = useState<SyllabusSubject["name"]>("Physics");
@@ -157,64 +191,34 @@ export default function SyllabusPage() {
 
   return (
     <>
-      <Panel
-        title="Syllabus"
-        sub={`JEE Main 2028 — PCM (${SYLLABUS_META.status}).`}
-      >
-        <p className="muted small" style={{ marginTop: 0 }}>
-          {SYLLABUS_META.note}
-        </p>
+      <Panel title="Syllabus" sub={`JEE Main 2028 — PCM (${SYLLABUS_META.status}).`}>
+        <p className="muted small" style={{ marginTop: 0 }}>{SYLLABUS_META.note}</p>
         <div className="tabs" role="tablist" aria-label="Syllabus subject">
           {SYLLABUS.map((s) => (
-            <button
-              key={s.name}
-              type="button"
-              role="tab"
-              aria-selected={active === s.name}
+            <button key={s.name} type="button" role="tab" aria-selected={active === s.name}
               className={`tab-btn subject-${subjectSlug(s.name)}${active === s.name ? " active" : ""}`}
-              onClick={() => setActive(s.name)}
-            >
-              {s.name}
-            </button>
+              onClick={() => setActive(s.name)}>{s.name}</button>
           ))}
         </div>
         <div className="tabs" role="tablist" aria-label="Class level">
           {(["all", "11", "12"] as const).map((level) => (
-            <button
-              key={level}
-              type="button"
-              role="tab"
-              aria-selected={classLevel === level}
+            <button key={level} type="button" role="tab" aria-selected={classLevel === level}
               className={`tab-btn${classLevel === level ? " active" : ""}`}
-              onClick={() => setClassLevel(level)}
-            >
-              {level === "all" ? "All classes" : `Class ${level}`}
-            </button>
+              onClick={() => setClassLevel(level)}>{level === "all" ? "All classes" : `Class ${level}`}</button>
           ))}
         </div>
         <div className="muted small syllabus-summary">
           <strong style={{ color }}>{subject.name}</strong> · {chapters.length} chapters · {totalTopics} topics · {totalDone}/{totalSubtopics} subtopics done
         </div>
         <div className="chapter-progress">
-          <div
-            className="progress"
-            role="progressbar"
-            aria-valuenow={totalDone}
-            aria-valuemin={0}
-            aria-valuemax={totalSubtopics}
-            aria-label={`${subject.name} overall progress`}
-          >
+          <div className="progress" role="progressbar" aria-valuenow={totalDone} aria-valuemin={0}
+            aria-valuemax={totalSubtopics} aria-label={`${subject.name} overall progress`}>
             <span style={{ width: `${overallPct}%`, background: color }} />
           </div>
           <span className="progress-label">{overallPct}%</span>
         </div>
       </Panel>
-
-      <div>
-        {chapters.map((chapter) => (
-          <ChapterCard key={chapter.id} chapter={chapter} color={color} />
-        ))}
-      </div>
+      <div>{chapters.map((chapter) => <ChapterCard key={chapter.id} chapter={chapter} color={color} />)}</div>
     </>
   );
 }
