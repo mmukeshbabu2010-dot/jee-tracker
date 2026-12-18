@@ -21,7 +21,7 @@ export default function AboutPage() {
         <p className="muted">JEE Tracker is built by Mukesh Babu.</p>
         <p className="muted">
           UI theme design is inspired by{" "}
-          <a href="https://github.com/vruntime-lab/vruntime-ink-theme/" target="_blank" rel="noreferrer">
+          <a href="https://github.com/vruntime-labs/vruntime-ink-theme/" target="_blank" rel="noreferrer">
             vruntime-ink-theme
           </a>{" "}
           (Vruntime Labs).
