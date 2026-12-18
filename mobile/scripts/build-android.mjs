@@ -36,7 +36,7 @@ if (!/versionCode\s+\d+/.test(gradleConfig) || !/versionName\s+["'][^"']+["']/.t
 }
 gradleConfig = gradleConfig
   .replace(/versionCode\s+\d+/, "versionCode " + versionCode)
-  .replace(/versionName\s+["'][^"']+["']/, 'versionName "' + rootPackage.version + '"');
+  .replace(/versionName\s+["'][^"']+["']/, 'versionName "' + mobilePackage.version + '"');
 fs.writeFileSync(appGradlePath, gradleConfig);
 
 const result = spawnSync(
