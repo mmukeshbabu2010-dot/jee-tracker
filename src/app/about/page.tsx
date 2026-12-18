@@ -5,7 +5,7 @@ export default function AboutPage() {
     <>
       <Panel
         title="About JEE Tracker"
-        sub="Offline-first JEE study tracker. Built as an installable web app; a native Android app can wrap the same build later."
+        sub="A free, offline-first JEE study space for keeping your preparation organised."
       >
         <p className="muted">
           Track syllabus progress and chapter-wise Theory, Questions and Revision, add chapter memos, set a daily study target and exam countdown, browse courses, organise YouTube revision videos, and choose a light, dark or system theme. You can export a backup and import it later.
