@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SYLLABUS } from "@/data/syllabus";
+import { SYLLABUS } from "../data/syllabus";
 import { store } from "./store";
 import { storageKey } from "./storage";
 export const CHAPTER_STUDY_STATUSES = ["not-started", "in-progress", "completed"] as const;
