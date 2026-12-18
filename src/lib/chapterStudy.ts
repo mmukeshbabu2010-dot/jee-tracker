@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { SYLLABUS } from "../data/syllabus";
 import { store } from "./store";
-import { storageKey } from "./storage";
+import { onStorageError, storageKey } from "./storage";
 export const CHAPTER_STUDY_STATUSES = ["not-started", "in-progress", "completed"] as const;
 export type ChapterStudyStatus = (typeof CHAPTER_STUDY_STATUSES)[number];
 export type ChapterStudyField = "theory" | "questions" | "revision";
@@ -60,13 +60,25 @@ export function readChapterStudyProgress(): ChapterStudyProgress {
 export function readChapterStudyRecord(chapterId: string): ChapterStudyRecord {
   return readChapterStudyProgress()[chapterId] ?? DEFAULT_CHAPTER_STUDY_RECORD;
 }
-export function updateChapterStudy(chapterId: string, patch: Partial<ChapterStudyRecord>): void {
-  store.write(KEY, updateChapterStudyRecord(readChapterStudyProgress(), chapterId, patch));
+export function updateChapterStudy(chapterId: string, patch: Partial<ChapterStudyRecord>): boolean {
+  let failed = false;
+  const unsubscribe = onStorageError(() => { failed = true; });
+  try {
+    store.write(KEY, updateChapterStudyRecord(readChapterStudyProgress(), chapterId, patch));
+  } finally {
+    unsubscribe();
+  }
+  return !failed;
 }
-export function setChapterStudyStatus(chapterId: string, field: ChapterStudyField, status: ChapterStudyStatus): void {
+export function setChapterStudyStatus(chapterId: string, field: ChapterStudyField, status: ChapterStudyStatus): boolean {
   const patch: Partial<ChapterStudyRecord> = field === "theory" ? { theory: status } : field === "questions" ? { questions: status } : { revision: status };
-  updateChapterStudy(chapterId, patch);
+  return updateChapterStudy(chapterId, patch);
 }
 export function useChapterStudyRecord(chapterId: string): ChapterStudyRecord {
   return useSyncExternalStore(store.subscribe, () => readChapterStudyRecord(chapterId), () => DEFAULT_CHAPTER_STUDY_RECORD);
+}
+
+/** Keep a locally edited, focused memo draft until the user finishes editing. */
+export function shouldDeferExternalMemoUpdate(isFocused: boolean, hasLocalEdits: boolean): boolean {
+  return isFocused && hasLocalEdits;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { SYLLABUS, SYLLABUS_META } from "@/data/syllabus";
 import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
 import { Panel } from "@/components/ui";
@@ -17,7 +17,9 @@ import {
   updateChapterStudy,
   useChapterStudyRecord,
   type ChapterStudyStatus,
+  shouldDeferExternalMemoUpdate,
 } from "@/lib/chapterStudy";
+import { onStorageError } from "@/lib/storage";
 
 function subjectSlug(name: string): string {
   return name === "Common" || name === "Other" ? "common" : name.toLowerCase();
@@ -32,22 +34,64 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
   const progress = useSyllabusProgress();
   const study = useChapterStudyRecord(chapter.id);
   const [memoDraft, setMemoDraft] = useState(study.memo);
+  const [memoSaveState, setMemoSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const memoDraftRef = useRef(study.memo);
   const savedMemoRef = useRef(study.memo);
+  const deferredExternalMemoRef = useRef<string | null>(null);
+  const memoFocusedRef = useRef(false);
+  const memoDirtyRef = useRef(false);
+  const memoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const saveMemo = useCallback(() => {
+    const value = memoDraftRef.current.slice(0, 2000);
+    let failed = false;
+    const unsubscribe = onStorageError(() => { failed = true; });
+    try {
+      updateChapterStudy(chapter.id, { memo: value });
+    } finally {
+      unsubscribe();
+    }
+    if (failed) {
+      setMemoSaveState("failed");
+      return false;
+    }
+    savedMemoRef.current = value;
+    memoDirtyRef.current = false;
+    setMemoSaveState("saved");
+    return true;
+  }, [chapter.id]);
 
   useEffect(() => {
-    if (memoDraft === study.memo) return;
-    const timeout = window.setTimeout(() => {
-      updateChapterStudy(chapter.id, { memo: memoDraft });
-      savedMemoRef.current = memoDraft;
+    if (study.memo === savedMemoRef.current) return;
+    if (shouldDeferExternalMemoUpdate(memoFocusedRef.current, memoDirtyRef.current)) {
+      deferredExternalMemoRef.current = study.memo;
+      return;
+    }
+    savedMemoRef.current = study.memo;
+    memoDraftRef.current = study.memo;
+    memoDirtyRef.current = false;
+    setMemoDraft(study.memo);
+    setMemoSaveState("saved");
+  }, [study.memo]);
+
+  useEffect(() => {
+    if (!memoDirtyRef.current) return;
+    if (memoTimerRef.current) window.clearTimeout(memoTimerRef.current);
+    memoTimerRef.current = window.setTimeout(() => {
+      memoTimerRef.current = null;
+      saveMemo();
     }, 500);
-    return () => window.clearTimeout(timeout);
-  }, [chapter.id, memoDraft, study.memo]);
+    return () => {
+      if (memoTimerRef.current) window.clearTimeout(memoTimerRef.current);
+      memoTimerRef.current = null;
+    };
+  }, [memoDraft, saveMemo]);
 
   useEffect(() => () => {
-    if (memoDraftRef.current !== savedMemoRef.current) {
-      updateChapterStudy(chapter.id, { memo: memoDraftRef.current });
+    if (memoTimerRef.current) window.clearTimeout(memoTimerRef.current);
+    if (memoDirtyRef.current) {
+      const value = memoDraftRef.current.slice(0, 2000);
+      updateChapterStudy(chapter.id, { memo: value });
     }
   }, [chapter.id]);
   const keys = keysForChapter(chapter);
@@ -147,19 +191,38 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
                 aria-label={`${chapter.name} pending subtopics memo`}
                 placeholder="Write the subtopics you still need to study…"
                 value={memoDraft}
+                onFocus={() => { memoFocusedRef.current = true; }}
                 onChange={(event) => {
-                  memoDraftRef.current = event.target.value;
-                  setMemoDraft(event.target.value);
+                  const value = event.target.value.slice(0, 2000);
+                  memoDraftRef.current = value;
+                  memoDirtyRef.current = value !== savedMemoRef.current;
+                  setMemoDraft(value);
+                  if (memoDirtyRef.current) setMemoSaveState("saving");
                 }}
                 onBlur={() => {
-                  if (memoDraftRef.current !== savedMemoRef.current) {
-                    updateChapterStudy(chapter.id, { memo: memoDraftRef.current });
-                    savedMemoRef.current = memoDraftRef.current;
+                  memoFocusedRef.current = false;
+                  if (memoDirtyRef.current) {
+                    if (memoTimerRef.current) window.clearTimeout(memoTimerRef.current);
+                    memoTimerRef.current = null;
+                    saveMemo();
+                  } else if (deferredExternalMemoRef.current !== null) {
+                    const latest = deferredExternalMemoRef.current;
+                    deferredExternalMemoRef.current = null;
+                    savedMemoRef.current = latest;
+                    memoDraftRef.current = latest;
+                    setMemoDraft(latest);
                   }
                 }}
                 style={{ resize: "vertical", lineHeight: 1.5 }}
               />
-              <span className="hint">Optional · Up to 2,000 characters · Saved automatically</span>
+              <span className="hint" role="status" aria-live="polite">
+                {memoSaveState === "failed" ? "Not saved on this device. Your draft is still visible here. Retry saving." : memoSaveState === "saving" ? "Saving…" : memoSaveState === "saved" ? "Saved on this device." : "Optional · Up to 2,000 characters · Saves automatically"}
+              </span>
+              {memoSaveState === "failed" ? (
+                <button type="button" className="btn btn-secondary" onClick={() => saveMemo()} style={{ marginTop: 8 }}>
+                  Retry saving memo
+                </button>
+              ) : null}
             </label>
           </section>
         </div>
