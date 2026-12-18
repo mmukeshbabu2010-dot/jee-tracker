@@ -11,6 +11,8 @@ import {
 const SETTINGS_KEY = storageKey("settings");
 const VIDEOS_KEY = storageKey("videos");
 const PROGRESS_KEY = storageKey("syllabus_progress");
+const CHAPTER_STUDY_KEY = storageKey("chapter_study");
+const validChapterStudy = { P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors" } };
 
 const validSettings = {
   theme: "dark",
@@ -114,6 +116,14 @@ describe("backup validation", () => {
     );
   });
 
+  it("validates chapter study progress and rejects invalid statuses", () => {
+    const backup = validateBackup(validBackup({ data: { [CHAPTER_STUDY_KEY]: validChapterStudy } }));
+    expect(backup.data[CHAPTER_STUDY_KEY]).toEqual(validChapterStudy);
+    expect(() => validateBackup(validBackup({
+      data: { [CHAPTER_STUDY_KEY]: { P01: { ...validChapterStudy.P01, theory: "done" } } },
+    }))).toThrow(/chapter study progress/i);
+  });
+
   it("skips unknown namespaced keys instead of importing them", () => {
     const futureKey = storageKey("future_feature");
     const backup = validateBackup(
@@ -138,6 +148,16 @@ describe("backup export / import", () => {
     expect(b.read(SETTINGS_KEY)).toEqual(validSettings);
     expect(b.read(VIDEOS_KEY)).toEqual(validVideos);
     expect(b.read(PROGRESS_KEY)).toEqual(validProgress);
+  });
+
+  it("round-trips chapter study progress in backups", () => {
+    const a = createStore(createMemoryStorage(), null);
+    a.write(CHAPTER_STUDY_KEY, validChapterStudy);
+    const backup = exportBackup(a);
+    const b = createStore(createMemoryStorage(), null);
+    const result = importBackup(b, backup);
+    expect(result.imported).toEqual([CHAPTER_STUDY_KEY]);
+    expect(b.read(CHAPTER_STUDY_KEY)).toEqual(validChapterStudy);
   });
 
   it("exports only JEE Tracker data and never unrelated keys", () => {
