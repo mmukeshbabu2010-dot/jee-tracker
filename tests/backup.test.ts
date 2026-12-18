@@ -12,14 +12,14 @@ const SETTINGS_KEY = storageKey("settings");
 const VIDEOS_KEY = storageKey("videos");
 const PROGRESS_KEY = storageKey("syllabus_progress");
 
-const validSettings = { theme: "dark", dailyTargetMinutes: 240, exams: [] };
+const validSettings = {\n  theme: "dark",\n  dailyTargetMinutes: 240,\n  exams: [{ id: "jee-main-2027", label: "JEE Main", date: "2027-01-24" }],\n};
 const validVideos = [
   {
     id: "abc123",
     title: "Kinematics basics",
     url: "https://youtu.be/abc123",
     subject: "Physics",
-    courseIds: ["jee2027"],
+    courseIds: ["jee2027"],\n    date: "2026-12-17",
   },
 ];
 const validProgress = { "ch1|Topic|Subtopic": true };
