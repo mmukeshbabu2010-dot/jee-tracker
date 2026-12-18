@@ -167,10 +167,10 @@ function thumbUrl(id) {
 }
 
 function thumbButton(v) {
-  return `<button class="video-thumb" data-play-video="${escapeHtml(v.id)}" type="button" aria-label="Play: ${escapeHtml(v.title)}">
+  return `<a class="video-thumb" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube: ${escapeHtml(v.title)}">
     <img src="${thumbUrl(v.id)}" alt="" loading="lazy">
     <span class="play-badge" aria-hidden="true">▶</span>
-  </button>`;
+  </a>`;
 }
 
 function renderVideoCard(v) {
@@ -188,7 +188,7 @@ function renderVideoCard(v) {
         </p>
       </div>
       <div class="video-actions">
-        <a class="btn small" href="${escapeHtml(v.url)}" target="_blank" rel="noreferrer">YouTube ↗</a>
+        <a class="btn small" href="${escapeHtml(v.url)}" target="_blank" rel="noreferrer">Open on YouTube</a>
       </div>
     </div>
   </div>`;
