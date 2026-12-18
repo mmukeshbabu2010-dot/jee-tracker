@@ -57,6 +57,7 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
     }
     savedMemoRef.current = value;
     memoDirtyRef.current = false;
+    deferredExternalMemoRef.current = null;
     setMemoSaveState("saved");
     return true;
   }, [chapter.id]);
