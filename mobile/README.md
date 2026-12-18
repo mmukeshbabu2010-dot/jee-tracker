@@ -34,7 +34,7 @@ After the first-time setup, from the `mobile` directory:
 npm run android:build:debug
 ```
 
-The Android APK version name is read from `mobile/package.json` (currently `1.2.0`) and the version code is derived from that semantic version. Update the wrapper package version for each Android release; the build script applies it to the generated Gradle project.
+The Android APK version name is read from `mini-app/manifest.json` and checked against `mobile/package.json` (both currently `1.2.0`). The version code is derived from that semantic version. Keep both app versions aligned; the build script applies the version to the generated Gradle project.
 
 The APK is written to:
 
