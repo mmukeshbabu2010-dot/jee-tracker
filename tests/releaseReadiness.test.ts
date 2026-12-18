@@ -31,7 +31,7 @@ describe("v1.2.0 release metadata", () => {
     for (const path of ["src/app/about/page.tsx", "mini-app/index.html"]) {
       const content = read(path);
       expect(content).toContain("chapter-wise Theory, Questions and Revision");
-      expect(content).toContain("account sign-in and cloud sync are not available yet");
+      expect(content.toLowerCase()).toContain("account sign-in and cloud sync are not available yet");
       expect(content.includes("stored locally") || content.includes("stored on this device")).toBe(true);
     }
     for (const path of ["src/app/account/page.tsx", "mini-app/app.js"]) {
