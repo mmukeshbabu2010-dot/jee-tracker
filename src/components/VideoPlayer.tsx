@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { formatDay } from "@/lib/dates";
 import { thumbnailUrl } from "@/lib/videos";
 
@@ -21,19 +22,27 @@ function subjectLabel(subject: string): string {
 }
 
 export function VideoPlayer({ video }: { video: PlayerVideo }) {
+  const [isPlaying, setIsPlaying] = useState(false);
   return (
     <div className="video-card">
-      <a
-        className="video-thumb"
-        href={video.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open on YouTube: ${video.title}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
-        <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
-        <span className="play-badge" aria-hidden="true">▶</span>
-      </a>
+      {isPlaying ? (
+        <div className="video-player-frame">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?rel=0&playsinline=1`}
+            title={video.title}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      ) : (
+        <button className="video-thumb" type="button" onClick={() => setIsPlaying(true)} aria-label={`Play in JEE Tracker: ${video.title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
+          <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
+          <span className="play-badge" aria-hidden="true">▶</span>
+        </button>
+      )}
 
       <div className="video-head" style={{ marginTop: 10, marginBottom: 0 }}>
         <div>
