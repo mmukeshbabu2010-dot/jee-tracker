@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
           path: out
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: verify
     environment:
       name: github-pages
