@@ -35,11 +35,6 @@ function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; color: 
   const memoDraftRef = useRef(study.memo);
   const savedMemoRef = useRef(study.memo);
 
-  useEffect(() => {
-    memoDraftRef.current = study.memo;
-    savedMemoRef.current = study.memo;
-    setMemoDraft(study.memo);
-  }, [study.memo]);
 
   useEffect(() => {
     if (memoDraft === study.memo) return;
