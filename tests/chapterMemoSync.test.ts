@@ -8,7 +8,7 @@ vi.mock('@/components/ui', () => ({
 }));
 
 import { SYLLABUS } from '../src/data/syllabus';
-import { ChapterCardView } from '../src/app/syllabus/page';
+import { ChapterCardView } from '../src/components/syllabus/ChapterCard';
 import { readChapterStudyRecord, updateChapterStudy } from '../src/lib/chapterStudy';
 import { store } from '../src/lib/store';
 
