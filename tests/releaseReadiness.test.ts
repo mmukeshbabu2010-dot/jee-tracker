@@ -13,12 +13,17 @@ const packageJson = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8
 };
 const miniManifest = JSON.parse(readFileSync(resolve(root, "mini-app/manifest.json"), "utf8")) as {
   version: string;
+  description: string;
 };
 
 describe("release metadata", () => {
   it("keeps the package and mini-app manifest on the same release version", () => {
     expect(packageJson.version).toBe("1.1.1");
     expect(miniManifest.version).toBe(packageJson.version);
+  });
+
+  it("keeps the mini-app manifest description accurate", () => {
+    expect(miniManifest.description).toBe(packageJson.description);
   });
 
   it("describes capabilities that are implemented today", () => {
