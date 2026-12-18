@@ -640,7 +640,7 @@ function renderAccount() {
   root.innerHTML = `
   <div class="card">
     <h2>Account</h2>
-    <p class="sub">Sign in to sync your progress across devices.</p>
+    <p class="sub">Account sign-in and cloud sync are not available yet.</p>
     <div class="empty-state">
       <div class="empty-glyph">👤</div>
       <h3>Login coming soon</h3>
