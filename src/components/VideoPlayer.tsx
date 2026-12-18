@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatDay } from "@/lib/dates";
 import { thumbnailUrl } from "@/lib/videos";
+import { videoExternalUrl, youtubeEmbedUrl } from "@/lib/youtube";
 
 export interface PlayerVideo {
   id: string;
@@ -22,29 +23,35 @@ function subjectLabel(subject: string): string {
 }
 
 export function VideoPlayer({ video }: { video: PlayerVideo }) {
-  const [playing, setPlaying] = useState(false);
-
+  const [isPlaying, setIsPlaying] = useState(false);
+  const embedUrl = youtubeEmbedUrl(video.id);
+  const watchUrl = videoExternalUrl(video.url, video.id);
   return (
     <div className="video-card">
-      {playing ? (
-        <iframe
-          className="video-frame"
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}`}
-          title={video.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
-      ) : (
-        <button
-          className="video-thumb"
-          type="button"
-          onClick={() => setPlaying(true)}
-          aria-label={`Play: ${video.title}`}
-        >
+      {embedUrl && isPlaying ? (
+        <div className="video-player-frame">
+          <iframe
+            src={embedUrl}
+            title={video.title}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      ) : embedUrl ? (
+        <button className="video-thumb" type="button" onClick={() => setIsPlaying(true)} aria-label={`Play in JEE Tracker: ${video.title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
           <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
           <span className="play-badge" aria-hidden="true">▶</span>
         </button>
+      ) : (
+        // Not a valid YouTube ID: never build an iframe from it. Keep the
+        // thumbnail and the external link as a graceful fallback.
+        <div className="video-thumb video-thumb-fallback" role="img" aria-label={`Thumbnail for ${video.title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube poster, external host */}
+          <img src={thumbnailUrl(video.id)} alt="" loading="lazy" />
+        </div>
       )}
 
       <div className="video-head" style={{ marginTop: 10, marginBottom: 0 }}>
@@ -56,9 +63,18 @@ export function VideoPlayer({ video }: { video: PlayerVideo }) {
             {video.date ? <span>• {formatDay(video.date)}</span> : null}
           </p>
         </div>
-        <a className="btn small" href={video.url} target="_blank" rel="noreferrer">
-          YouTube ↗
-        </a>
+        {watchUrl ? (
+          <a
+            className="btn small"
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${video.title} on YouTube (opens in a new tab)`}
+          >
+            <span>Open on YouTube</span>
+            <svg className="external-link-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+          </a>
+        ) : null}
       </div>
     </div>
   );
