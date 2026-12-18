@@ -12,6 +12,13 @@ import {
   toggleSubtopic,
   useSyllabusProgress,
 } from "@/lib/syllabusProgress";
+import {
+  DEFAULT_CHAPTER_STUDY_RECORD,
+  updateChapterStudy,
+  useChapterStudyProgress,
+  type ChapterStudyField,
+  type ChapterStudyStatus,
+} from "@/lib/chapterStudy";
 
 function subjectSlug(name: string): string {
   return name === "Common" || name === "Other" ? "common" : name.toLowerCase();
@@ -24,6 +31,8 @@ function subjectColor(name: string): string {
 function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
   const [open, setOpen] = useState(false);
   const progress = useSyllabusProgress();
+  const studyProgress = useChapterStudyProgress();
+  const study = studyProgress[chapter.id] ?? DEFAULT_CHAPTER_STUDY_RECORD;
   const keys = keysForChapter(chapter);
   const done = countDone(progress, keys);
   const total = keys.length;
@@ -88,6 +97,45 @@ function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: stri
               </ul>
             </div>
           ))}
+          <section className="chapter-study-panel" aria-labelledby={`chapter-study-${chapter.id}`} style={{ borderTop: "1px solid var(--line)", marginTop: 16, paddingTop: 14 }}>
+            <h3 id={`chapter-study-${chapter.id}`} style={{ margin: "0 0 4px", fontSize: 14 }}>Chapter study tracker</h3>
+            <p className="muted small" style={{ margin: "0 0 10px" }}>Track theory, question practice and revision separately. Changes save automatically on this device.</p>
+            <div className="grid cols-3" style={{ gap: 10 }}>
+              {([
+                ["theory", "Theory"],
+                ["questions", "Questions"],
+                ["revision", "Revision"],
+              ] as const).map(([field, label]) => (
+                <label className="field" key={field}>
+                  <span>{label}</span>
+                  <select
+                    className="select"
+                    aria-label={`${chapter.name} ${label} status`}
+                    value={study[field]}
+                    onChange={(event) => updateChapterStudy(chapter.id, field as ChapterStudyField, { [field]: event.target.value as ChapterStudyStatus } as never)}
+                  >
+                    <option value="not-started">Not started</option>
+                    <option value="in-progress">In progress</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+            <label className="field" style={{ marginBottom: 0 }}>
+              <span>Study memo · What subtopics are left to study?</span>
+              <textarea
+                className="input"
+                rows={3}
+                maxLength={2000}
+                aria-label={`${chapter.name} pending subtopics memo`}
+                placeholder="Write the subtopics you still need to study…"
+                value={study.memo}
+                onChange={(event) => updateChapterStudy(chapter.id, { memo: event.target.value })}
+                style={{ resize: "vertical", lineHeight: 1.5 }}
+              />
+              <span className="hint">Optional · Up to 2,000 characters · Saved automatically</span>
+            </label>
+          </section>
         </div>
       ) : null}
     </div>
