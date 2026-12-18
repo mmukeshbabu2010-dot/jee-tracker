@@ -167,10 +167,10 @@ function thumbUrl(id) {
 }
 
 function thumbButton(v) {
-  return `<a class="video-thumb" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube: ${escapeHtml(v.title)}">
+  return `<button class="video-thumb" type="button" data-play-video="${escapeHtml(v.id)}" aria-label="Play in JEE Tracker: ${escapeHtml(v.title)}">
     <img src="${thumbUrl(v.id)}" alt="" loading="lazy">
     <span class="play-badge" aria-hidden="true">▶</span>
-  </a>`;
+  </button>`;
 }
 
 function renderVideoCard(v) {
@@ -945,6 +945,27 @@ function bind() {
   document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
     const acct = document.getElementById("accountBtn");
   if (acct) acct.addEventListener("click", () => showPage("account"));
+
+  // Load the YouTube player only after an explicit user click.
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-play-video]");
+    if (!button) return;
+    const id = button.dataset.playVideo;
+    if (!/^[\w-]{11}$/.test(id || "")) return;
+    const video = state.videos.find(v => v.id === id);
+    if (!video) return;
+    const frame = document.createElement("iframe");
+    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0&playsinline=1";
+    frame.title = video.title;
+    frame.loading = "lazy";
+    frame.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allowFullscreen = true;
+    const wrapper = document.createElement("div");
+    wrapper.className = "video-player-frame";
+    wrapper.appendChild(frame);
+    button.replaceWith(wrapper);
+  });
 
   // Generic data-go clicks (bottom nav, drawer links, in-content links)
   document.addEventListener("click", (e) => {
