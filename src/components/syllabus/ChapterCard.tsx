@@ -13,6 +13,7 @@ import {
   updateChapterStudy,
   useChapterStudyRecord,
   type ChapterStudyStatus,
+  type ChapterStudyField,
   shouldDeferExternalMemoUpdate,
 } from '@/lib/chapterStudy';
 import { onStorageError } from '@/lib/storage';
@@ -26,6 +27,7 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
     'idle'
   );
   const [statusSaveFailed, setStatusSaveFailed] = useState(false);
+  const [pendingStatuses, setPendingStatuses] = useState<Partial<Record<ChapterStudyField, ChapterStudyStatus>>>({});
   const memoDraftRef = useRef(study.memo);
   const savedMemoRef = useRef(study.memo);
   const deferredExternalMemoRef = useRef<string | null>(null);
@@ -191,13 +193,18 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                   <select
                     className="select"
                     aria-label={`${chapter.name} ${label} status`}
-                    value={study[field]}
+                    value={pendingStatuses[field] ?? study[field]}
                     onChange={(event) => {
-                      const saved = setChapterStudyStatus(
-                        chapter.id,
-                        field,
-                        event.target.value as ChapterStudyStatus
-                      );
+                      const nextStatus = event.target.value as ChapterStudyStatus;
+                      setPendingStatuses((current) => ({ ...current, [field]: nextStatus }));
+                      const saved = setChapterStudyStatus(chapter.id, field, nextStatus);
+                      if (saved) {
+                        setPendingStatuses((current) => {
+                          const next = { ...current };
+                          delete next[field];
+                          return next;
+                        });
+                      }
                       setStatusSaveFailed(!saved);
                     }}
                   >
@@ -217,11 +224,8 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                   className="btn btn-secondary"
                   style={{ marginLeft: 8 }}
                   onClick={() => {
-                    const saved = updateChapterStudy(chapter.id, {
-                      theory: study.theory,
-                      questions: study.questions,
-                      revision: study.revision,
-                    });
+                    const saved = updateChapterStudy(chapter.id, pendingStatuses);
+                    if (saved) setPendingStatuses({});
                     setStatusSaveFailed(!saved);
                   }}
                 >
