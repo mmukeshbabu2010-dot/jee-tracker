@@ -63,7 +63,7 @@ describe("Settings page: Danger Zone reset", () => {
     expect(page).toContain('confirmLabel="Confirm Reset"');
     expect(dialog).toContain("confirmationWord");
     expect(dialog).toContain("disabled={!confirmationMatches}");
-    expect(dialog).toContain("typed.trim() === confirmationWord");
+    expect(dialog).toContain("typed === confirmationWord");
   });
 
   it("supports Escape and backdrop click to close, with focus moved into the dialog", () => {

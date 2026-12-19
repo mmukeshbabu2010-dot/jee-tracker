@@ -53,7 +53,7 @@ export function ConfirmDialog({
   const inputId = `${uid}-dialog-confirm-input`;
   const hintId = `${uid}-dialog-confirm-hint`;
 
-  const confirmationMatches = !confirmationWord || typed.trim() === confirmationWord;
+  const confirmationMatches = !confirmationWord || typed === confirmationWord;
 
   // Closing by any route also clears the typed word, so reopening the dialog
   // always starts from an empty confirmation box.
