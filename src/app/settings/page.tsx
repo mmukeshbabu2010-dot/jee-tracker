@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   useSettings,
   useLastBackupAt,
@@ -9,7 +9,7 @@ import {
   writeSettings,
   store,
 } from "@/lib/store";
-import { validateSettings } from "@/lib/settings";
+import { defaultSettings, validateSettings } from "@/lib/settings";
 import type { ExamDateSpec, TrackerSettings } from "@/lib/settings";
 import { exportBackup, importBackup } from "@/lib/backup";
 import {
@@ -26,6 +26,14 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/toast";
 
 type SaveStatus = "idle" | "saving" | "saved";
+
+/** Stable default snapshot used for the static pre-render and hydration. */
+const DEFAULT_SETTINGS: TrackerSettings = defaultSettings();
+
+// `false` during the static pre-render/hydration pass, `true` after mount.
+const subscribeNever = () => () => {};
+const isClientSnapshot = () => true;
+const isServerSnapshot = () => false;
 
 /** An exam row only counts once it has a name and a real calendar date. */
 function examProblem(exam: ExamDateSpec): string | null {
@@ -47,9 +55,13 @@ export default function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const firstRender = useRef(true);
   const fileInput = useRef<HTMLInputElement>(null);
-
-  const incompleteExams = draft.exams.filter((exam) => examProblem(exam) !== null);
-  const backupWarning = backupWarningLabel(lastBackupAt, hasUserData(store));
+  // The page is statically pre-rendered with defaults. Rendering the stored
+  // values only after hydration keeps the first client render identical to
+  // that HTML, avoiding a hydration mismatch (and console error) on reload.
+  const hydrated = useSyncExternalStore(subscribeNever, isClientSnapshot, isServerSnapshot);
+  const shown = hydrated ? draft : DEFAULT_SETTINGS;
+  const incompleteExams = shown.exams.filter((exam) => examProblem(exam) !== null);
+  const backupWarning = hydrated ? backupWarningLabel(lastBackupAt, hasUserData(store)) : null;
 
   // Autosave: the draft is written half a second after the last edit, so a
   // forgotten Save can no longer lose a change. Incomplete exam rows are kept
@@ -128,7 +140,7 @@ export default function SettingsPage() {
           <span>Theme</span>
           <select
             className="select"
-            value={draft.theme}
+            value={shown.theme}
             onChange={(e) =>
               handleThemeChange(e.target.value as TrackerSettings["theme"], e.currentTarget)
             }
@@ -151,16 +163,16 @@ export default function SettingsPage() {
             type="number"
             min={5}
             max={600}
-            value={draft.dailyTargetMinutes}
+            value={shown.dailyTargetMinutes}
             aria-describedby="daily-target-conversion"
             onChange={(e) => update({ dailyTargetMinutes: Number(e.target.value) })}
           />
           <p className="target-conversion" id="daily-target-conversion" aria-live="polite">
-            {formatMinutesConversion(draft.dailyTargetMinutes)}
+            {formatMinutesConversion(shown.dailyTargetMinutes)}
           </p>
           <div className="preset-chips" role="group" aria-label="Study target presets">
             {DAILY_TARGET_PRESETS.map((preset) => {
-              const active = isActivePreset(draft.dailyTargetMinutes, preset);
+              const active = isActivePreset(shown.dailyTargetMinutes, preset);
               return (
                 <button
                   key={preset.minutes}
@@ -176,7 +188,7 @@ export default function SettingsPage() {
           </div>
           <div className="hint">Example: 180 = 3 hours. You can change this anytime.</div>
           <FieldError>
-            {draft.dailyTargetMinutes < 5 || draft.dailyTargetMinutes > 600
+            {shown.dailyTargetMinutes < 5 || shown.dailyTargetMinutes > 600
               ? "Use a target between 5 and 600 minutes; it will be saved as the nearest allowed value."
               : null}
           </FieldError>
@@ -184,14 +196,14 @@ export default function SettingsPage() {
       </Panel>
 
       <Panel title="Exam dates" sub="These show the countdown on Home.">
-        {draft.exams.length === 0 ? (
+        {shown.exams.length === 0 ? (
           <EmptyState
             title="No exam added yet"
             message="Add your first exam to see a countdown on Home."
             action={{ label: "Add exam", onClick: addExam }}
           />
         ) : (
-          draft.exams.map((exam, index) => {
+          shown.exams.map((exam, index) => {
             const problem = examProblem(exam);
             return (
               <div key={exam.id} className="card" style={{ padding: 12, marginBottom: 10, boxShadow: "none" }}>
@@ -221,7 +233,7 @@ export default function SettingsPage() {
             );
           })
         )}
-        {draft.exams.length > 0 ? (
+        {shown.exams.length > 0 ? (
           <button className="btn" type="button" onClick={addExam}>+ Add exam</button>
         ) : null}
         {incompleteExams.length > 0 ? (
@@ -249,7 +261,7 @@ export default function SettingsPage() {
           />
         </div>
         <div className="backup-meta">
-          <p className="hint">Last backed up: {formatLastBackupAt(lastBackupAt)}</p>
+          <p className="hint">Last backed up: {formatLastBackupAt(hydrated ? lastBackupAt : null)}</p>
           {backupWarning ? (
             <span className="chip warn" role="status">{backupWarning}</span>
           ) : null}

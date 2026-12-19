@@ -18,9 +18,18 @@ describe("Settings page: study target presets", () => {
   });
 
   it("shows the live minutes conversion beside the input", () => {
-    expect(page).toContain("formatMinutesConversion(draft.dailyTargetMinutes)");
+    expect(page).toContain("formatMinutesConversion(shown.dailyTargetMinutes)");
     expect(page).toContain('aria-live="polite"');
     expect(page).toContain('id="daily-target-conversion"');
+  });
+});
+
+describe("Settings page: hydration safety", () => {
+  it("renders the pre-rendered defaults until hydrated, avoiding reload mismatches", () => {
+    expect(page).toContain("useSyncExternalStore(subscribeNever, isClientSnapshot, isServerSnapshot)");
+    expect(page).toContain("const shown = hydrated ? draft : DEFAULT_SETTINGS;");
+    expect(page).toContain("formatLastBackupAt(hydrated ? lastBackupAt : null)");
+    expect(page).not.toContain("setHydrated");
   });
 });
 
@@ -33,7 +42,7 @@ describe("Settings page: backup timestamp", () => {
 
   it("displays the last-backed-up line and a warning badge below the buttons", () => {
     expect(page).toContain("Last backed up:");
-    expect(page).toContain("formatLastBackupAt(lastBackupAt)");
+    expect(page).toContain("formatLastBackupAt(hydrated ? lastBackupAt : null)");
     expect(page).toContain("backupWarning");
     expect(page).toContain('className="chip warn"');
   });
