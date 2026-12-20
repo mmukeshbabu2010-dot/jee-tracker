@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+// @ts-ignore: The Node build utility is an intentionally standalone ES module.
 import {
   addReleaseSigning,
   decodeKeystoreBase64,
