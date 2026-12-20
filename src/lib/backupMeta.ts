@@ -93,9 +93,20 @@ export function backupFilename(when: Date = new Date()): string {
 }
 
 /**
+ * True when a stored value is a plain object with at least one entry.
+ * Used for progress maps such as syllabus and chapter study.
+ */
+function hasStoredEntries(store: Store, key: string): boolean {
+  const value = store.read<unknown>(key);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.keys(value as Record<string, unknown>).length > 0;
+}
+
+/**
  * Whether there is any user-entered data worth backing up: a non-default
- * setting, an exam date, saved videos, or syllabus progress. A fresh install
- * with only default settings returns false, so new users are not nagged.
+ * setting, an exam date, saved videos, syllabus progress, or chapter study
+ * progress/memos. A fresh install with only default settings returns false,
+ * so new users are not nagged.
  */
 export function hasUserData(store: Store): boolean {
   try {
@@ -110,10 +121,8 @@ export function hasUserData(store: Store): boolean {
     }
     const videos = store.read<unknown>(storageKey("videos"));
     if (Array.isArray(videos) && videos.length > 0) return true;
-    const progress = store.read<unknown>(storageKey("syllabus_progress"));
-    if (progress && typeof progress === "object" && !Array.isArray(progress)) {
-      if (Object.keys(progress as Record<string, unknown>).length > 0) return true;
-    }
+    if (hasStoredEntries(store, storageKey("syllabus_progress"))) return true;
+    if (hasStoredEntries(store, storageKey("chapter_study"))) return true;
     return false;
   } catch {
     return false;

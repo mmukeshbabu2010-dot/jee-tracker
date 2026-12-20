@@ -6,15 +6,12 @@ import { APP_VERSION } from "../src/lib/version";
 const root = process.cwd();
 
 describe("app version is sourced from package.json", () => {
-  it("exposes the version declared in package.json", () => {
+  it("exposes the release version declared in package.json", () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
       version: string;
     };
     expect(APP_VERSION).toBe(pkg.version);
-  });
-
-  it("is 1.1.1 after the release bump", () => {
-    expect(APP_VERSION).toBe("1.1.1");
+    expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });
 

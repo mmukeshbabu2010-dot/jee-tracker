@@ -14,6 +14,7 @@ import {
 const SETTINGS_KEY = storageKey("settings");
 const VIDEOS_KEY = storageKey("videos");
 const PROGRESS_KEY = storageKey("syllabus_progress");
+const CHAPTER_STUDY_KEY = storageKey("chapter_study");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date(2026, 11, 18, 12, 0, 0); // local noon, 18 Dec 2026
 
@@ -93,6 +94,7 @@ describe("hasUserData", () => {
     expect(hasUserData(store)).toBe(false);
     store.write(VIDEOS_KEY, []);
     store.write(PROGRESS_KEY, {});
+    store.write(CHAPTER_STUDY_KEY, {});
     expect(hasUserData(store)).toBe(false);
   });
 
@@ -116,5 +118,11 @@ describe("hasUserData", () => {
     const withProgress = memoryStore();
     withProgress.write(PROGRESS_KEY, { "phy|Kinematics|Motion": true });
     expect(hasUserData(withProgress)).toBe(true);
+
+    const withChapterStudy = memoryStore();
+    withChapterStudy.write(CHAPTER_STUDY_KEY, {
+      "phy-kinematics": { theory: "in-progress", questions: "not-started", revision: "not-started", memo: "" },
+    });
+    expect(hasUserData(withChapterStudy)).toBe(true);
   });
 });

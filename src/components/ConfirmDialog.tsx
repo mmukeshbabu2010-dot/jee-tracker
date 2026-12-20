@@ -46,6 +46,13 @@ export function ConfirmDialog({
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<Element | null>(null);
+  // Keep the latest callback in a ref so parent re-renders (new inline arrow
+  // functions) never tear down and re-run the open effect, which would steal
+  // focus back from the button the user is on.
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
   const [typed, setTyped] = useState("");
   const uid = useId().replace(/:/g, "");
   const titleId = `${uid}-dialog-title`;
@@ -77,7 +84,7 @@ export function ConfirmDialog({
       if (event.key === "Escape") {
         event.preventDefault();
         setTyped("");
-        onCancel();
+        onCancelRef.current();
         return;
       }
       if (event.key !== "Tab" || !dialogRef.current) return;
@@ -101,7 +108,7 @@ export function ConfirmDialog({
       const restore = restoreFocusRef.current;
       if (restore instanceof HTMLElement) restore.focus();
     };
-  }, [open, onCancel, confirmationWord]);
+  }, [open, confirmationWord]);
 
   if (!open) return null;
 

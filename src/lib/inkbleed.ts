@@ -70,21 +70,24 @@ interface DocumentWithViewTransition {
 }
 
 let animating = false;
-let queuedOrigin: InkOrigin | undefined;
+const QUEUED_ORIGIN_MAX_AGE_MS = 2000;
+let queuedOrigin: { origin: InkOrigin; at: number } | undefined;
 
 /**
  * Remember where a theme change was triggered (e.g. the Settings theme
  * select) so the next animated change can bleed outward from there.
- * ThemeApplier consumes this via {@link takeQueuedInkOrigin}.
+ * ThemeApplier consumes this via {@link takeQueuedInkOrigin}. The entry
+ * expires quickly so an origin never leaks onto a much later change.
  */
 export function queueInkOrigin(origin: InkOrigin): void {
-  queuedOrigin = origin;
+  queuedOrigin = { origin, at: Date.now() };
 }
 
 export function takeQueuedInkOrigin(): InkOrigin | undefined {
-  const origin = queuedOrigin;
+  const queued = queuedOrigin;
   queuedOrigin = undefined;
-  return origin;
+  if (!queued || Date.now() - queued.at > QUEUED_ORIGIN_MAX_AGE_MS) return undefined;
+  return queued.origin;
 }
 
 function prefersReducedMotion(): boolean {
