@@ -3,6 +3,13 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
+import {
+  addReleaseSigning,
+  decodeKeystoreBase64,
+  parseSemanticVersion,
+  removeReleaseSigning,
+  replaceAppVersion,
+} from "./android-build-utils.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const androidDir = path.resolve(scriptDir, "../android");
@@ -24,13 +31,12 @@ if (mobilePackage.version !== rootPackage.version) {
   console.error("mobile/package.json and the root package.json must use the same app version.");
   process.exit(1);
 }
-const versionMatch = /^(\d+)\.(\d+)\.(\d+)$/.exec(rootPackage.version ?? "");
-if (!versionMatch) {
-  console.error("The root package.json must contain a semantic version such as 1.2.1.");
+try {
+  parseSemanticVersion(rootPackage.version);
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
-const [, major, minor, patch] = versionMatch;
-const versionCode = Number(major) * 1_000_000 + Number(minor) * 1_000 + Number(patch);
 
 if (!fs.existsSync(path.join(webOutputDir, "index.html"))) {
   console.error("Next.js export not found. Run the root build with NEXT_PUBLIC_BASE_PATH='' first.");
@@ -48,18 +54,13 @@ if (!fs.existsSync(appGradlePath)) {
 }
 
 let gradleConfig = fs.readFileSync(appGradlePath, "utf8");
-if (!/versionCode\s+\d+/.test(gradleConfig) || !/versionName\s+["'][^"']+["']/.test(gradleConfig)) {
-  console.error("Could not find versionCode/versionName in generated app/build.gradle; refusing to build an APK with an unknown version.");
+try {
+  gradleConfig = replaceAppVersion(gradleConfig, rootPackage.version);
+} catch (error) {
+  console.error(`${error.message} Refusing to build an APK with an unknown version.`);
   process.exit(1);
 }
-gradleConfig = gradleConfig
-  .replace(/versionCode\s+\d+/, "versionCode " + versionCode)
-  .replace(/versionName\s+["'][^"']+["']/, 'versionName "' + rootPackage.version + '"');
-
-const signingConfigMarker = /\/\/ JEE_TRACKER_RELEASE_SIGNING_START[\s\S]*?\/\/ JEE_TRACKER_RELEASE_SIGNING_END\s*/g;
-gradleConfig = gradleConfig
-  .replace(signingConfigMarker, "")
-  .replace(/\s*signingConfig signingConfigs\.release \/\/ JEE_TRACKER_RELEASE_SIGNING\s*/g, "\n");
+gradleConfig = removeReleaseSigning(gradleConfig);
 
 let keystorePath;
 if (buildType === "release") {
@@ -80,14 +81,11 @@ if (buildType === "release") {
     process.exit(1);
   }
 
-  const keystoreBase64 = process.env.ANDROID_KEYSTORE_BASE64;
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(keystoreBase64)) {
-    console.error("ANDROID_KEYSTORE_BASE64 must contain a base64-encoded keystore.");
-    process.exit(1);
-  }
-  const keystore = Buffer.from(keystoreBase64, "base64");
-  if (keystore.length === 0) {
-    console.error("ANDROID_KEYSTORE_BASE64 decoded to an empty file.");
+  let keystore;
+  try {
+    keystore = decodeKeystoreBase64(process.env.ANDROID_KEYSTORE_BASE64);
+  } catch (error) {
+    console.error(error.message);
     process.exit(1);
   }
 
@@ -96,28 +94,13 @@ if (buildType === "release") {
   fs.writeFileSync(keystorePath, keystore, { mode: 0o600 });
   process.env.ANDROID_KEYSTORE_PATH = keystorePath;
 
-  const signingBlock = `
-    // JEE_TRACKER_RELEASE_SIGNING_START
-    signingConfigs {
-        release {
-            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
-            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            keyAlias System.getenv("ANDROID_KEY_ALIAS")
-            keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-        }
-    }
-    // JEE_TRACKER_RELEASE_SIGNING_END
-`;
-  if (!/buildTypes\s*\{\s*release\s*\{/.test(gradleConfig)) {
+  try {
+    gradleConfig = addReleaseSigning(gradleConfig);
+  } catch (error) {
     fs.rmSync(keystorePath, { force: true });
-    console.error("Could not find the generated release build type in app/build.gradle.");
+    console.error(error.message);
     process.exit(1);
   }
-  gradleConfig = gradleConfig.replace(/(\s*buildTypes\s*\{)/, `${signingBlock}$1`);
-  gradleConfig = gradleConfig.replace(
-    /(buildTypes\s*\{\s*release\s*\{)/,
-    "$1\n            signingConfig signingConfigs.release // JEE_TRACKER_RELEASE_SIGNING",
-  );
 }
 
 fs.writeFileSync(appGradlePath, gradleConfig);

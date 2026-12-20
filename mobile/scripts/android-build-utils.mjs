@@ -1,0 +1,63 @@
+export function parseSemanticVersion(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version ?? "");
+  if (!match) throw new Error("Package version must be semantic, for example 1.2.1.");
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+  };
+}
+
+export function deriveVersionCode(version) {
+  const { major, minor, patch } = parseSemanticVersion(version);
+  return major * 1_000_000 + minor * 1_000 + patch;
+}
+
+export function replaceAppVersion(gradleConfig, version) {
+  deriveVersionCode(version);
+  if (!/versionCode\s+\d+/.test(gradleConfig) || !/versionName\s+["'][^"']+["']/.test(gradleConfig)) {
+    throw new Error("Could not find versionCode/versionName in generated app/build.gradle.");
+  }
+  return gradleConfig
+    .replace(/versionCode\s+\d+/, `versionCode ${deriveVersionCode(version)}`)
+    .replace(/versionName\s+["'][^"']+["']/, `versionName "${version}"`);
+}
+
+export function decodeKeystoreBase64(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    throw new Error("ANDROID_KEYSTORE_BASE64 must contain a base64-encoded keystore.");
+  }
+  const decoded = Buffer.from(value, "base64");
+  if (decoded.length === 0) throw new Error("ANDROID_KEYSTORE_BASE64 decoded to an empty file.");
+  return decoded;
+}
+
+export function addReleaseSigning(gradleConfig) {
+  if (!/buildTypes\s*\{\s*release\s*\{/.test(gradleConfig)) {
+    throw new Error("Could not find the generated release build type in app/build.gradle.");
+  }
+  const signingBlock = `
+    // JEE_TRACKER_RELEASE_SIGNING_START
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+    // JEE_TRACKER_RELEASE_SIGNING_END
+`;
+  return gradleConfig
+    .replace(/(\s*buildTypes\s*\{)/, `${signingBlock}$1`)
+    .replace(
+      /(buildTypes\s*\{\s*release\s*\{)/,
+      '$1\n            signingConfig signingConfigs.release // JEE_TRACKER_RELEASE_SIGNING',
+    );
+}
+
+export function removeReleaseSigning(gradleConfig) {
+  return gradleConfig
+    .replace(/\/\/ JEE_TRACKER_RELEASE_SIGNING_START[\s\S]*?\/\/ JEE_TRACKER_RELEASE_SIGNING_END\s*/g, "")
+    .replace(/\s*signingConfig signingConfigs\.release \/\/ JEE_TRACKER_RELEASE_SIGNING\s*/g, "\n");
+}

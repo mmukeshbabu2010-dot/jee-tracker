@@ -58,6 +58,20 @@ describe("Capacitor Android wrapper", () => {
     expect(workflow).toContain("pnpm build");
   });
 
+  it("uses a protected environment for tagged signed release publishing", () => {
+    expect(workflow).toContain("name: android-release");
+    expect(workflow).toContain("needs: build-release-apk");
+    expect(workflow).toContain("build-release-apk:");
+    expect(workflow).toContain("publish-release:");
+  });
+
+  it("triggers Android verification for build-affecting configuration", () => {
+    expect(workflow).toContain("tsconfig.json");
+    expect(workflow).toContain("eslint.config.mjs");
+    expect(workflow).toContain("vitest.config.ts");
+    expect(workflow).toContain("scripts/**");
+  });
+
   it("publishes signed APKs for version tags using repository secrets", () => {
     expect(workflow).toContain("ANDROID_KEYSTORE_BASE64");
     expect(workflow).toContain("ANDROID_KEYSTORE_PASSWORD");
