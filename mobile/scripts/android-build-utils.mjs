@@ -1,16 +1,34 @@
+const MAX_ANDROID_VERSION_CODE = 2_100_000_000;
+const MAX_VERSION_COMPONENT = 999;
+const MAX_MAJOR_COMPONENT = 2_100;
+
 export function parseSemanticVersion(version) {
-  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version ?? "");
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version ?? "");
   if (!match) throw new Error("Package version must be semantic, for example 1.2.1.");
-  return {
+  const parsed = {
     major: Number(match[1]),
     minor: Number(match[2]),
     patch: Number(match[3]),
   };
+  if (!Object.values(parsed).every(Number.isSafeInteger)) {
+    throw new Error("Package version components must be safe integers.");
+  }
+  if (parsed.major > MAX_MAJOR_COMPONENT) {
+    throw new Error(`Package major version cannot exceed ${MAX_MAJOR_COMPONENT}.`);
+  }
+  if (parsed.minor > MAX_VERSION_COMPONENT || parsed.patch > MAX_VERSION_COMPONENT) {
+    throw new Error(`Package minor and patch versions cannot exceed ${MAX_VERSION_COMPONENT}.`);
+  }
+  return parsed;
 }
 
 export function deriveVersionCode(version) {
   const { major, minor, patch } = parseSemanticVersion(version);
-  return major * 1_000_000 + minor * 1_000 + patch;
+  const versionCode = major * 1_000_000 + minor * 1_000 + patch;
+  if (versionCode < 1 || versionCode > MAX_ANDROID_VERSION_CODE) {
+    throw new Error(`Android version code must be between 1 and ${MAX_ANDROID_VERSION_CODE}.`);
+  }
+  return versionCode;
 }
 
 export function replaceAppVersion(gradleConfig, version) {

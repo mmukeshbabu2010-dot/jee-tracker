@@ -82,6 +82,7 @@ jobs:
         run: npm run android:build:debug
 
       - name: Upload debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
           name: jee-tracker-debug-apk

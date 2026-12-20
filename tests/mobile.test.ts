@@ -58,6 +58,11 @@ describe("Capacitor Android wrapper", () => {
     expect(workflow).toContain("pnpm build");
   });
 
+  it("only uploads the debug APK on non-tag builds", () => {
+    const uploadStep = workflow.slice(workflow.indexOf("- name: Upload debug APK"));
+    expect(uploadStep).toMatch(/if:\s*\$\{\{\s*!startsWith\(github\.ref,\s*'refs\/tags\/'\)\s*\}\}/);
+  });
+
   it("uses a protected environment for tagged signed release publishing", () => {
     expect(workflow).toContain("name: android-release");
     expect(workflow).toContain("needs: build-release-apk");

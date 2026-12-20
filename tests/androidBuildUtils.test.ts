@@ -15,9 +15,23 @@ describe("Android build utilities", () => {
     expect(deriveVersionCode("1.2.10")).toBe(1_002_010);
   });
 
+  it("keeps version components within collision-free slots and Android's limit", () => {
+    expect(deriveVersionCode("2100.0.0")).toBe(2_100_000_000);
+    expect(deriveVersionCode("2099.999.999")).toBe(2_099_999_999);
+    expect(() => deriveVersionCode("2100.0.1")).toThrow(/version code/i);
+    expect(() => deriveVersionCode("2101.0.0")).toThrow(/major/i);
+    expect(() => deriveVersionCode("1.1000.0")).toThrow(/minor and patch/i);
+    expect(() => deriveVersionCode("1.0.1000")).toThrow(/minor and patch/i);
+    expect(() => deriveVersionCode("0.0.0")).toThrow(/between 1 and/i);
+
+    const versions = ["0.0.1", "1.0.0", "1.2.1", "1.2.10", "2.0.0", "2099.999.999", "2100.0.0"];
+    expect(new Set(versions.map(deriveVersionCode)).size).toBe(versions.length);
+  });
+
   it("rejects malformed semantic versions", () => {
     expect(() => parseSemanticVersion("1.2")).toThrow(/semantic/i);
     expect(() => deriveVersionCode("v1.2.1")).toThrow(/semantic/i);
+    expect(() => deriveVersionCode("01.2.1")).toThrow(/semantic/i);
   });
 
   it("updates Gradle version metadata safely", () => {
