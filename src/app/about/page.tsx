@@ -1,4 +1,5 @@
 import { Panel } from "@/components/ui";
+import { APP_VERSION } from "@/lib/version";
 
 export default function AboutPage() {
   return (
@@ -16,6 +17,7 @@ export default function AboutPage() {
           All data is stored on your device unless you sign in and sync. Nothing is uploaded except
           what you explicitly back up.
         </p>
+        <p className="muted">Version {APP_VERSION}</p>
       </Panel>
       <Panel title="Credits">
         <p className="muted">JEE Tracker is built by Mukesh Babu.</p>
