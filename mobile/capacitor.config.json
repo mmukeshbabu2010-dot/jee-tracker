@@ -1,5 +1,5 @@
 {
   "appId": "com.vruntime.jeetracker",
   "appName": "JEE Tracker",
-  "webDir": "../mini-app"
+  "webDir": "../out"
 }
