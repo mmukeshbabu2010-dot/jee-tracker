@@ -1,6 +1,8 @@
 import { Panel } from "@/components/ui";
 import { APP_VERSION } from "@/lib/version";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function AboutPage() {
   return (
     <>
@@ -19,11 +21,29 @@ export default function AboutPage() {
       <Panel title="Credits">
         <p className="muted">JEE Tracker is built by Mukesh Babu.</p>
         <p className="muted">
-          UI theme design is inspired by{" "}
-          <a href="https://github.com/vruntime-labs/vruntime-ink-theme/" target="_blank" rel="noreferrer">
+          Theme transition by{" "}
+          <a
+            className="credit-link"
+            href="https://github.com/vruntime-labs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Vruntime Labs
+          </a>
+          {" · "}
+          <a className="credit-link" href="mailto:vruntimelabs@gmail.com">Email</a>. UI theme inspired by{" "}
+          <a
+            className="credit-link"
+            href="https://github.com/vruntime-labs/vruntime-ink-theme/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             vruntime-ink-theme
-          </a>{" "}
-          (Vruntime Labs).
+          </a>
+          .{" "}
+          <a className="credit-link" href={`${basePath}/third-party-notices.txt`}>
+            Third-party notices
+          </a>
         </p>
         <p className="muted">
           Videos featured in JEE Tracker come from Team MasterClass’s YouTube channel{" "}

@@ -3,7 +3,8 @@
  * Adapted for JEE Tracker from vruntime-ink-theme by Vruntime Labs
  * (https://github.com/vruntime-labs/vruntime-ink-theme), Copyright (c) 2026
  * Vruntime Labs. Licensed under the Vruntime Labs Attribution License v1.0;
- * credit to "Vruntime Labs" is required (see the Credits panel on About).
+ * credit to "Vruntime Labs" is required (see the Credits panel on About and
+ * THIRD_PARTY_NOTICES.md for the full license and notice).
  *
  * Adaptation notes: no theme persistence or initial apply here — JEE Tracker
  * already owns the theme preference (light/dark/system in its settings

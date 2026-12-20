@@ -1142,6 +1142,31 @@ table.table th {
   background: var(--accent-hover);
 }
 
+.exam-presets {
+  margin-top: 12px;
+}
+
+.exam-presets .hint {
+  margin: 6px 0 0;
+}
+
+.exam-preset-session {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2, transparent);
+}
+
+.exam-preset-heading {
+  margin: 0;
+  font-size: 13px;
+}
+
+.exam-preset-session .preset-chips {
+  margin-top: 8px;
+}
+
 /* Backup status under the Download/Import buttons */
 .backup-actions {
   display: flex;
