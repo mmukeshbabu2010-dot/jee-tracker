@@ -19,6 +19,12 @@ import {
   hasUserData,
 } from "@/lib/backupMeta";
 import { DAILY_TARGET_PRESETS, formatMinutesConversion, isActivePreset } from "@/lib/studyTarget";
+import {
+  JEE_MAIN_2027_PRESETS,
+  formatDDMMYYYY,
+  presetToExam,
+  type ExamPreset,
+} from "@/lib/examPresets";
 import { queueInkOrigin } from "@/lib/inkbleed";
 import { parseISODate } from "@/lib/dates";
 import { EmptyState, FieldError, Panel } from "@/components/ui";
@@ -95,6 +101,10 @@ export default function SettingsPage() {
     const next: ExamDateSpec = { id: `exam_${Date.now()}`, label: "", date: "" };
     setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
   }
+  function addPresetExam(preset: ExamPreset) {
+    const next = presetToExam(preset);
+    setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
+  }
   function handleExport() {
     try {
       const now = new Date();
@@ -130,7 +140,11 @@ export default function SettingsPage() {
   function handleThemeChange(nextTheme: TrackerSettings["theme"], origin: Element) {
     // Let the ink-bleed transition start from the select the user touched.
     queueInkOrigin(origin);
-    update({ theme: nextTheme });
+    const next = { ...draft, theme: nextTheme };
+    setDraft(next);
+    // Persist the theme immediately (not after the autosave debounce) so the
+    // transition plays from the control right away instead of half a second later.
+    writeSettings(validateSettings(next));
   }
 
   return (
@@ -199,8 +213,7 @@ export default function SettingsPage() {
         {shown.exams.length === 0 ? (
           <EmptyState
             title="No exam added yet"
-            message="Add your first exam to see a countdown on Home."
-            action={{ label: "Add exam", onClick: addExam }}
+            message="Choose a JEE Main 2027 preset below, or add a custom exam to see a countdown on Home."
           />
         ) : (
           shown.exams.map((exam, index) => {
@@ -233,9 +246,26 @@ export default function SettingsPage() {
             );
           })
         )}
-        {shown.exams.length > 0 ? (
-          <button className="btn" type="button" onClick={addExam}>+ Add exam</button>
-        ) : null}
+        <div className="exam-presets">
+          <p className="hint" style={{ marginTop: 0 }}>Quick add JEE Main 2027:</p>
+          <div className="preset-chips" role="group" aria-label="JEE Main 2027 exam date presets">
+            {JEE_MAIN_2027_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                className="btn small preset-chip"
+                type="button"
+                onClick={() => addPresetExam(preset)}
+              >
+                {preset.label} ({formatDDMMYYYY(preset.date)})
+              </button>
+            ))}
+            <button className="btn small" type="button" onClick={addExam}>+ Custom exam</button>
+          </div>
+          <p className="hint">
+            {JEE_MAIN_2027_PRESETS.map((preset) => `${preset.label}: ${preset.examDays}`).join(" · ")}.
+            {" "}The countdown uses the first exam day. NTA dates are tentative and may change; edit or remove any exam anytime.
+          </p>
+        </div>
         {incompleteExams.length > 0 ? (
           <p className="hint" role="status">
             {incompleteExams.length === 1 ? "1 exam isn’t" : `${incompleteExams.length} exams aren’t`} saved

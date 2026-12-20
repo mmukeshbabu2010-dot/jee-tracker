@@ -1142,6 +1142,14 @@ table.table th {
   background: var(--accent-hover);
 }
 
+.exam-presets {
+  margin-top: 12px;
+}
+
+.exam-presets .hint {
+  margin: 6px 0 0;
+}
+
 /* Backup status under the Download/Import buttons */
 .backup-actions {
   display: flex;

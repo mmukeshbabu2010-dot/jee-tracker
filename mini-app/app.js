@@ -1,4 +1,6 @@
 import { isValidYouTubeId, videoExternalUrl, youtubeEmbedUrl } from "./youtube.js";
+import { applyThemeWithInkBleed } from "./inkbleed.js";
+import { JEE_MAIN_2027_PRESETS } from "./exam-presets.js";
 
 const AG = window.AntiGem;
 
@@ -381,11 +383,29 @@ function youtubeIdCandidate(rawUrl) {
 // ==================== State & navigation ====================
 let state = load();
 let activePage = "home";
+let appliedTheme = null;
 
-function applyTheme() {
+function resolveCurrentTheme() {
   const mode = state.settings.theme;
   const dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  return dark ? "dark" : "light";
+}
+
+function setThemeAttribute(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+}
+
+function applyTheme(animate = false, origin) {
+  const next = resolveCurrentTheme();
+  if (next === appliedTheme) return;
+  const firstApply = appliedTheme === null;
+  appliedTheme = next;
+  if (!animate || firstApply) {
+    setThemeAttribute(next);
+    return;
+  }
+  applyThemeWithInkBleed(next, origin, setThemeAttribute);
 }
 
 function showPage(id) {
@@ -821,7 +841,7 @@ function renderSettings() {
   if (!el) return;
   let examsHtml = "";
   if (state.settings.exams.length === 0) {
-    examsHtml = `<p class="muted small" style="margin-top:0">No exam added yet.</p>`;
+    examsHtml = `<p class="muted small" style="margin-top:0">No exam added yet. Choose a preset below or add a custom exam.</p>`;
   } else {
     examsHtml = state.settings.exams.map((ex, i) => `
       <div class="card" style="padding:12px;margin-bottom:10px;box-shadow:none">
@@ -834,6 +854,14 @@ function renderSettings() {
         <div style="margin-top:10px"><button class="btn small danger" type="button" data-remove-exam="${i}">Remove</button></div>
       </div>`).join("");
   }
+  const examPresetsHtml = `<div class="exam-presets">
+      <p class="hint" style="margin-top:0">Quick add JEE Main 2027:</p>
+      <div class="preset-chips" role="group" aria-label="JEE Main 2027 exam date presets">
+        ${JEE_MAIN_2027_PRESETS.map(p => `<button class="btn small" type="button" data-add-exam-preset="${escapeHtml(p.id)}">${escapeHtml(p.label)} (${escapeHtml(p.dateLabel)})</button>`).join("")}
+        <button class="btn small" id="addExamBtn" type="button">+ Custom exam</button>
+      </div>
+      <p class="hint">${JEE_MAIN_2027_PRESETS.map(p => `${escapeHtml(p.label)}: ${escapeHtml(p.examDays)}`).join(" · ")}. The countdown uses the first exam day. NTA dates are tentative and may change; edit or remove any exam anytime.</p>
+    </div>`;
   const saveBar = `<div class="card save-bar">
       <div>
         <strong style="font-size:13px">Changes save automatically</strong>
@@ -867,7 +895,7 @@ function renderSettings() {
       <h2>Exam dates</h2>
       <p class="card-sub">These show the countdown on Home.</p>
       ${examsHtml}
-      <button class="btn" id="addExamBtn" type="button">+ Add exam</button>
+      ${examPresetsHtml}
     </section>
     <section class="card">
       <h2>Your data</h2>
@@ -903,6 +931,14 @@ function addExam() {
   state.settings.exams.push({ id: uid(), label: "", date: new Date().toISOString().slice(0,10) });
   save(state);
   renderSettings();
+}
+
+function addExamPreset(preset) {
+  state.settings.exams.push({ id: uid(), label: preset.label, date: preset.date });
+  save(state);
+  renderSettings();
+  renderHome();
+  showToast(`${preset.label} added.`);
 }
 
 const scheduleAutosave = debounce(() => {
@@ -1033,8 +1069,8 @@ function bind() {
   document.addEventListener("change", (e) => {
     if (e.target.id === "settingTheme") {
       state.settings.theme = e.target.value;
-      applyTheme();
       save(state);
+      applyTheme(true, e.target);
     }
   });
 
@@ -1058,8 +1094,14 @@ function bind() {
     }
   });
 
-  // Settings: add exam
+  // Settings: add exam (preset or custom)
   document.addEventListener("click", (e) => {
+    const presetEl = e.target.closest("[data-add-exam-preset]");
+    if (presetEl) {
+      const preset = JEE_MAIN_2027_PRESETS.find(p => p.id === presetEl.dataset.addExamPreset);
+      if (preset) addExamPreset(preset);
+      return;
+    }
     const el = e.target.closest("#addExamBtn");
     if (el) { addExam(); return; }
   });
@@ -1122,6 +1164,14 @@ function bind() {
 
 // ==================== Init ====================
 applyTheme();
+if (window.matchMedia) {
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSystemThemeChange = () => {
+    if (state.settings.theme === "system") applyTheme(true);
+  };
+  if (systemTheme.addEventListener) systemTheme.addEventListener("change", onSystemThemeChange);
+  else if (systemTheme.addListener) systemTheme.addListener(onSystemThemeChange);
+}
 buildDrawer();
 bind();
 renderHome();
