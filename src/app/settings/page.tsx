@@ -1,16 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSettings, writeSettings, store } from "@/lib/store";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useSettings,
+  useLastBackupAt,
+  recordLastBackupAt,
+  resetSettingsToDefaults,
+  writeSettings,
+  store,
+} from "@/lib/store";
 import { defaultSettings, validateSettings } from "@/lib/settings";
 import type { ExamDateSpec, TrackerSettings } from "@/lib/settings";
 import { exportBackup, importBackup } from "@/lib/backup";
+import {
+  backupFilename,
+  backupWarningLabel,
+  formatLastBackupAt,
+  hasUserData,
+} from "@/lib/backupMeta";
+import { DAILY_TARGET_PRESETS, formatMinutesConversion, isActivePreset } from "@/lib/studyTarget";
+import {
+  JEE_MAIN_2027_SESSIONS,
+  formatDDMMYYYY,
+  presetToExam,
+  type ExamPreset,
+} from "@/lib/examPresets";
+import { queueInkOrigin } from "@/lib/inkbleed";
 import { parseISODate } from "@/lib/dates";
 import { EmptyState, FieldError, Panel } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/toast";
 
 type SaveStatus = "idle" | "saving" | "saved";
+
+/** Stable default snapshot used for the static pre-render and hydration. */
+const DEFAULT_SETTINGS: TrackerSettings = defaultSettings();
+
+// `false` during the static pre-render/hydration pass, `true` after mount.
+const subscribeNever = () => () => {};
+const isClientSnapshot = () => true;
+const isServerSnapshot = () => false;
 
 /** An exam row only counts once it has a name and a real calendar date. */
 function examProblem(exam: ExamDateSpec): string | null {
@@ -24,6 +53,7 @@ function examProblem(exam: ExamDateSpec): string | null {
 
 export default function SettingsPage() {
   const current = useSettings();
+  const lastBackupAt = useLastBackupAt();
   const [draft, setDraft] = useState<TrackerSettings>(() => validateSettings(current));
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [importError, setImportError] = useState<string | null>(null);
@@ -31,8 +61,13 @@ export default function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const firstRender = useRef(true);
   const fileInput = useRef<HTMLInputElement>(null);
-
-  const incompleteExams = draft.exams.filter((exam) => examProblem(exam) !== null);
+  // The page is statically pre-rendered with defaults. Rendering the stored
+  // values only after hydration keeps the first client render identical to
+  // that HTML, avoiding a hydration mismatch (and console error) on reload.
+  const hydrated = useSyncExternalStore(subscribeNever, isClientSnapshot, isServerSnapshot);
+  const shown = hydrated ? draft : DEFAULT_SETTINGS;
+  const incompleteExams = shown.exams.filter((exam) => examProblem(exam) !== null);
+  const backupWarning = hydrated ? backupWarningLabel(lastBackupAt, hasUserData(store)) : null;
 
   // Autosave: the draft is written half a second after the last edit, so a
   // forgotten Save can no longer lose a change. Incomplete exam rows are kept
@@ -66,16 +101,22 @@ export default function SettingsPage() {
     const next: ExamDateSpec = { id: `exam_${Date.now()}`, label: "", date: "" };
     setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
   }
+  function addPresetExam(preset: ExamPreset) {
+    const next = presetToExam(preset);
+    setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
+  }
   function handleExport() {
     try {
+      const now = new Date();
       const backup = exportBackup(store);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "jee-tracker-backup.json";
+      anchor.download = backupFilename(now);
       anchor.click();
       URL.revokeObjectURL(url);
+      recordLastBackupAt(now);
       showToast("Backup downloaded.");
     } catch {
       showToast("Couldn’t create the backup file. Try again.", { tone: "warning" });
@@ -96,13 +137,28 @@ export default function SettingsPage() {
       );
     }
   }
+  function handleThemeChange(nextTheme: TrackerSettings["theme"], origin: Element) {
+    // Let the ink-bleed transition start from the select the user touched.
+    queueInkOrigin(origin);
+    const next = { ...draft, theme: nextTheme };
+    setDraft(next);
+    // Persist the theme immediately (not after the autosave debounce) so the
+    // transition plays from the control right away instead of half a second later.
+    writeSettings(validateSettings(next));
+  }
 
   return (
     <>
       <Panel title="Appearance" sub="Choose how the app looks.">
         <label className="field" style={{ marginBottom: 0 }}>
           <span>Theme</span>
-          <select className="select" value={draft.theme} onChange={(e) => update({ theme: e.target.value as TrackerSettings["theme"] })}>
+          <select
+            className="select"
+            value={shown.theme}
+            onChange={(e) =>
+              handleThemeChange(e.target.value as TrackerSettings["theme"], e.currentTarget)
+            }
+          >
             <option value="system">System (automatic)</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
@@ -111,34 +167,56 @@ export default function SettingsPage() {
       </Panel>
 
       <Panel title="Study target" sub="How much you want to study each day.">
-        <label className="field" style={{ marginBottom: 0 }}>
-          <span>Daily target (minutes)</span>
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label className="field" htmlFor="daily-target-minutes" style={{ marginBottom: 6 }}>
+            <span>Daily target (minutes)</span>
+          </label>
           <input
+            id="daily-target-minutes"
             className="input"
             type="number"
             min={5}
             max={600}
-            value={draft.dailyTargetMinutes}
+            value={shown.dailyTargetMinutes}
+            aria-describedby="daily-target-conversion"
             onChange={(e) => update({ dailyTargetMinutes: Number(e.target.value) })}
           />
+          <p className="target-conversion" id="daily-target-conversion" aria-live="polite">
+            {formatMinutesConversion(shown.dailyTargetMinutes)}
+          </p>
+          <div className="preset-chips" role="group" aria-label="Study target presets">
+            {DAILY_TARGET_PRESETS.map((preset) => {
+              const active = isActivePreset(shown.dailyTargetMinutes, preset);
+              return (
+                <button
+                  key={preset.minutes}
+                  className={`btn small preset-chip${active ? " is-active" : ""}`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => update({ dailyTargetMinutes: preset.minutes })}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="hint">Example: 180 = 3 hours. You can change this anytime.</div>
           <FieldError>
-            {draft.dailyTargetMinutes < 5 || draft.dailyTargetMinutes > 600
+            {shown.dailyTargetMinutes < 5 || shown.dailyTargetMinutes > 600
               ? "Use a target between 5 and 600 minutes; it will be saved as the nearest allowed value."
               : null}
           </FieldError>
-        </label>
+        </div>
       </Panel>
 
       <Panel title="Exam dates" sub="These show the countdown on Home.">
-        {draft.exams.length === 0 ? (
+        {shown.exams.length === 0 ? (
           <EmptyState
             title="No exam added yet"
-            message="Add your first exam to see a countdown on Home."
-            action={{ label: "Add exam", onClick: addExam }}
+            message="Choose a JEE Main 2027 preset below, or add a custom exam to see a countdown on Home."
           />
         ) : (
-          draft.exams.map((exam, index) => {
+          shown.exams.map((exam, index) => {
             const problem = examProblem(exam);
             return (
               <div key={exam.id} className="card" style={{ padding: 12, marginBottom: 10, boxShadow: "none" }}>
@@ -168,9 +246,42 @@ export default function SettingsPage() {
             );
           })
         )}
-        {draft.exams.length > 0 ? (
-          <button className="btn" type="button" onClick={addExam}>+ Add exam</button>
-        ) : null}
+        <div className="exam-presets">
+          <p className="hint" style={{ marginTop: 0 }}>
+            Quick add JEE Main 2027 — pick your exact exam day:
+          </p>
+          {JEE_MAIN_2027_SESSIONS.map((session) => (
+            <div className="exam-preset-session" key={session.id}>
+              <p className="exam-preset-heading">
+                <strong>{session.label}</strong> ({session.examDays})
+              </p>
+              <div
+                className="preset-chips"
+                role="group"
+                aria-label={`${session.label} exam dates (${session.examDays})`}
+              >
+                {session.dates.map((preset) => (
+                  <button
+                    key={preset.id}
+                    className="btn small preset-chip"
+                    type="button"
+                    aria-label={`Add ${session.label} on ${formatDDMMYYYY(preset.date)}`}
+                    onClick={() => addPresetExam(preset)}
+                  >
+                    {formatDDMMYYYY(preset.date)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="preset-chips">
+            <button className="btn small" type="button" onClick={addExam}>+ Custom exam</button>
+          </div>
+          <p className="hint">
+            Each button adds that exam day under its session name, editable or removable anytime.
+            {" "}NTA dates are tentative and may change.
+          </p>
+        </div>
         {incompleteExams.length > 0 ? (
           <p className="hint" role="status">
             {incompleteExams.length === 1 ? "1 exam isn’t" : `${incompleteExams.length} exams aren’t`} saved
@@ -180,7 +291,7 @@ export default function SettingsPage() {
       </Panel>
 
       <Panel title="Your data" sub="Save a copy of your data or bring it back.">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="backup-actions">
           <button className="btn" type="button" onClick={handleExport}>Download backup</button>
           <button className="btn" type="button" onClick={() => fileInput.current?.click()}>Import backup</button>
           <input
@@ -195,6 +306,12 @@ export default function SettingsPage() {
             }}
           />
         </div>
+        <div className="backup-meta">
+          <p className="hint">Last backed up: {formatLastBackupAt(hydrated ? lastBackupAt : null)}</p>
+          {backupWarning ? (
+            <span className="chip warn" role="status">{backupWarning}</span>
+          ) : null}
+        </div>
         <p className="hint">Backup is a file on your device. Import replaces current data on this device.</p>
         <FieldError>{importError}</FieldError>
       </Panel>
@@ -206,10 +323,21 @@ export default function SettingsPage() {
           </strong>
           <div className="muted small">Theme, target and exam dates apply as you edit.</div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn small" type="button" onClick={() => setConfirmReset(true)}>Reset to defaults</button>
-        </div>
       </div>
+
+      <Panel
+        title="Danger Zone"
+        className="danger-zone"
+        sub="Resetting settings can’t be undone. Download a backup first if you want a copy."
+      >
+        <p className="muted small danger-zone-note">
+          Theme, daily target and exam dates go back to their defaults. Your videos and syllabus
+          progress are kept.
+        </p>
+        <button className="btn danger" type="button" onClick={() => setConfirmReset(true)}>
+          Reset to defaults
+        </button>
+      </Panel>
 
       <ConfirmDialog
         open={confirmImport !== null}
@@ -226,15 +354,15 @@ export default function SettingsPage() {
 
       <ConfirmDialog
         open={confirmReset}
-        title="Reset settings?"
-        message="Theme, daily target and exam dates go back to their defaults. Your videos are kept."
-        confirmLabel="Reset settings"
+        title="Reset to defaults?"
+        message="Theme, daily target and exam dates go back to their defaults. Your videos and syllabus progress are kept. Download a backup first if you want a copy of the current settings."
+        confirmLabel="Confirm Reset"
+        confirmationWord="RESET"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
-          const defaults = defaultSettings();
+          const defaults = resetSettingsToDefaults();
           setConfirmReset(false);
           setDraft(defaults);
-          writeSettings(defaults);
           setStatus("saved");
           showToast("Settings reset to defaults.");
         }}

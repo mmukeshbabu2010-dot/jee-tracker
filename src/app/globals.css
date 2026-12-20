@@ -1111,6 +1111,122 @@ table.table th {
   justify-content: space-between;
 }
 
+/* Study-target presets + live conversion */
+.target-conversion {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-chip {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.preset-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast, #fff);
+}
+
+.preset-chip.is-active:hover {
+  background: var(--accent-hover);
+}
+
+.exam-presets {
+  margin-top: 12px;
+}
+
+.exam-presets .hint {
+  margin: 6px 0 0;
+}
+
+.exam-preset-session {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2, transparent);
+}
+
+.exam-preset-heading {
+  margin: 0;
+  font-size: 13px;
+}
+
+.exam-preset-session .preset-chips {
+  margin-top: 8px;
+}
+
+/* Backup status under the Download/Import buttons */
+.backup-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.backup-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.backup-meta .hint {
+  margin: 0;
+}
+
+/* Danger Zone: reset kept apart from everyday actions */
+.danger-zone {
+  border-color: var(--bad-line);
+  background: color-mix(in srgb, var(--bad-soft) 45%, var(--surface));
+}
+
+.danger-zone h2 {
+  color: var(--bad);
+}
+
+.danger-zone-note {
+  margin: 0 0 12px;
+  max-width: 52ch;
+}
+
+/* Typed confirmation inside dialogs */
+.dialog-confirm-field {
+  margin-top: 14px;
+  text-align: left;
+}
+
+.dialog-confirm-field .hint {
+  margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .preset-chip {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+  }
+
+  .danger-zone .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dialog-actions .btn {
+    flex: 1 1 0;
+  }
+}
+
 .recovery {
   margin-top: 14px;
   border-top: 1px solid var(--line);

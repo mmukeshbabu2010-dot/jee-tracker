@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { store } from "@/lib/store";
+import { recordLastBackupAt, store } from "@/lib/store";
 import { exportBackup, importBackup } from "@/lib/backup";
+import { backupFilename } from "@/lib/backupMeta";
 import { EmptyState, Panel } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/toast";
@@ -14,14 +15,16 @@ export default function AccountPage() {
 
   function handleExport() {
     try {
+      const now = new Date();
       const backup = exportBackup(store);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "jee-tracker-backup.json";
+      anchor.download = backupFilename(now);
       anchor.click();
       URL.revokeObjectURL(url);
+      recordLastBackupAt(now);
       showToast("Backup downloaded.");
     } catch {
       showToast("Couldn’t create the backup file. Try again.", { tone: "warning" });
@@ -43,10 +46,10 @@ export default function AccountPage() {
   return (
     <div>
       <Panel title="Account">
-        <p className="card-sub">Sign in to sync your progress across devices.</p>
+        <p className="card-sub">Account sign-in and cloud sync are not available yet.</p>
         <EmptyState
           title="Login coming soon"
-          message="Account sign-in is not available yet. Your data is safely stored on this device for now."
+          message="Account sign-in is not available yet. Your data is stored on this device only for now."
         />
         <div style={{ display: "grid", gap: 10, marginTop: 12, maxWidth: 420 }}>
           <label className="field">

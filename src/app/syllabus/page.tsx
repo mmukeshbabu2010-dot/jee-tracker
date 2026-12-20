@@ -2,16 +2,10 @@
 
 import { useState } from "react";
 import { SYLLABUS, SYLLABUS_META } from "@/data/syllabus";
-import type { SyllabusChapter, SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
+import type { SyllabusClassLevel, SyllabusSubject } from "@/data/syllabus";
 import { Panel } from "@/components/ui";
-import {
-  countDone,
-  isDone,
-  keysForChapter,
-  progressKey,
-  toggleSubtopic,
-  useSyllabusProgress,
-} from "@/lib/syllabusProgress";
+import { countDone, keysForChapter, useSyllabusProgress } from "@/lib/syllabusProgress";
+import { ChapterCard } from "@/components/syllabus/ChapterCard";
 
 function subjectSlug(name: string): string {
   return name === "Common" || name === "Other" ? "common" : name.toLowerCase();
@@ -19,79 +13,6 @@ function subjectSlug(name: string): string {
 
 function subjectColor(name: string): string {
   return `var(--${subjectSlug(name)})`;
-}
-
-function ChapterCard({ chapter, color }: { chapter: SyllabusChapter; color: string }) {
-  const [open, setOpen] = useState(false);
-  const progress = useSyllabusProgress();
-  const keys = keysForChapter(chapter);
-  const done = countDone(progress, keys);
-  const total = keys.length;
-  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-  const topicCount = chapter.topics.length;
-  const subCount = total;
-
-  return (
-    <div className="card syllabus-card">
-      <button
-        type="button"
-        className="syllabus-chapter"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        <div className="syllabus-chapter-main">
-          <div className="syllabus-chapter-head">
-            <span className="subject-chip" style={{ ["--subject" as string]: color }}>{chapter.id}</span>
-            <strong className="syllabus-chapter-name">{chapter.name}</strong>
-          </div>
-          <div className="muted small">
-            {topicCount} topic{topicCount === 1 ? "" : "s"} · {subCount} subtopic{subCount === 1 ? "" : "s"}
-          </div>
-          {chapter.note ? <div className="muted small syllabus-note">{chapter.note}</div> : null}
-          <div className="chapter-progress">
-            <div
-              className="progress"
-              role="progressbar"
-              aria-valuenow={done}
-              aria-valuemin={0}
-              aria-valuemax={total}
-              aria-label={`${chapter.name} progress`}
-            >
-              <span style={{ width: `${pct}%`, background: color }} />
-            </div>
-            <span className="progress-label">{done}/{total} done</span>
-          </div>
-        </div>
-        <span aria-hidden="true" className="chapter-toggle" style={{ color }}>{open ? "−" : "+"}</span>
-      </button>
-      {open ? (
-        <div className="syllabus-body">
-          {chapter.topics.map((topic) => (
-            <div key={topic.name} className="syllabus-topic">
-              <div className="syllabus-topic-name">{topic.name}</div>
-              <ul className="subtopic-list">
-                {topic.subtopics.map((st) => {
-                  const key = progressKey(chapter.id, topic.name, st);
-                  const checked = isDone(progress, key);
-                  return (
-                    <li key={st}>
-                      <label
-                        className={`subtopic${checked ? " done" : ""}`}
-                        style={{ ["--subject" as string]: color }}
-                      >
-                        <input type="checkbox" checked={checked} onChange={() => toggleSubtopic(key)} />
-                        <span>{st}</span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 export default function SyllabusPage() {

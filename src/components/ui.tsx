@@ -1,9 +1,20 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-export function Panel({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
+export function Panel({
+  title,
+  sub,
+  className,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  /** Extra classes merged with `card` (e.g. `danger-zone` on Settings). */
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="card">
+    <section className={className ? `card ${className}` : "card"}>
       <h2>{title}</h2>
       {sub ? <p className="card-sub">{sub}</p> : null}
       {children}

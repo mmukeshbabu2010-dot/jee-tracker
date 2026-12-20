@@ -11,6 +11,8 @@ import {
 const SETTINGS_KEY = storageKey("settings");
 const VIDEOS_KEY = storageKey("videos");
 const PROGRESS_KEY = storageKey("syllabus_progress");
+const CHAPTER_STUDY_KEY = storageKey("chapter_study");
+const validChapterStudy = { P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors" } };
 
 const validSettings = {
   theme: "dark",
@@ -114,6 +116,22 @@ describe("backup validation", () => {
     );
   });
 
+  it("rejects unknown chapter IDs and sanitizes malformed imported data", () => {
+    expect(() => validateBackup(validBackup({ data: { [CHAPTER_STUDY_KEY]: { UNKNOWN: validChapterStudy.P01 } } })))
+      .toThrow(/unknown syllabus chapter ID/i);
+    const result = validateBackup(validBackup({ data: { [CHAPTER_STUDY_KEY]: {
+      P01: { theory: "bad", questions: "completed", revision: null, memo: "x".repeat(2001) },
+    } } }));
+    expect(result.data[CHAPTER_STUDY_KEY]).toEqual({
+      P01: { theory: "not-started", questions: "completed", revision: "not-started", memo: "x".repeat(2000) },
+    });
+  });
+
+  it("validates chapter study progress and rejects invalid statuses", () => {
+    const backup = validateBackup(validBackup({ data: { [CHAPTER_STUDY_KEY]: validChapterStudy } }));
+    expect(backup.data[CHAPTER_STUDY_KEY]).toEqual(validChapterStudy);
+  });
+
   it("skips unknown namespaced keys instead of importing them", () => {
     const futureKey = storageKey("future_feature");
     const backup = validateBackup(
@@ -138,6 +156,16 @@ describe("backup export / import", () => {
     expect(b.read(SETTINGS_KEY)).toEqual(validSettings);
     expect(b.read(VIDEOS_KEY)).toEqual(validVideos);
     expect(b.read(PROGRESS_KEY)).toEqual(validProgress);
+  });
+
+  it("round-trips chapter study progress in backups", () => {
+    const a = createStore(createMemoryStorage(), null);
+    a.write(CHAPTER_STUDY_KEY, validChapterStudy);
+    const backup = exportBackup(a);
+    const b = createStore(createMemoryStorage(), null);
+    const result = importBackup(b, backup);
+    expect(result.imported).toEqual([CHAPTER_STUDY_KEY]);
+    expect(b.read(CHAPTER_STUDY_KEY)).toEqual(validChapterStudy);
   });
 
   it("exports only JEE Tracker data and never unrelated keys", () => {
@@ -228,5 +256,30 @@ describe("backup export / import", () => {
     expect(mem.getItem(PROGRESS_KEY)).toBe(JSON.stringify(validProgress));
     expect(mem.getItem(VIDEOS_KEY)).toBeNull();
     expect(mem.getItem("theme")).toBe("dark");
+  });
+});
+
+describe("lastBackupAt local-only metadata", () => {
+  const LAST_BACKUP_KEY = storageKey("lastBackupAt");
+  const LAST_BACKUP_ISO = "2026-12-18T10:00:00.000Z";
+
+  it("excludes lastBackupAt from exported backup files", () => {
+    const store = createStore(createMemoryStorage(), null);
+    store.write(SETTINGS_KEY, validSettings);
+    store.write(LAST_BACKUP_KEY, LAST_BACKUP_ISO);
+    const backup = exportBackup(store);
+    expect(Object.keys(backup.data)).toEqual([SETTINGS_KEY]);
+    expect(JSON.stringify(backup)).not.toContain("lastBackupAt");
+  });
+
+  it("preserves lastBackupAt across an import", () => {
+    const store = createStore(createMemoryStorage(), null);
+    store.write(SETTINGS_KEY, { theme: "light", dailyTargetMinutes: 180, exams: [] });
+    store.write(LAST_BACKUP_KEY, LAST_BACKUP_ISO);
+
+    const result = importBackup(store, validBackup({ data: { [SETTINGS_KEY]: validSettings } }));
+    expect(result.imported).toEqual([SETTINGS_KEY]);
+    expect(store.read(SETTINGS_KEY)).toEqual(validSettings);
+    expect(store.read<string>(LAST_BACKUP_KEY)).toBe(LAST_BACKUP_ISO);
   });
 });
