@@ -20,7 +20,7 @@ import {
 } from "@/lib/backupMeta";
 import { DAILY_TARGET_PRESETS, formatMinutesConversion, isActivePreset } from "@/lib/studyTarget";
 import {
-  JEE_MAIN_2027_PRESETS,
+  JEE_MAIN_2027_SESSIONS,
   formatDDMMYYYY,
   presetToExam,
   type ExamPreset,
@@ -247,23 +247,39 @@ export default function SettingsPage() {
           })
         )}
         <div className="exam-presets">
-          <p className="hint" style={{ marginTop: 0 }}>Quick add JEE Main 2027:</p>
-          <div className="preset-chips" role="group" aria-label="JEE Main 2027 exam date presets">
-            {JEE_MAIN_2027_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                className="btn small preset-chip"
-                type="button"
-                onClick={() => addPresetExam(preset)}
+          <p className="hint" style={{ marginTop: 0 }}>
+            Quick add JEE Main 2027 — pick your exact exam day:
+          </p>
+          {JEE_MAIN_2027_SESSIONS.map((session) => (
+            <div className="exam-preset-session" key={session.id}>
+              <p className="exam-preset-heading">
+                <strong>{session.label}</strong> ({session.examDays})
+              </p>
+              <div
+                className="preset-chips"
+                role="group"
+                aria-label={`${session.label} exam dates (${session.examDays})`}
               >
-                {preset.label} ({formatDDMMYYYY(preset.date)})
-              </button>
-            ))}
+                {session.dates.map((preset) => (
+                  <button
+                    key={preset.id}
+                    className="btn small preset-chip"
+                    type="button"
+                    aria-label={`Add ${session.label} on ${formatDDMMYYYY(preset.date)}`}
+                    onClick={() => addPresetExam(preset)}
+                  >
+                    {formatDDMMYYYY(preset.date)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="preset-chips">
             <button className="btn small" type="button" onClick={addExam}>+ Custom exam</button>
           </div>
           <p className="hint">
-            {JEE_MAIN_2027_PRESETS.map((preset) => `${preset.label}: ${preset.examDays}`).join(" · ")}.
-            {" "}The countdown uses the first exam day. NTA dates are tentative and may change; edit or remove any exam anytime.
+            Each button adds that exam day under its session name, editable or removable anytime.
+            {" "}NTA dates are tentative and may change.
           </p>
         </div>
         {incompleteExams.length > 0 ? (

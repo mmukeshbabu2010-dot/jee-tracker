@@ -1,6 +1,6 @@
 import { isValidYouTubeId, videoExternalUrl, youtubeEmbedUrl } from "./youtube.js";
 import { applyThemeWithInkBleed } from "./inkbleed.js";
-import { JEE_MAIN_2027_PRESETS } from "./exam-presets.js";
+import { JEE_MAIN_2027_SESSIONS, JEE_MAIN_2027_PRESETS } from "./exam-presets.js";
 
 const AG = window.AntiGem;
 
@@ -855,12 +855,17 @@ function renderSettings() {
       </div>`).join("");
   }
   const examPresetsHtml = `<div class="exam-presets">
-      <p class="hint" style="margin-top:0">Quick add JEE Main 2027:</p>
-      <div class="preset-chips" role="group" aria-label="JEE Main 2027 exam date presets">
-        ${JEE_MAIN_2027_PRESETS.map(p => `<button class="btn small" type="button" data-add-exam-preset="${escapeHtml(p.id)}">${escapeHtml(p.label)} (${escapeHtml(p.dateLabel)})</button>`).join("")}
+      <p class="hint" style="margin-top:0">Quick add JEE Main 2027 — pick your exact exam day:</p>
+      ${JEE_MAIN_2027_SESSIONS.map(session => `<div class="exam-preset-session">
+        <p class="exam-preset-heading"><strong>${escapeHtml(session.label)}</strong> (${escapeHtml(session.examDays)})</p>
+        <div class="preset-chips" role="group" aria-label="${escapeHtml(session.label)} exam dates (${escapeHtml(session.examDays)})">
+          ${session.dates.map(p => `<button class="btn small" type="button" data-add-exam-preset="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(session.label)} on ${escapeHtml(p.dateLabel)}">${escapeHtml(p.dateLabel)}</button>`).join("")}
+        </div>
+      </div>`).join("")}
+      <div class="preset-chips">
         <button class="btn small" id="addExamBtn" type="button">+ Custom exam</button>
       </div>
-      <p class="hint">${JEE_MAIN_2027_PRESETS.map(p => `${escapeHtml(p.label)}: ${escapeHtml(p.examDays)}`).join(" · ")}. The countdown uses the first exam day. NTA dates are tentative and may change; edit or remove any exam anytime.</p>
+      <p class="hint">Each button adds that exam day under its session name, editable or removable anytime. NTA dates are tentative and may change.</p>
     </div>`;
   const saveBar = `<div class="card save-bar">
       <div>
