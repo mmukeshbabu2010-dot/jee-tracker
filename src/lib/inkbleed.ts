@@ -11,13 +11,30 @@
  * store), so this module only animates a change that the caller applies via
  * the `apply` callback. Falls back to an instant switch when the View
  * Transitions API is unsupported or reduced motion is preferred.
+ *
+ * Performance notes: the mask is generated at most ~30 times per second
+ * (INK_MIN_FRAME_MS) and the static noise field is computed once per
+ * transition, so the animation loop only redraws alpha values and encodes a
+ * small 128x72 PNG. This keeps the reveal above the 24 fps floor.
  */
 
 export type InkTheme = "light" | "dark";
 export type InkOrigin = Element | { x: number; y: number };
 
-const MASK_W = 160; // low-res mask; browser upscales it, giving soft ink edges
-const MASK_H = 90;
+const MASK_W = 128; // low-res mask; browser upscales it, giving soft ink edges
+const MASK_H = 72;
+
+/** Minimum time between mask rebuilds (~30 fps, above the 24 fps floor). */
+export const INK_MIN_FRAME_MS = 33;
+
+/** True when enough time has passed to rebuild the ink mask for this frame. */
+export function shouldBuildInkFrame(
+  now: number,
+  lastBuiltAt: number,
+  minFrameMs: number = INK_MIN_FRAME_MS,
+): boolean {
+  return now - lastBuiltAt >= minFrameMs;
+}
 
 // --- tiny seeded value-noise (original upstream implementation) ------------
 function makeNoise(seed: number) {
@@ -42,6 +59,24 @@ function makeNoise(seed: number) {
     for (let o = 0; o < 4; o++) { sum += amp * value(x * f, y * f); amp *= 0.5; f *= 2.03; }
     return sum / 0.9375; // ~0..1
   };
+}
+
+/** Noise is fixed for a transition, so evaluate it once per pixel up front. */
+function buildNoiseField(
+  noise: ReturnType<typeof makeNoise>,
+  aspect: number,
+  scale: number,
+): Float32Array {
+  const field = new Float32Array(MASK_W * MASK_H);
+  let i = 0;
+  for (let y = 0; y < MASK_H; y++) {
+    const ny = y / (MASK_H - 1);
+    for (let x = 0; x < MASK_W; x++) {
+      const nx = x / (MASK_W - 1);
+      field[i++] = noise(nx * scale * aspect + 11.3, ny * scale + 4.7) - 0.5;
+    }
+  }
+  return field;
 }
 
 interface InkOptions {
@@ -103,7 +138,7 @@ function buildMask(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,
   img: ImageData,
-  noise: ReturnType<typeof makeNoise>,
+  noiseField: Float32Array,
   p: number,
   ox: number,
   oy: number,
@@ -113,19 +148,19 @@ function buildMask(
   const maxR = Math.hypot(Math.max(ox, 1 - ox) * aspect, Math.max(oy, 1 - oy)) * 1.25;
   const front = p * (maxR + o.roughness * 0.6);
   const data = img.data;
-  let i = 0;
+  let n = 0;
   for (let y = 0; y < MASK_H; y++) {
     const ny = y / (MASK_H - 1);
+    const dy = ny - oy;
     for (let x = 0; x < MASK_W; x++) {
       const nx = x / (MASK_W - 1);
-      const dist = Math.hypot((nx - ox) * aspect, ny - oy);
-      const n = noise(nx * o.scale * aspect + 11.3, ny * o.scale + 4.7);
-      const d = dist + (n - 0.5) * o.roughness * 1.2;
+      const dx = (nx - ox) * aspect;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const d = dist + noiseField[n++] * o.roughness * 1.2;
       const t = (front - d) / o.edge;
       const a = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
-      data[i] = data[i + 1] = data[i + 2] = 0;
-      data[i + 3] = (a * 255) | 0;
-      i += 4;
+      // RGB stays 0 (already zero-filled); only the ink alpha changes per frame.
+      data[(n - 1) * 4 + 3] = (a * 255) | 0;
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -162,6 +197,8 @@ export async function applyThemeWithInkBleed(
   const py = rect ? rect.top + rect.height / 2 : origin && "y" in origin ? origin.y : window.innerHeight / 2;
   const ox = px / window.innerWidth, oy = py / window.innerHeight, aspect = window.innerWidth / window.innerHeight;
 
+  const noiseField = buildNoiseField(noise, aspect, o.scale);
+
   const canvas = document.createElement("canvas");
   canvas.width = MASK_W; canvas.height = MASK_H;
   const ctx = canvas.getContext("2d");
@@ -195,12 +232,17 @@ export async function applyThemeWithInkBleed(
 
   const start = performance.now();
   const easing = o.easing ?? defaults.easing ?? ((t: number) => t);
+  let lastBuiltAt = -Infinity;
   await new Promise<void>((resolve) => {
     const frame = (now: number) => {
       const t = Math.min(1, (now - start) / o.duration);
-      const url = buildMask(canvas, ctx, img, noise, easing(t), ox, oy, aspect, o);
-      root.style.setProperty("--vr-mask", `url(${url})`);
-      if (t < 1) requestAnimationFrame(frame);
+      const done = t >= 1;
+      if (done || shouldBuildInkFrame(now, lastBuiltAt)) {
+        lastBuiltAt = now;
+        const url = buildMask(canvas, ctx, img, noiseField, easing(t), ox, oy, aspect, o);
+        root.style.setProperty("--vr-mask", `url(${url})`);
+      }
+      if (!done) requestAnimationFrame(frame);
       else resolve();
     };
     requestAnimationFrame(frame);

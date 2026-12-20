@@ -6,6 +6,14 @@ export interface MiniInkOptions {
   easing?: (t: number) => number;
 }
 
+export declare const INK_MIN_FRAME_MS: number;
+
+export declare function shouldBuildInkFrame(
+  now: number,
+  lastBuiltAt: number,
+  minFrameMs?: number,
+): boolean;
+
 export declare function applyThemeWithInkBleed(
   theme: "light" | "dark",
   origin: Element | { x: number; y: number } | undefined,

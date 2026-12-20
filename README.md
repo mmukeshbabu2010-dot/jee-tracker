@@ -78,7 +78,7 @@ pnpm test
 pnpm build
 ```
 
-These commands map to the scripts in `package.json`.
+These commands map to the scripts in `package.json`. Run `pnpm og-image` (requires the `sharp` native module, available in CI/Linux and desktop installs) after changing the social preview design to regenerate `public/og-image.png` and `mini-app/og-image.png`.
 
 ## Mini app
 

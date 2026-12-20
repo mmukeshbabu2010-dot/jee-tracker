@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### What's improved
+
+- **Social and browser preview metadata:** the website now publishes meta description, Open Graph and Twitter card tags, icon/apple-touch-icon links, a robots directive and a generated 1200×630 preview image (`public/og-image.png`). The standalone mini-app has matching description, icon and social preview tags with its own `og-image.png`.
+- **Smoother ink-spread theme transition:** the reveal mask is now 128×72, its noise is computed once per transition, and mask rebuilds are throttled to ~30 fps (33 ms minimum interval, above the 24 fps floor) on both the website and mini-app.
+- **Warm dark theme:** dark-mode neutrals are now charcoal tones on the same orange hue as the accent, and shadows, dialog/drawer overlays and toasts use warm-tinted translucency instead of pure black or neutral blue-black.
+- **Checklist polish:** buttons and preset chips stay on one line, small text (≤12.5px) is never set below weight 500, full-screen layout uses `svh` with a `vh` fallback, a global `:focus-visible` ring covers links and form fields, syllabus cards no longer clip focus rings, and `html`/`body` use `overflow-x: clip` as a safety net against sideways scrolling.
+
+### Important notes
+
+- These changes are on a feature branch and have not been merged, deployed or released.
+
 ## [1.2.1] - 2026-12-20
 
 ### What's new

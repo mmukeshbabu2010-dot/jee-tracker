@@ -307,13 +307,14 @@
 }
 
 [data-theme="dark"] {
-  --bg: #121315;
-  --surface: #1c1d21;
-  --surface-2: #25272c;
-  --ink: #f3f1ee;
-  --muted: #b7b8bd;
-  --line: #32343a;
-  --line-strong: #45484f;
+  /* Warm charcoal neutrals keep every UI shade on the accent (orange) hue. */
+  --bg: #16120f;
+  --surface: #1f1a17;
+  --surface-2: #2a231f;
+  --ink: #f4efe9;
+  --muted: #c0b3a8;
+  --line: #3a302a;
+  --line-strong: #4e4138;
   --accent: #ff8a5a;
   --accent-hover: #ff7a45;
   --accent-contrast: #1a100c;
@@ -346,7 +347,7 @@
   --bad: #ff8b8b;
   --bad-soft: rgba(255, 139, 139, 0.14);
   --bad-line: rgba(255, 139, 139, 0.3);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(10, 5, 2, 0.5), 0 10px 26px rgba(14, 7, 3, 0.4);
   color-scheme: dark;
 }
 
@@ -358,6 +359,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
 }
 
 body {
@@ -378,6 +380,7 @@ a {
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .sidebar {
@@ -389,6 +392,7 @@ a {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   overflow-y: auto;
 }
 
@@ -501,7 +505,7 @@ a {
 /* Drawer (hamburger menu) - familiar pattern: Jakob's law */
 .drawer-backdrop {
   position: fixed; inset: 0;
-  background: rgba(15, 17, 23, 0.35);
+  background: rgba(26, 15, 8, 0.35);
   border: 0; padding: 0; margin: 0;
   z-index: 40;
 }
@@ -999,7 +1003,7 @@ table.table th {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(10, 12, 18, 0.45);
+  background: rgba(26, 15, 8, 0.45);
 }
 
 .dialog {
@@ -1007,7 +1011,7 @@ table.table th {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 18px 40px rgba(10, 12, 18, 0.28);
+  box-shadow: 0 18px 40px rgba(26, 15, 8, 0.28);
   padding: 18px;
 }
 
@@ -1058,7 +1062,7 @@ table.table th {
   background: var(--ink);
   color: var(--surface);
   font-size: 12.5px;
-  box-shadow: 0 10px 24px rgba(10, 12, 18, 0.24);
+  box-shadow: 0 10px 24px rgba(26, 15, 8, 0.24);
 }
 
 .toast > span {
@@ -1162,6 +1166,7 @@ table.table th {
   max-width: 100%;
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -1220,7 +1225,7 @@ table.table th {
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(26, 15, 8, 0.45);
   border: 0;
   padding: 0;
   margin: 0;
@@ -1476,6 +1481,7 @@ table.table th {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
 }
 .btn:hover { background: var(--surface-2); }
 .btn.primary {
@@ -1494,6 +1500,16 @@ table.table th {
   background: var(--bad-soft);
 }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .btn:focus-visible,
 .tab-btn:focus-visible,
 .video-thumb:focus-visible,
@@ -1932,8 +1948,10 @@ table.table th {
 }
 
 /* ---------- Syllabus checklist ---------- */
-.syllabus-card { margin-bottom: 10px; padding: 0; overflow: hidden; }
+/* No overflow clip on the card: inner buttons, selects and memo fields keep their focus rings visible. */
+.syllabus-card { margin-bottom: 10px; padding: 0; }
 .syllabus-chapter {
+  border-radius: inherit;
   width: 100%;
   text-align: start;
   padding: 14px 16px;
@@ -2009,4 +2027,28 @@ table.table th {
 }
 .external-link-icon {
   flex: 0 0 auto;
+}
+
+/* ---------- Small-text legibility ----------
+   Text at 12.5px or smaller is never set in a thin weight. */
+.nav-item .nav-phase,
+.topbar .topbar-sub,
+.topbar-sub,
+.bottom-nav .nav-item,
+.nav-btn,
+.phase,
+.card .card-sub,
+.card-sub,
+label.field span,
+.hint,
+.small,
+.page-note,
+.empty-state p,
+.video-meta,
+.recovery summary,
+.hero-date,
+.course-tile p,
+.course-band p,
+.course-subject p {
+  font-weight: 500;
 }
