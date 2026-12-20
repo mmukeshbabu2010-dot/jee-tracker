@@ -48,3 +48,19 @@ describe("PWA resources work under any base path", () => {
     expect(sw).not.toContain("'/jee-tracker");
   });
 });
+
+
+ 
+describe("Pages deployment safety", () => {
+  const workflow = readFileSync(resolve(root, ".github/workflows/deploy.yml"), "utf8");
+
+  it("only deploys from main after verification succeeds", () => {
+    const deployJobStart = workflow.search(/^  deploy:\s*$/m);
+    expect(deployJobStart).toBeGreaterThanOrEqual(0);
+    const deployJob = workflow.slice(deployJobStart);
+    expect(deployJob).toMatch(
+      /^\s+if:\s*github\.event_name != 'pull_request'\s*&&\s*github\.ref == 'refs\/heads\/main'\s*$/m,
+    );
+    expect(deployJob).toMatch(/^\s+needs:\s*verify\s*$/m);
+  });
+});

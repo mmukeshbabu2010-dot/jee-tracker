@@ -6,16 +6,13 @@ export default function AboutPage() {
     <>
       <Panel
         title="About JEE Tracker"
-        sub="Offline-first JEE study tracker. Built as an installable web app; a native Android app can wrap the same build later."
+        sub="A free, offline-first JEE study space for keeping your preparation organised."
       >
         <p className="muted">
-          It tracks syllabus progress, your daily study log and streaks, mock test scores, a weekly
-          planner with revision reminders, weekly report cards, mistake notebook, and you can add
-          YouTube videos for revision.
+          Track syllabus progress and chapter-wise Theory, Questions and Revision, add chapter memos, set a daily study target and exam countdown, browse courses, organise YouTube revision videos, and choose a light, dark or system theme. You can export a backup and import it later.
         </p>
         <p className="muted">
-          All data is stored on your device unless you sign in and sync. Nothing is uploaded except
-          what you explicitly back up.
+          Your progress is stored locally in this browser. Account sign-in and cloud sync are not available yet. Export a backup before clearing browser data or moving to another device.
         </p>
         <p className="muted">Version {APP_VERSION}</p>
       </Panel>
