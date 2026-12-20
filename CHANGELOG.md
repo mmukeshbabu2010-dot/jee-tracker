@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.2.1] - 2026-12-20
+
+### What's new
+
+- **JEE Main 2027 exam-date presets:** Settings → Exam dates now offers every official exam day for Session 1 (20, 21, 22, 23, 24 & 28 January 2027) and Session 2 (2–7 April 2027), grouped by session, in both the website and the standalone mini-app. Each button adds an editable exam row with that date, and the existing custom exam option stays available. NTA dates are tentative.
+- **Vruntime Labs attribution:** Both About pages now show the required “Theme transition by Vruntime Labs” credit with GitHub and email links, and the third-party notice ships with the website and mini-app.
+
+### What's improved
+
+- **Ink-spread theme transition:** Theme changes now apply immediately and bleed across the screen from the theme control on the website, and the standalone mini-app now animates theme changes with the same ink spread instead of switching abruptly. Live System light/dark changes are animated too, with an instant fallback for reduced motion and browsers without View Transitions.
+- Exam date presets in the website and mini-app share one verified list so they stay in sync.
+
+### What's fixed
+
+- Theme changes no longer wait for the Settings autosave delay before starting the ink-spread transition.
+- Theme changes in the mini-app no longer switch abruptly without the transition.
+
+### Important notes
+
+- Exam dates follow NTA's revised JEE Main 2027 calendar and are tentative; students can edit or remove any added exam day.
+- Study progress, settings, exam dates and backups remain stored locally on the current browser or app installation. Account sign-in and cloud sync are not available yet.
+
 ## [1.2.0] - 2026-12-20
 
 ### What's new
