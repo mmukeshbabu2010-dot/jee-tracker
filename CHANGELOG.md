@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.0] - 2026-12-18
+## [1.2.0] - 2026-12-20
 
 ### What's new
 
@@ -16,6 +16,7 @@
 - About and Account pages accurately explain which features are available and that account sign-in and cloud sync are not available yet.
 - GitHub Pages deployment is restricted to the main branch; pull-request and feature-branch verification cannot publish to the live site.
 - Release metadata and descriptions are aligned across the web app and standalone mini-app.
+- Includes the v1.1.1 Settings UX and data-safety improvements: study-target presets with live conversion, backup reminders and dated backup files, the safer Danger Zone reset, the ink-bleed theme transition, and the app version on the About page.
 
 ### What's fixed
 
@@ -38,4 +39,19 @@
 - Browser storage and Android app storage are separate; they do not automatically sync.
 - Export backups regularly, especially before clearing browser data, reinstalling the app or changing devices.
 - Existing backup format version remains unchanged; chapter-study data is included in backups.
+
+## [1.1.1] - 2026-12-20
+
+### What's improved
+
+- Settings gained one-tap daily-target presets (3h, 4h, 6h, 8h) with a live minutes-to-hours conversion and autosave status.
+- Backups record when you last downloaded one, show a warning badge when no backup exists or it is over 7 days old, and use dated `jee-tracker-backup-YYYY-MM-DD.json` filenames.
+- Reset to defaults moved into its own Danger Zone and now requires typing `RESET` exactly in an accessible confirmation dialog; videos and syllabus progress are kept.
+- Light/dark theme changes use the Vruntime Labs ink-bleed transition, with an instant fallback for reduced motion and unsupported browsers.
+- The About page now shows the app version, sourced from `package.json`.
+
+### What's fixed
+
+- Settings no longer hits a hydration mismatch on reload.
+- Reset confirmation only enables for the exact word `RESET` (trailing or extra characters do not).
 

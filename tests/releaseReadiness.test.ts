@@ -12,7 +12,7 @@ describe("v1.2.0 release metadata", () => {
   it("keeps package, mini-app manifest and changelog on v1.2.0", () => {
     expect(packageJson.version).toBe("1.2.0");
     expect(miniManifest.version).toBe(packageJson.version);
-    expect(changelog).toContain("## [1.2.0] - 2026-12-18");
+    expect(changelog).toContain("## [1.2.0] - 2026-12-20");
   });
 
   it("keeps the mini-app description aligned with the web package", () => {
