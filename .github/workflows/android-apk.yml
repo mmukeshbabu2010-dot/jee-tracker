@@ -32,6 +32,7 @@ concurrency:
 jobs:
   build-debug-apk:
     name: Build debug Android APK
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
