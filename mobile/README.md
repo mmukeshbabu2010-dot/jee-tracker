@@ -58,7 +58,7 @@ Create the keystore with Java's `keytool` and store it somewhere safe outside th
 keytool -genkeypair -v -keystore jee-tracker-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias jee-tracker
 ```
 
-For automated GitHub tag releases, add these **secrets to the `android-release` GitHub Actions environment** (not as repository-level secrets): `ANDROID_KEYSTORE_BASE64` (the keystore file encoded as base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (for the command above, `jee-tracker`), and `ANDROID_KEY_PASSWORD`. On macOS/Linux, encode the file with `base64 -w 0 jee-tracker-release.jks` (on macOS, use `base64 jee-tracker-release.jks | tr -d '\\n'`). Never paste the keystore or passwords into source files, commits, or pull-request comments.
+For automated GitHub tag releases, add these **secrets to the `android-release` GitHub Actions environment** (not as repository-level secrets): `ANDROID_KEYSTORE_BASE64` (the keystore file encoded as base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (for the command above, `jee-tracker`), and `ANDROID_KEY_PASSWORD`. On macOS/Linux, encode the file with `base64 -w 0 jee-tracker-release.jks` (on macOS, use `base64 jee-tracker-release.jks | tr -d '\n'`). Never paste the keystore or passwords into source files, commits, or pull-request comments.
 
 From `mobile/`, provide these environment variables and run `npm run android:build:release`:
 
