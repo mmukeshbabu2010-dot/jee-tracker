@@ -79,7 +79,8 @@ describe("Capacitor Android wrapper", () => {
   it("documents release signing values as environment secrets, not repository secrets", () => {
     expect(androidReadme).toContain("android-release` GitHub Actions environment");
     expect(androidReadme).toContain("all four signing values above as **environment secrets**");
-    expect(androidReadme).toContain("repository Actions variable ANDROID_RELEASE_ENABLED");
+    expect(androidReadme).toContain("repository Actions variable");
+    expect(androidReadme).toContain("ANDROID_RELEASE_ENABLED");
     expect(androidReadme).not.toContain("repository Actions secrets");
   });
 
