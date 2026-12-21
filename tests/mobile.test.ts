@@ -18,6 +18,7 @@ const lockfile = JSON.parse(readFileSync(resolve(root, "mobile/package-lock.json
   packages: Record<string, { version?: string; dependencies?: Record<string, string>; devDependencies?: Record<string, string> }>;
 };
 const workflow = readFileSync(resolve(root, ".github/workflows/android-apk.yml"), "utf8");
+const androidReadme = readFileSync(resolve(root, "mobile/README.md"), "utf8");
 
 describe("Capacitor Android wrapper", () => {
   it("uses the current app version and bundles the Next.js static export", () => {
@@ -53,7 +54,7 @@ describe("Capacitor Android wrapper", () => {
     expect(workflow).not.toContain("Upload generated npm lockfile");
     expect(workflow).toContain("if [ ! -f android/gradlew ]");
     expect(workflow).toContain("pnpm install --frozen-lockfile");
-    expect(workflow).toContain("NEXT_PUBLIC_BASE_PATH: \"\"");
+    expect(workflow).toContain('NEXT_PUBLIC_BASE_PATH: ""');
     expect(workflow).toContain("pnpm build");
   });
 
@@ -63,11 +64,23 @@ describe("Capacitor Android wrapper", () => {
   });
 
   it("uses a protected environment for tagged signed release publishing", () => {
-    expect(workflow).toContain("name: android-release");
-    expect(workflow).toContain("vars.ANDROID_RELEASE_ENABLED == 'true'");
-    expect(workflow).toContain("needs: build-release-apk");
+    const releaseBuild = workflow.slice(workflow.indexOf("  build-release-apk:"));
+    const publishRelease = workflow.slice(workflow.indexOf("  publish-release:"));
+    expect(releaseBuild).toContain("environment:");
+    expect(releaseBuild).toContain("name: android-release");
+    expect(releaseBuild).toContain("vars.ANDROID_RELEASE_ENABLED == 'true'");
+    expect(publishRelease).toContain("needs: build-release-apk");
+    expect(publishRelease).toContain("permissions:");
+    expect(publishRelease).toContain("contents: write");
     expect(workflow).toContain("build-release-apk:");
     expect(workflow).toContain("publish-release:");
+  });
+
+  it("documents release signing values as environment secrets, not repository secrets", () => {
+    expect(androidReadme).toContain("secrets to the android-release GitHub Actions environment");
+    expect(androidReadme).toContain("all four signing values above as **environment secrets**");
+    expect(androidReadme).toContain("repository Actions variable ANDROID_RELEASE_ENABLED");
+    expect(androidReadme).not.toContain("repository Actions secrets");
   });
 
   it("triggers Android verification for build-affecting configuration", () => {
@@ -77,7 +90,7 @@ describe("Capacitor Android wrapper", () => {
     expect(workflow).toContain("scripts/**");
   });
 
-  it("publishes signed APKs for version tags using repository secrets", () => {
+  it("publishes signed APKs for version tags using environment-scoped secrets", () => {
     expect(workflow).toContain("ANDROID_KEYSTORE_BASE64");
     expect(workflow).toContain("ANDROID_KEYSTORE_PASSWORD");
     expect(workflow).toContain("ANDROID_KEY_ALIAS");
