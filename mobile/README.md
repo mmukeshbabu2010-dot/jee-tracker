@@ -79,7 +79,7 @@ The package version must match the release tag (`v<version>`) for automated publ
 
 ## Automated APK builds and downloads
 
-Pull requests can produce a short-lived debug APK artifact for testing. A version-tag build can create a signed APK and attach it to a GitHub Release when all four signing values above have been added as repository Actions secrets. Without those secrets, debug builds remain available, but a signed public release cannot be produced.
+Pull requests can produce a short-lived debug APK artifact for testing. Signed version-tag releases are disabled by default. Before enabling them, a repository administrator must create the `android-release` environment, add `mmukeshbabu2010-dot` as a required reviewer with self-review disabled, restrict deployment to `v*` tags, and add all four signing values above as environment secrets. Only after verifying those protections should the administrator set the repository Actions variable `ANDROID_RELEASE_ENABLED` to `true`. If the variable is missing or not `true`, release build and publish jobs are skipped.
 
 For stable public downloads, use the APK asset attached to a GitHub Release. Do not distribute unsigned or debug builds as production updates.
 

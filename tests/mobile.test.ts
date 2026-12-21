@@ -64,6 +64,7 @@ describe("Capacitor Android wrapper", () => {
 
   it("uses a protected environment for tagged signed release publishing", () => {
     expect(workflow).toContain("name: android-release");
+    expect(workflow).toContain("vars.ANDROID_RELEASE_ENABLED == 'true'");
     expect(workflow).toContain("needs: build-release-apk");
     expect(workflow).toContain("build-release-apk:");
     expect(workflow).toContain("publish-release:");
