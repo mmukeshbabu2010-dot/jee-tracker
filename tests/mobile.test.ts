@@ -43,10 +43,9 @@ describe("Capacitor Android wrapper", () => {
   it("sets the native APK version from the wrapper package metadata", () => {
     const buildScript = readFileSync(resolve(root, "mobile/scripts/build-android.mjs"), "utf8");
     expect(buildScript).toContain("rootPackage.version");
+    expect(buildScript).toContain("replaceAppVersion");
     expect(buildScript).toContain("index.html");
     expect(buildScript).toContain("assembleRelease");
-    expect(buildScript).toContain("versionName");
-    expect(buildScript).toContain("versionCode");
   });
 
   it("builds the web export before syncing Android and only adds Android when needed", () => {
