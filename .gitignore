@@ -9,3 +9,10 @@ next-env.d.ts
 .env
 .env.*
 !.env.example
+
+# Capacitor / Android local build outputs
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
