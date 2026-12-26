@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "id": "com.vruntime.jeetracker",
   "name": "JEE Tracker",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "A free, offline-first JEE study tracker for syllabus progress, chapter-wise theory, questions and revision tracking, exam countdowns, daily targets, courses, YouTube revision videos and local backups.",
   "entry": "index.html",
   "icon": "icon.png",
