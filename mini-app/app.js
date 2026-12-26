@@ -404,7 +404,7 @@ async function refreshRemoteVideoCatalog() {
     const remote = catalog.videos.filter(v =>
       v && typeof v.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.id) &&
       typeof v.title === "string" && v.title.trim() &&
-      typeof v.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v.date)
+      typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date)
     ).map(v => ({
       id: v.id,
       title: v.title.trim(),
