@@ -2,8 +2,20 @@
   "schemaVersion": 1,
   "channel": "JEE MasterClass",
   "handle": "@JEEByMasterClass",
-  "updatedAt": "2026-12-26T00:00:00.000Z",
+  "updatedAt": "2026-12-26T11:48:55.958Z",
   "videos": [
+    {
+      "id": "Oi3t7HE94WE",
+      "title": "JEE Main 2027 Physics Quiz: 20 Most Important Questions for High Score | Link in Comment",
+      "url": "https://www.youtube.com/watch?v=Oi3t7HE94WE",
+      "subject": "Physics",
+      "chapter": "Auto-synced",
+      "courseIds": [
+        "jee2027",
+        "jee2028"
+      ],
+      "date": "2026-12-26"
+    },
     {
       "id": "QrTIPL5HvgQ",
       "title": "🧪 Are PYQs Enough for JEE Main Chemistry? Data Breakdown of 470 Questions | JEE MasterClass",
