@@ -68,10 +68,14 @@ export async function fetchNewUploads({ apiKey, playlistId, existingVideos, fetc
     for (const item of page.items || []) {
       const video = normalizePlaylistItem(item);
       if (!video) continue;
-      if (existingIds.has(video.id) || video.date < latestDate) {
+      // Playlist order is newest-first. An existing ID is not a safe stopping
+      // point: another upload from the same calendar day may appear below it.
+      // Only stop once the playlist moves to a date older than the catalogue.
+      if (video.date < latestDate) {
         reachedBoundary = true;
         break;
       }
+      if (existingIds.has(video.id)) continue;
       existingIds.add(video.id);
       added.push(video);
     }
