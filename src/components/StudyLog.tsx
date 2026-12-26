@@ -36,29 +36,11 @@ export function StudyLog() {
   const [duration, setDuration] = useState("45");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [restoredTimer] = useState(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = window.sessionStorage.getItem("jee-tracker-focus-timer");
-      if (!raw) return null;
-      const value = JSON.parse(raw) as { subject?: string; durationMinutes?: number; remainingSeconds?: number; running?: boolean; deadline?: number | null };
-      const subject = STUDY_SUBJECTS.includes(value.subject as StudySubject) ? value.subject as StudySubject : "Physics";
-      const durationMinutes = value.durationMinutes === 50 ? 50 : 25;
-      const deadline = typeof value.deadline === "number" ? value.deadline : null;
-      const running = value.running === true && deadline !== null;
-      const storedRemaining = Number(value.remainingSeconds);
-      const remainingSeconds = running
-        ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
-        : Number.isFinite(storedRemaining)
-          ? Math.max(0, Math.min(durationMinutes * 60, storedRemaining))
-          : durationMinutes * 60;
-      return { subject, durationMinutes, remainingSeconds, running, deadline: running ? deadline : null };
-    } catch { return null; }
-  });
-  const [focusSubject, setFocusSubject] = useState<StudySubject>(restoredTimer?.subject ?? "Physics");
-  const [focusLength, setFocusLength] = useState(restoredTimer?.durationMinutes ?? 25);
-  const [remaining, setRemaining] = useState(restoredTimer?.remainingSeconds ?? 25 * 60);
-  const [running, setRunning] = useState(restoredTimer?.running ?? false);
+  const [timerRestored, setTimerRestored] = useState(false);
+  const [focusSubject, setFocusSubject] = useState<StudySubject>("Physics");
+  const [focusLength, setFocusLength] = useState<25 | 50>(25);
+  const [remaining, setRemaining] = useState(25 * 60);
+  const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
   const timerDeadline = useRef<number | null>(restoredTimer?.deadline ?? null);
   const completionSaved = useRef(false);
@@ -69,6 +51,34 @@ export function StudyLog() {
   const weekStartISO = localISODate(weekStart);
   const weekMinutes = sessions.filter((session) => session.date >= weekStartISO && session.date <= today).reduce((sum, session) => sum + session.durationMinutes, 0);
   const recent = sessions.slice(0, 12);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("jee-tracker-focus-timer");
+      if (raw) {
+        const value = JSON.parse(raw) as { subject?: string; durationMinutes?: number; remainingSeconds?: number; running?: boolean; deadline?: number | null };
+        const restoredSubject = STUDY_SUBJECTS.includes(value.subject as StudySubject) ? value.subject as StudySubject : "Physics";
+        const restoredLength: 25 | 50 = value.durationMinutes === 50 ? 50 : 25;
+        const deadline = typeof value.deadline === "number" ? value.deadline : null;
+        const restoredRunning = value.running === true && deadline !== null;
+        const storedRemaining = Number(value.remainingSeconds);
+        const restoredRemaining = restoredRunning
+          ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+          : Number.isFinite(storedRemaining)
+            ? Math.max(0, Math.min(restoredLength * 60, storedRemaining))
+            : restoredLength * 60;
+        timerDeadline.current = restoredRunning ? deadline : null;
+        setFocusSubject(restoredSubject);
+        setFocusLength(restoredLength);
+        setRemaining(restoredRemaining);
+        setRunning(restoredRunning);
+      }
+    } catch {
+      // Ignore malformed or unavailable session storage and use a fresh timer.
+    } finally {
+      setTimerRestored(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (!running) return;
@@ -89,6 +99,7 @@ export function StudyLog() {
   }, [running, remaining, focusSubject, focusLength]);
 
   useEffect(() => {
+    if (!timerRestored) return;
     try {
       if (running && timerDeadline.current !== null) {
         window.sessionStorage.setItem("jee-tracker-focus-timer", JSON.stringify({ subject: focusSubject, durationMinutes: focusLength, remainingSeconds: remaining, running: true, deadline: timerDeadline.current }));
