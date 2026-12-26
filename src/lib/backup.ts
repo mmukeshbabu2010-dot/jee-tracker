@@ -44,6 +44,11 @@ function fail(message: string): never {
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+function localISODate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 function isRealISODate(value: string): boolean {
   const match = ISO_DATE_RE.exec(value);
   if (!match) return false;
@@ -149,6 +154,7 @@ const validators: Record<string, { label: string; validate: Validator }> = {
         if (!isPlainObject(entry)) fail(`Backup study session #${index + 1} is not valid.`);
         if (typeof entry.id !== "string" || entry.id.trim() === "") fail(`Backup study session #${index + 1} is missing its id.`);
         if (typeof entry.date !== "string" || !isRealISODate(entry.date)) fail(`Backup study session #${index + 1} has an invalid date.`);
+        if (entry.date > localISODate()) fail(`Backup study session #${index + 1} cannot be dated in the future.`);
         if (!SUBJECTS.includes(entry.subject as (typeof SUBJECTS)[number])) fail(`Backup study session #${index + 1} has an invalid subject.`);
         if (typeof entry.durationMinutes !== "number" || !Number.isInteger(entry.durationMinutes) || entry.durationMinutes < 1 || entry.durationMinutes > 1440) fail(`Backup study session #${index + 1} has an invalid duration.`);
         if (entry.topic !== undefined && typeof entry.topic !== "string") fail(`Backup study session #${index + 1} has an invalid topic.`);
