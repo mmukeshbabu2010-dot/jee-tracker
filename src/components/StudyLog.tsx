@@ -46,7 +46,12 @@ export function StudyLog() {
       const durationMinutes = value.durationMinutes === 50 ? 50 : 25;
       const deadline = typeof value.deadline === "number" ? value.deadline : null;
       const running = value.running === true && deadline !== null;
-      const remainingSeconds = running ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : Math.max(0, Math.min(durationMinutes * 60, Number(value.remainingSeconds) || durationMinutes * 60));
+      const storedRemaining = Number(value.remainingSeconds);
+      const remainingSeconds = running
+        ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+        : Number.isFinite(storedRemaining)
+          ? Math.max(0, Math.min(durationMinutes * 60, storedRemaining))
+          : durationMinutes * 60;
       return { subject, durationMinutes, remainingSeconds, running, deadline: running ? deadline : null };
     } catch { return null; }
   });
