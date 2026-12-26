@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### What's new
+
+- Added offline daily study logs with manual entries, subject-wise time totals, a rolling 7-day summary and recent session history.
+- Added 25- and 50-minute focus timer sessions that are recorded automatically when completed. The web timer survives route changes within the same tab.
+- Included study sessions in validated device backups while keeping older backup files compatible.
+
+
 ## [1.3.1] - 2026-12-26
 
 ### What's fixed

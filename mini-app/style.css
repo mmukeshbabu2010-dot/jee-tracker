@@ -2010,3 +2010,50 @@ table.table th {
 .external-link-icon {
   flex: 0 0 auto;
 }
+
+
+/* Study log and focus timer */
+.study-log-page { display: grid; gap: 12px; }
+.study-log-intro { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding: 4px 2px; }
+.study-log-intro h2 { margin: 4px 0 5px; font-size: clamp(21px, 4vw, 28px); letter-spacing: -.04em; }
+.study-log-intro p { margin: 0; }
+.study-log-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.eyebrow { margin: 0 0 5px; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.study-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.study-summary-card { display: grid; gap: 4px; min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.study-summary-card span, .study-summary-card small { color: var(--muted); font-size: 10px; }
+.study-summary-card strong { font-size: clamp(16px, 3vw, 22px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.study-log-columns { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+.study-log-columns .card { margin: 0; }
+.study-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.study-section-heading h2 { margin: 0; }
+.study-section-heading .eyebrow { margin-bottom: 3px; }
+.focus-card { text-align: center; }
+.focus-card .study-section-heading { text-align: left; }
+.focus-tag { border-radius: 6px; background: var(--surface-2); color: var(--muted); padding: 5px 8px; font-size: 11px; }
+.focus-clock { margin: 15px 0 4px; font-size: clamp(48px, 8vw, 64px); font-weight: 800; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.focus-caption { max-width: 260px; margin: 0 auto 16px; font-size: 11px; }
+.focus-card .field { text-align: left; max-width: 280px; margin: 0 auto 12px; }
+.focus-presets, .focus-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.focus-actions { margin-top: 14px; }
+.study-entry-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.study-entry-form .field:nth-of-type(3), .study-entry-form .field:nth-of-type(5), .study-entry-form button { grid-column: 1 / -1; }
+.study-note { resize: vertical; min-height: 56px; }
+.study-breakdown { margin: 0; }
+.subject-time-row { display: grid; grid-template-columns: 88px minmax(30px, 1fr) 65px; gap: 8px; align-items: center; margin: 11px 0; font-size: 11px; }
+.subject-time-row > span { color: var(--muted); }
+.subject-time-row > strong { text-align: right; font-size: 10px; font-variant-numeric: tabular-nums; }
+.subject-time-track { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.subject-time-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.study-session-list { display: grid; }
+.study-session-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.study-session-main { display: grid; gap: 3px; min-width: 0; }
+.study-session-main strong { font-size: 12px; }
+.study-session-main span, .study-session-main small { color: var(--muted); font-size: 10px; }
+.study-session-duration { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; }
+.study-empty { padding: 18px 4px; text-align: center; }
+.study-empty strong { font-size: 12px; }
+.study-empty p, .study-local-note { color: var(--muted); font-size: 11px; }
+.study-local-note { margin: -2px 0 0; text-align: center; }
+@media (max-width: 700px) { .study-log-columns { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .study-log-intro { display: block; } .study-log-date { display: block; margin-top: 7px; } .study-summary-grid { gap: 5px; } .study-summary-card { padding: 9px; } .study-summary-card strong { font-size: 16px; } .study-entry-form { grid-template-columns: 1fr; } .study-entry-form .field, .study-entry-form .field:nth-of-type(3), .study-entry-form .field:nth-of-type(5), .study-entry-form button { grid-column: 1; } }
