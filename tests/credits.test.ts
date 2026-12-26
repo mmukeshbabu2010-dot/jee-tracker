@@ -17,10 +17,12 @@ const pages = [
   ["mini-app About page", miniAppAbout],
 ] as const;
 
-function anchorTag(html: string, href: string): string | null {
-  const escaped = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = new RegExp(`<a\\b[^>]*href="${escaped}"[^>]*>`, "i").exec(html);
-  return match ? match[0] : null;
+function anchorElement(html: string, href: string): string | null {
+  const anchors = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? [];
+  return anchors.find((anchor) => {
+    const hrefMatch = /\bhref="([^"]*)"/i.exec(anchor);
+    return hrefMatch?.[1] === href;
+  }) ?? null;
 }
 
 describe("JEE MasterClass credits", () => {
@@ -34,18 +36,18 @@ describe("JEE MasterClass credits", () => {
   });
 
   it.each(pages)("%s links JEE MasterClass to the verified official YouTube channel", (_name, html) => {
-    const tag = anchorTag(html, CHANNEL_URL);
+    const tag = anchorElement(html, CHANNEL_URL);
     expect(tag, "channel link should exist").not.toBeNull();
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener noreferrer"');
     expect(tag).toMatch(/aria-label="JEE MasterClass on YouTube \(opens in a new tab\)"/);
     expect(tag).toMatch(/class(Name)?="credit-link"/);
     // The channel name itself is the clickable text.
-    expect(new RegExp(`${CHANNEL_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^>]*>\\s*JEE MasterClass\\s*<`).test(html)).toBe(true);
+    expect(tag).toMatch(/>\s*JEE MasterClass\s*<\/a>/);
   });
 
   it.each(pages)("%s keeps the Team MasterClass GitHub link safe", (_name, html) => {
-    const tag = anchorTag(html, GITHUB_URL);
+    const tag = anchorElement(html, GITHUB_URL);
     expect(tag, "GitHub link should exist").not.toBeNull();
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener noreferrer"');

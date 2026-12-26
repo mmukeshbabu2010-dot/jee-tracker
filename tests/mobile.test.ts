@@ -18,6 +18,8 @@ const lockfile = JSON.parse(readFileSync(resolve(root, "mobile/package-lock.json
   packages: Record<string, { version?: string; dependencies?: Record<string, string>; devDependencies?: Record<string, string> }>;
 };
 const workflow = readFileSync(resolve(root, ".github/workflows/android-apk.yml"), "utf8");
+const buildScript = readFileSync(resolve(root, "mobile/scripts/build-android.mjs"), "utf8");
+const buildUtils = readFileSync(resolve(root, "mobile/scripts/android-build-utils.mjs"), "utf8");
 
 describe("Capacitor Android wrapper", () => {
   it("uses the current app version and bundles the Next.js static export", () => {
@@ -40,13 +42,14 @@ describe("Capacitor Android wrapper", () => {
     expect(lockedRoot.devDependencies).toEqual(mobilePackage.devDependencies);
   });
 
-  it("sets the native APK version from the wrapper package metadata", () => {
-    const buildScript = readFileSync(resolve(root, "mobile/scripts/build-android.mjs"), "utf8");
+  it("sets the native APK version through the tested build utility", () => {
+    expect(buildScript).toContain("replaceAppVersion");
     expect(buildScript).toContain("rootPackage.version");
     expect(buildScript).toContain("index.html");
     expect(buildScript).toContain("assembleRelease");
-    expect(buildScript).toContain("versionName");
-    expect(buildScript).toContain("versionCode");
+    expect(buildUtils).toContain("versionName");
+    expect(buildUtils).toContain("versionCode");
+    expect(buildUtils).toContain("replaceAppVersion");
   });
 
   it("builds the web export before syncing Android and only adds Android when needed", () => {
