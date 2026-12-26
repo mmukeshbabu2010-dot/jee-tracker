@@ -32,10 +32,10 @@ describe("courses", () => {
 
   it("maps the curated videos to the expected course subjects", () => {
     expect(videoCount("jee2027", "Physics")).toBe(1);
-    expect(videoCount("jee2027", "Chemistry")).toBe(1);
+    expect(videoCount("jee2027", "Chemistry")).toBe(2);
     expect(videoCount("jee2027", "Mathematics")).toBe(2);
-    expect(videoCount("jee2027", "Other")).toBe(1);
-    expect(videoCount("jee2028", "Other")).toBe(1);
+    expect(videoCount("jee2027", "Other")).toBe(4);
+    expect(videoCount("jee2028", "Other")).toBe(2);
     expect(videoCount("jee2028", "Physics")).toBe(0);
     expect(videoCount("jee2028", "Chemistry")).toBe(0);
     expect(videoCount("jee2028", "Mathematics")).toBe(0);
@@ -50,10 +50,12 @@ describe("courses", () => {
       SEED_VIDEOS.filter((video) => (video.courseIds ?? []).includes("jee2027")).map((video) => video.date),
     );
     expect([...jee2027Dates].sort()).toEqual([
+      "2026-11-30",
       "2026-12-06",
       "2026-12-07",
       "2026-12-11",
       "2026-12-14",
+      "2026-12-25",
     ]);
   });
 });
