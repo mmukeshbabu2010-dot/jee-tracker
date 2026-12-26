@@ -68,7 +68,7 @@ export async function fetchNewUploads({ apiKey, playlistId, existingVideos, fetc
     for (const item of page.items || []) {
       const video = normalizePlaylistItem(item);
       if (!video) continue;
-      if (existingIds.has(video.id) || video.date <= latestDate) {
+      if (existingIds.has(video.id) || video.date < latestDate) {
         reachedBoundary = true;
         break;
       }
