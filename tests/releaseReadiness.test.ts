@@ -10,7 +10,7 @@ const changelog = read("CHANGELOG.md");
 
 describe("v1.3.1 release metadata", () => {
   it("keeps package, mini-app manifest and changelog on v1.3.1", () => {
-    expect(packageJson.version).toBe("1.3.0");
+    expect(packageJson.version).toBe("1.3.1");
     expect(miniManifest.version).toBe(packageJson.version);
     expect(changelog).toContain("## [1.3.1] - 2026-12-26");
     expect(changelog).toContain("Capacitor-based Android wrapper");
