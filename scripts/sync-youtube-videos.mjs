@@ -68,14 +68,13 @@ export async function fetchNewUploads({ apiKey, playlistId, existingVideos, fetc
     for (const item of page.items || []) {
       const video = normalizePlaylistItem(item);
       if (!video) continue;
-      // Playlist order is newest-first. An existing ID is not a safe stopping
-      // point: another upload from the same calendar day may appear below it.
-      // Only stop once the playlist moves to a date older than the catalogue.
-      if (video.date < latestDate) {
+      // YouTube's uploads playlist is newest-first. Include same-day uploads
+      // encountered before the newest known video, then stop at that known ID.
+      // Continuing past it could import older uploads from the same calendar day.
+      if (existingIds.has(video.id) || video.date < latestDate) {
         reachedBoundary = true;
         break;
       }
-      if (existingIds.has(video.id)) continue;
       existingIds.add(video.id);
       added.push(video);
     }
