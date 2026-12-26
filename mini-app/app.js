@@ -227,7 +227,7 @@ function normalizeStudySessions(value) {
   return value.filter(item => {
     if (!item || typeof item !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ""))) return false;
     const date = new Date(`${item.date}T12:00:00`);
-    const validDate = localDateISO(date) === item.date && item.date <= localDateISO();
+    const validDate = localDateISO(date) === item.date;
     return validDate && ["Physics", "Chemistry", "Mathematics", "Other"].includes(item.subject) && Number.isInteger(Number(item.durationMinutes)) && Number(item.durationMinutes) >= 1 && Number(item.durationMinutes) <= 1440;
   }).slice(0, 2000).map(item => ({
     id: String(item.id || uid()),
