@@ -10,6 +10,7 @@ describe("study session data", () => {
   });
   it("rejects impossible dates, unknown subjects and invalid durations", () => {
     expect(normalizeStudySession({ ...valid, date: "2026-02-30" })).toBeNull();
+    expect(normalizeStudySession({ ...valid, date: "9999-12-31" })).toBeNull();
     expect(normalizeStudySession({ ...valid, subject: "History" })).toBeNull();
     expect(normalizeStudySession({ ...valid, durationMinutes: 0 })).toBeNull();
     expect(normalizeStudySession({ ...valid, durationMinutes: 1441 })).toBeNull();
@@ -21,6 +22,7 @@ describe("study session data", () => {
     const backup = validateBackup({ version: 1, exportedAt: "2026-12-26T00:00:00.000Z", data: { [STUDY_SESSIONS_KEY]: [valid] } });
     expect(backup.data[STUDY_SESSIONS_KEY]).toHaveLength(1);
     expect(() => validateBackup({ version: 1, exportedAt: "2026-12-26T00:00:00.000Z", data: { [STUDY_SESSIONS_KEY]: [{ ...valid, durationMinutes: 0 }] } })).toThrow(/invalid duration/i);
+    expect(() => validateBackup({ version: 1, exportedAt: "2026-12-26T00:00:00.000Z", data: { [STUDY_SESSIONS_KEY]: [{ ...valid, date: "9999-12-31" }] } })).toThrow(/future/i);
   });
   it("summarizes today's minutes by subject", () => {
     const sessions = normalizeStudySessions([valid, { ...valid, id: "s2", subject: "Chemistry", durationMinutes: 30 }, { ...valid, id: "s3", date: "2026-12-25", durationMinutes: 60 }]);
