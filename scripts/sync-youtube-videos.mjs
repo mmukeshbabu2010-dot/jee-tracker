@@ -105,6 +105,7 @@ export async function sync({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = f
   }
   const playlistId = await getUploadsPlaylistId(apiKey, fetchImpl);
   const additions = await fetchNewUploads({ apiKey, playlistId, existingVideos: existing.videos, fetchImpl });
+  if (additions.length === 0) return { added: 0, total: existing.videos.length };
   const next = mergeCatalog(existing, additions, now.toISOString());
   const serialized = JSON.stringify(next, null, 2) + "\n";
   for (const path of CATALOG_PATHS) await writeFile(path, serialized, "utf8");
