@@ -22,6 +22,31 @@ export interface VideoEntry {
 
 const key = storageKey("videos");
 
+const remoteCatalogKey = storageKey("remoteVideos");
+let remoteRefreshStarted = false;
+
+function normalizeRemoteVideos(raw: unknown): VideoEntry[] {
+  return normalizeLocal(raw).map((video) => ({ ...video, source: "seed" as const }));
+}
+
+/** Refresh the public catalogue; the last successful copy stays in local storage for offline use. */
+export async function refreshRemoteVideoCatalog(): Promise<void> {
+  if (typeof window === "undefined" || remoteRefreshStarted) return;
+  remoteRefreshStarted = true;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  try {
+    const response = await fetch(`${basePath}/videos.json`, { cache: "no-store" });
+    if (!response.ok) return;
+    const catalog: unknown = await response.json();
+    if (!catalog || typeof catalog !== "object" || !Array.isArray((catalog as { videos?: unknown }).videos)) return;
+    const remote = normalizeRemoteVideos((catalog as { videos: unknown[] }).videos);
+    store.write(remoteCatalogKey, remote);
+  } catch {
+    // Keep the last cached catalogue and bundled seed videos when offline.
+  }
+}
+
+
 function parseCourseIds(value: unknown): CourseId[] {
   const raw = Array.isArray(value) ? value : [value];
   return raw.filter((entry): entry is CourseId => entry === "jee2027" || entry === "jee2028");
@@ -44,7 +69,7 @@ function normalizeLocal(raw: unknown): VideoEntry[] {
     const chapter = typeof v.chapter === "string" && v.chapter.trim() ? v.chapter.trim() : undefined;
     const courseIds = parseCourseIds(v.courseIds ?? v.courseId);
     const date = typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : undefined;
-    if (!id || !title || !url) continue;
+    if (!id || !isValidYouTubeId(id) || !title || !url || extractYouTubeId(url) !== id) continue;
     out.push({ id, title, url, subject, chapter, courseIds, date, source: "local" });
   }
   return out;
@@ -87,16 +112,22 @@ export function seedVideos(): VideoEntry[] {
  */
 let cachedAllVideos: VideoEntry[] | undefined;
 let cachedLocalRaw: unknown;
+let cachedRemoteRaw: unknown;
 
 export function allVideos(): VideoEntry[] {
   const localRaw = store.read<unknown>(key);
-  if (cachedAllVideos && Object.is(cachedLocalRaw, localRaw)) {
+  const remoteRaw = store.read<unknown>(remoteCatalogKey);
+  if (cachedAllVideos && Object.is(cachedLocalRaw, localRaw) && Object.is(cachedRemoteRaw, remoteRaw)) {
     return cachedAllVideos;
   }
   const seeds = seedVideos();
-  const local = normalizeLocal(localRaw).filter((entry) => !seeds.some((seed) => seed.id === entry.id));
-  cachedAllVideos = [...seeds, ...local];
+  const seedIds = new Set(seeds.map((entry) => entry.id));
+  const remote = normalizeRemoteVideos(remoteRaw).filter((entry) => !seedIds.has(entry.id));
+  const remoteIds = new Set(remote.map((entry) => entry.id));
+  const local = normalizeLocal(localRaw).filter((entry) => !seedIds.has(entry.id) && !remoteIds.has(entry.id));
+  cachedAllVideos = [...remote, ...seeds, ...local];
   cachedLocalRaw = localRaw;
+  cachedRemoteRaw = remoteRaw;
   return cachedAllVideos;
 }
 
@@ -141,3 +172,6 @@ function youtubeIdCandidate(rawUrl: string): string | null {
 function slug(s: string): string {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "video";
 }
+
+// Start a best-effort catalogue refresh in browsers; cached and bundled data remain usable offline.
+if (typeof window !== "undefined") void refreshRemoteVideoCatalog();

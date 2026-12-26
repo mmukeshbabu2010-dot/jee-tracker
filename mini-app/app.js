@@ -6,11 +6,16 @@ const AG = window.AntiGem;
 
 const STORAGE_KEY = "jee_tracker_v1";
 const SEED_VIDEOS = [
-  { id: "I5HicSOfM-E", title: "Mind Management for JEE & NEET: Stop Distractions & Build Multi-Hour Focus", url: "https://www.youtube.com/watch?v=I5HicSOfM-E", subject: "Other", chapter: "Mindset & Focus", courseIds: ["jee2027", "jee2028"], date: "2026-12-14" },
-  { id: "gOQjJVunxKI", title: "JEE Main 2027 Maths Strategy: High-Weightage Chapters & Repeated Topics (325 PYQs Data)", url: "https://www.youtube.com/watch?v=gOQjJVunxKI", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-14" },
-  { id: "LguDjgY76NQ", title: "JEE Main Chemistry Strategy (14 Dec Onward) | Complete Roadmap & Chapter Priority", url: "https://www.youtube.com/watch?v=LguDjgY76NQ", subject: "Chemistry", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-11" },
+  { id: "QrTIPL5HvgQ", title: "🧪 Are PYQs Enough for JEE Main Chemistry? Data Breakdown of 470 Questions | JEE MasterClass", url: "https://www.youtube.com/watch?v=QrTIPL5HvgQ", subject: "Chemistry", chapter: "PYQ Strategy", courseIds: ["jee2027"], date: "2026-12-25" },
+  { id: "VRUmFRQ0lo8", title: "JEE 2028 Strategy: 17L+ Competition, 120 Target & 3-Phase Roadmap", url: "https://www.youtube.com/watch?v=VRUmFRQ0lo8", subject: "Other", chapter: "Preparation Roadmap", courseIds: ["jee2028"], date: "2026-12-15" },
+  { id: "I5HicSOfM-E", title: "🧠 Mind Management for JEE & NEET: Stop Distractions & Build Multi-Hour Focus", url: "https://www.youtube.com/watch?v=I5HicSOfM-E", subject: "Other", chapter: "Mindset & Focus", courseIds: ["jee2027", "jee2028"], date: "2026-12-14" },
+  { id: "6fg4qxv2bXQ", title: "⏳ Skip These JEE Time-Trap Chapters When Short on Time! #Shorts", url: "https://www.youtube.com/watch?v=6fg4qxv2bXQ", subject: "Other", chapter: "Study Strategy", courseIds: ["jee2027"], date: "2026-12-14" },
+  { id: "PB_s7MnRzEc", title: "🎯 Stalled JEE Mock Scores? 2-Minute Start + Little Notebook Fix #Shorts", url: "https://www.youtube.com/watch?v=PB_s7MnRzEc", subject: "Other", chapter: "Mindset & Focus", courseIds: ["jee2027"], date: "2026-12-14" },
+  { id: "gOQjJVunxKI", title: "📊 JEE Main 2027 Maths Strategy: High-Weightage Chapters & Repeated Topics (325 PYQs Data)", url: "https://www.youtube.com/watch?v=gOQjJVunxKI", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-14" },
+  { id: "LguDjgY76NQ", title: "🧪 JEE Main Chemistry Strategy (14 Dec Onward) | Complete Roadmap & Chapter Priority", url: "https://www.youtube.com/watch?v=LguDjgY76NQ", subject: "Chemistry", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-11" },
   { id: "O55gnGYx0d0", title: "JEE Main 2027 Maths: 7-Week Sprint to Score 50+ Marks! (Jan Attempt)", url: "https://www.youtube.com/watch?v=O55gnGYx0d0", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-07" },
-  { id: "OJyBjpCJ-qU", title: "JEE 2027 Physics Strategy: 5 Secrets That Actually Work | JEE MasterClass", url: "https://www.youtube.com/watch?v=OJyBjpCJ-qU", subject: "Physics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-06" }
+  { id: "OJyBjpCJ-qU", title: "🔥 JEE 2027 Physics Strategy: 5 Secrets That Actually Work 🚀 | JEE MasterClass", url: "https://www.youtube.com/watch?v=OJyBjpCJ-qU", subject: "Physics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-06" },
+  { id: "XINWIgxEhIA", title: "JEE 2027🔥Physics, Chemistry & Maths Weightage Chapters REVEALED #JEE2027 #JEE #JEEMains #JEEAdvanced", url: "https://www.youtube.com/watch?v=XINWIgxEhIA", subject: "Other", chapter: "Subject Weightage", courseIds: ["jee2027"], date: "2026-11-30" }
 ];
 
 const DEFAULT = {
@@ -213,10 +218,18 @@ function renderVideoCard(v) {
 
 // ==================== Data layer ====================
 function mergeSeedVideos(videos) {
-  const byId = new Set(videos.map(v => v.id));
-  const merged = [...videos];
-  for (const sv of SEED_VIDEOS) {
-    if (!byId.has(sv.id)) merged.push({ ...sv, curated: true });
+  const byId = new Set();
+  const merged = [];
+  for (const video of videos) {
+    if (!video || !video.id || byId.has(video.id)) continue;
+    byId.add(video.id);
+    merged.push(video);
+  }
+  for (const seed of SEED_VIDEOS) {
+    if (!byId.has(seed.id)) {
+      byId.add(seed.id);
+      merged.push({ ...seed, curated: true });
+    }
   }
   return merged.map(v => ({ ...v, curated: !!v.curated || SEED_VIDEOS.some(s => s.id === v.id) }));
 }
@@ -381,6 +394,40 @@ function youtubeIdCandidate(rawUrl) {
 }
 
 // ==================== State & navigation ====================
+
+async function refreshRemoteVideoCatalog() {
+  try {
+    const response = await fetch(new URL("./videos.json", import.meta.url), { cache: "no-store" });
+    if (!response.ok) return;
+    const catalog = await response.json();
+    if (!catalog || !Array.isArray(catalog.videos)) return;
+    const remote = catalog.videos.filter(v =>
+      v && typeof v.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.id) &&
+      typeof v.title === "string" && v.title.trim() &&
+      typeof v.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.date)
+    ).map(v => ({
+      id: v.id,
+      title: v.title.trim(),
+      url: "https://www.youtube.com/watch?v=" + v.id,
+      subject: ["Physics", "Chemistry", "Mathematics", "Other"].includes(v.subject) ? v.subject : "Other",
+      chapter: typeof v.chapter === "string" ? v.chapter : "Auto-synced",
+      courseIds: Array.isArray(v.courseIds) ? v.courseIds.filter(c => c === "jee2027" || c === "jee2028") : ["jee2027", "jee2028"],
+      date: v.date
+    }));
+    const previousCount = state.videos.length;
+    state.videos = mergeSeedVideos([...remote, ...state.videos]);
+    if (state.videos.length !== previousCount) {
+      save(state);
+      renderHome();
+      renderVideos();
+      renderCoursePage();
+      if (activePage === "subject") renderSubjectPage();
+    }
+  } catch {
+    // The last successful catalogue is already part of the locally saved state.
+  }
+}
+
 let state = load();
 let activePage = "home";
 let appliedTheme = null;
@@ -1186,3 +1233,6 @@ renderCourses();
 renderCoursePage(); // populate course tab content (will re-render on navigation)
 renderSyllabus();
 showPage("home");
+
+// Refresh the shared catalogue when online; saved videos remain available offline.
+void refreshRemoteVideoCatalog();
