@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.1] - 2026-12-26
+
+### What's fixed
+
+- Corrected the YouTube channel hostname matching checks to avoid an overly broad regular-expression match.
+- Synchronized Android wrapper package and lockfile versions with the application release.
+- Improved release metadata consistency across the website, Android wrapper and standalone mini-app.
+
+### Android release
+
+- Includes the Capacitor Android APK build and signing workflow.
+- Signed release APKs are built and attached automatically when the `v1.3.1` tag is pushed.
+- Android app storage and browser storage remain separate; progress does not automatically sync between them.
+
 ## [1.3.0] - 2026-12-26
 
 ### What's new
