@@ -9,13 +9,13 @@ const CATALOG_PATHS = ["public/videos.json", "mini-app/videos.json"];
 export function inferVideoMetadata(title) {
   const value = String(title || "").toLowerCase();
   let subject = "Other";
-  if (/\\b(physics|mechanics|kinematics|electrostatics|magnetism|optics|thermodynamics)\\b/.test(value)) subject = "Physics";
-  else if (/\\b(chemistry|organic|inorganic|mole concept|chemical)\\b/.test(value)) subject = "Chemistry";
-  else if (/\\b(mathematics|maths|calculus|algebra|trigonometry|coordinate geometry)\\b/.test(value)) subject = "Mathematics";
-  const year2027 = /jee\\s*2027|jee2027/.test(value);
-  const year2028 = /jee\\s*2028|jee2028/.test(value);
+  if (/\b(physics|mechanics|kinematics|electrostatics|magnetism|optics|thermodynamics)\b/.test(value)) subject = "Physics";
+  else if (/\b(chemistry|organic|inorganic|mole concept|chemical)\b/.test(value)) subject = "Chemistry";
+  else if (/\b(mathematics|maths|calculus|algebra|trigonometry|coordinate geometry)\b/.test(value)) subject = "Mathematics";
+  const year2027 = /jee\s*2027|jee2027/.test(value);
+  const year2028 = /jee\s*2028|jee2028/.test(value);
   const courseIds = year2027 && !year2028 ? ["jee2027"] : year2028 && !year2027 ? ["jee2028"] : ["jee2027", "jee2028"];
-  const chapter = subject === "Other" ? "Auto-synced" : "Auto-synced";
+  const chapter = "Auto-synced";
   return { subject, chapter, courseIds };
 }
 
@@ -26,7 +26,7 @@ export function normalizePlaylistItem(item) {
   if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id) || !title || !publishedAt || /^(deleted video|private video)$/i.test(title)) return null;
   if (item?.status?.privacyStatus && item.status.privacyStatus !== "public") return null;
   const date = publishedAt.slice(0, 10);
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   return { id, title, url: `https://www.youtube.com/watch?v=${id}`, ...inferVideoMetadata(title), date };
 }
 
@@ -106,7 +106,7 @@ export async function sync({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = f
   const playlistId = await getUploadsPlaylistId(apiKey, fetchImpl);
   const additions = await fetchNewUploads({ apiKey, playlistId, existingVideos: existing.videos, fetchImpl });
   const next = mergeCatalog(existing, additions, now.toISOString());
-  const serialized = JSON.stringify(next, null, 2) + "\\n";
+  const serialized = JSON.stringify(next, null, 2) + "\n";
   for (const path of CATALOG_PATHS) await writeFile(path, serialized, "utf8");
   return { added: additions.length, total: next.videos.length };
 }
