@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0] - 2026-12-26
+
+### What's new
+
+- **Android APK support:** Added a Capacitor-based Android wrapper that packages the web application for Android. GitHub Actions can build a debug APK for testing and a signed release APK when the Android release-signing secrets are configured.
+
+### Important notes
+
+- Android app storage and browser storage are separate; progress does not automatically sync between them.
+- Keep the Android signing keystore and its passwords backed up securely. The same signing identity is required for future updates to the installed Android app.
+
 ## [1.2.1] - 2026-12-20
 
 ### What's new
