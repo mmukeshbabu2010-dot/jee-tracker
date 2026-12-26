@@ -8,17 +8,17 @@ const packageJson = JSON.parse(read("package.json")) as { version: string; descr
 const miniManifest = JSON.parse(read("mini-app/manifest.json")) as { version: string; description: string };
 const changelog = read("CHANGELOG.md");
 
-describe("v1.2.1 release metadata", () => {
-  it("keeps package, mini-app manifest and changelog on v1.2.1", () => {
-    expect(packageJson.version).toBe("1.2.1");
+describe("v1.3.0 release metadata", () => {
+  it("keeps package, mini-app manifest and changelog on v1.3.0", () => {
+    expect(packageJson.version).toBe("1.3.0");
     expect(miniManifest.version).toBe(packageJson.version);
-    expect(changelog).toContain("## [1.2.1] - 2026-12-20");
-    expect(changelog).toContain("JEE Main 2027 exam-date presets");
-    expect(changelog).toContain("Ink-spread theme transition");
-    expect(changelog).toContain("Vruntime Labs");
+    expect(changelog).toContain("## [1.3.0] - 2026-12-26");
+    expect(changelog).toContain("Capacitor-based Android wrapper");
+    expect(changelog).toContain("signed release APK");
   });
 
   it("keeps the previous release notes in the changelog", () => {
+    expect(changelog).toContain("## [1.2.1] - 2026-12-20");
     expect(changelog).toContain("## [1.2.0] - 2026-12-20");
   });
 
