@@ -218,10 +218,18 @@ function renderVideoCard(v) {
 
 // ==================== Data layer ====================
 function mergeSeedVideos(videos) {
-  const byId = new Set(videos.map(v => v.id));
-  const merged = [...videos];
-  for (const sv of SEED_VIDEOS) {
-    if (!byId.has(sv.id)) merged.push({ ...sv, curated: true });
+  const byId = new Set();
+  const merged = [];
+  for (const video of videos) {
+    if (!video || !video.id || byId.has(video.id)) continue;
+    byId.add(video.id);
+    merged.push(video);
+  }
+  for (const seed of SEED_VIDEOS) {
+    if (!byId.has(seed.id)) {
+      byId.add(seed.id);
+      merged.push({ ...seed, curated: true });
+    }
   }
   return merged.map(v => ({ ...v, curated: !!v.curated || SEED_VIDEOS.some(s => s.id === v.id) }));
 }
@@ -386,6 +394,40 @@ function youtubeIdCandidate(rawUrl) {
 }
 
 // ==================== State & navigation ====================
+
+async function refreshRemoteVideoCatalog() {
+  try {
+    const response = await fetch(new URL("./videos.json", import.meta.url), { cache: "no-store" });
+    if (!response.ok) return;
+    const catalog = await response.json();
+    if (!catalog || !Array.isArray(catalog.videos)) return;
+    const remote = catalog.videos.filter(v =>
+      v && typeof v.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.id) &&
+      typeof v.title === "string" && v.title.trim() &&
+      typeof v.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v.date)
+    ).map(v => ({
+      id: v.id,
+      title: v.title.trim(),
+      url: "https://www.youtube.com/watch?v=" + v.id,
+      subject: ["Physics", "Chemistry", "Mathematics", "Other"].includes(v.subject) ? v.subject : "Other",
+      chapter: typeof v.chapter === "string" ? v.chapter : "Auto-synced",
+      courseIds: Array.isArray(v.courseIds) ? v.courseIds.filter(c => c === "jee2027" || c === "jee2028") : ["jee2027", "jee2028"],
+      date: v.date
+    }));
+    const previousCount = state.videos.length;
+    state.videos = mergeSeedVideos([...remote, ...state.videos]);
+    if (state.videos.length !== previousCount) {
+      save(state);
+      renderHome();
+      renderVideos();
+      renderCoursePage();
+      if (activePage === "subject") renderSubjectPage();
+    }
+  } catch {
+    // The last successful catalogue is already part of the locally saved state.
+  }
+}
+
 let state = load();
 let activePage = "home";
 let appliedTheme = null;
@@ -1191,3 +1233,6 @@ renderCourses();
 renderCoursePage(); // populate course tab content (will re-render on navigation)
 renderSyllabus();
 showPage("home");
+
+// Refresh the shared catalogue when online; saved videos remain available offline.
+void refreshRemoteVideoCatalog();
