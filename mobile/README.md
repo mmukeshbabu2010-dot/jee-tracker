@@ -31,7 +31,7 @@ npm run android:build:debug
 
 **macOS / Linux:**
 
-```powershell
+```bash
 pnpm install --frozen-lockfile
 NEXT_PUBLIC_BASE_PATH='' pnpm build
 cd mobile
@@ -58,7 +58,7 @@ Create the keystore with Java's `keytool` and store it somewhere safe outside th
 keytool -genkeypair -v -keystore jee-tracker-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias jee-tracker
 ```
 
-For GitHub tag releases, add these repository Actions secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file encoded as base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (for the command above, `jee-tracker`), and `ANDROID_KEY_PASSWORD`. On macOS/Linux, encode the file with `base64 -w 0 jee-tracker-release.jks` (on macOS, use `base64 jee-tracker-release.jks | tr -d '\n'`). Never paste the keystore or passwords into source files, commits, or pull-request comments.
+For automated GitHub tag releases, add these **secrets to the `android-release` GitHub Actions environment** (not as repository-level secrets): `ANDROID_KEYSTORE_BASE64` (the keystore file encoded as base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (for the command above, `jee-tracker`), and `ANDROID_KEY_PASSWORD`. On macOS/Linux, encode the file with `base64 -w 0 jee-tracker-release.jks` (on macOS, use `base64 jee-tracker-release.jks | tr -d '\n'`). Never paste the keystore or passwords into source files, commits, or pull-request comments.
 
 From `mobile/`, provide these environment variables and run `npm run android:build:release`:
 
@@ -79,7 +79,7 @@ The package version must match the release tag (`v<version>`) for automated publ
 
 ## Automated APK builds and downloads
 
-Pull requests can produce a short-lived debug APK artifact for testing. A version-tag build can create a signed APK and attach it to a GitHub Release when all four signing values above have been added as repository Actions secrets. Without those secrets, debug builds remain available, but a signed public release cannot be produced.
+Pull requests can produce a short-lived debug APK artifact for testing. Signed version-tag releases are disabled by default. Before enabling them, a repository administrator must create the `android-release` environment, add `mmukeshbabu2010-dot` as a required reviewer with self-review disabled, restrict deployment to `v*` tags, and add all four signing values above as **environment secrets**. Only after verifying those protections should the administrator set the repository Actions variable `ANDROID_RELEASE_ENABLED` to `true`. If the variable is missing or not `true`, release build and publish jobs are skipped.
 
 For stable public downloads, use the APK asset attached to a GitHub Release. Do not distribute unsigned or debug builds as production updates.
 
