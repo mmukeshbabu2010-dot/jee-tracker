@@ -28,8 +28,8 @@ describe("JEE MasterClass video sync", () => {
   it("paginates until the existing catalogue boundary and ignores duplicate/old uploads", async () => {
     const requests: (string | null)[] = [];
     const pages = [
-      { items: [item("newvideo001", "2026-12-27"), item("knownvid001", "2026-12-25"), item("newvideo002", "2026-12-25")], nextPageToken: "page-2" },
-      { items: [item("oldvid00001", "2026-12-20")], nextPageToken: "page-3" }
+      { items: [item("newvideo001", "2026-12-27"), item("newvideo002", "2026-12-25")], nextPageToken: "page-2" },
+      { items: [item("knownvid001", "2026-12-25"), item("oldvid00001", "2026-12-25")], nextPageToken: "page-3" }
     ];
     const fetchImpl = async (url: URL) => {
       requests.push(new URL(url).searchParams.get("pageToken"));
