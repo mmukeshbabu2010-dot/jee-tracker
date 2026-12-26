@@ -38,7 +38,7 @@ describe("JEE MasterClass video sync", () => {
     const added = await fetchNewUploads({
       apiKey: "test-key",
       playlistId: "uploads-id",
-      existingVideos: [{ id: "knownvideo01", date: "2026-12-25" }],
+      existingVideos: [{ id: "knownvid001", date: "2026-12-25" }],
       fetchImpl
     });
     expect(added.map(video => video.id)).toEqual(["newvideo001", "newvideo002", "newvideo003"]);
@@ -52,6 +52,6 @@ describe("JEE MasterClass video sync", () => {
       "2026-12-27T00:00:00.000Z"
     );
     expect(merged.videos).toHaveLength(2);
-    expect(merged.videos.find(video => video.id === "abcdefghijk").title).toBe("Curated");
+    expect(merged.videos.find(video => video.id === "abcdefghijk")?.title).toBe("Curated");
   });
 });
