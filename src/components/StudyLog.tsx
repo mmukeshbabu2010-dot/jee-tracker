@@ -147,7 +147,7 @@ export function StudyLog() {
     setRemaining(focusLength * 60);
   }
 
-  function changeFocusLength(value: number) {
+  function changeFocusLength(value: 25 | 50) {
     timerDeadline.current = null;
     setFocusLength(value);
     setRemaining(value * 60);
@@ -181,7 +181,7 @@ export function StudyLog() {
           <p className="muted focus-caption">A completed focus block is added to your study log automatically.</p>
           <label className="field"><span>Study subject</span><select className="select" value={focusSubject} onChange={(event) => setFocusSubject(event.target.value as StudySubject)} disabled={running}>{STUDY_SUBJECTS.map((item) => <option key={item}>{item}</option>)}</select></label>
           <div className="focus-presets" aria-label="Focus duration">
-            {[25, 50].map((value) => <button key={value} type="button" className={`btn ${focusLength === value ? "primary" : ""}`} onClick={() => changeFocusLength(value)} disabled={running}>{value} minutes</button>)}
+            {([25, 50] as const).map((value) => <button key={value} type="button" className={`btn ${focusLength === value ? "primary" : ""}`} onClick={() => changeFocusLength(value)} disabled={running}>{value} minutes</button>)}
           </div>
           <div className="focus-actions"><button className="btn primary" type="button" onClick={running ? pauseTimer : startTimer}>{running ? "Pause" : remaining === focusLength * 60 ? "Start focus" : "Resume"}</button><button className="btn" type="button" onClick={resetTimer}>Reset</button></div>
           {notice ? <p className="study-feedback" role="status">{notice}</p> : null}
