@@ -141,6 +141,29 @@ const validators: Record<string, { label: string; validate: Validator }> = {
       }
     },
   },
+  [storageKey("study-sessions")]: {
+    label: "study sessions",
+    validate(value) {
+      if (!Array.isArray(value) || value.length > 2000) fail("Backup study sessions must be a list of at most 2,000 entries.");
+      return value.map((entry, index) => {
+        if (!isPlainObject(entry)) fail(`Backup study session #${index + 1} is not valid.`);
+        if (typeof entry.id !== "string" || entry.id.trim() === "") fail(`Backup study session #${index + 1} is missing its id.`);
+        if (typeof entry.date !== "string" || !isRealISODate(entry.date)) fail(`Backup study session #${index + 1} has an invalid date.`);
+        if (!SUBJECTS.includes(entry.subject as (typeof SUBJECTS)[number])) fail(`Backup study session #${index + 1} has an invalid subject.`);
+        if (typeof entry.durationMinutes !== "number" || !Number.isInteger(entry.durationMinutes) || entry.durationMinutes < 1 || entry.durationMinutes > 1440) fail(`Backup study session #${index + 1} has an invalid duration.`);
+        if (entry.topic !== undefined && typeof entry.topic !== "string") fail(`Backup study session #${index + 1} has an invalid topic.`);
+        if (entry.note !== undefined && typeof entry.note !== "string") fail(`Backup study session #${index + 1} has an invalid note.`);
+        if (entry.kind !== undefined && entry.kind !== "manual" && entry.kind !== "focus") fail(`Backup study session #${index + 1} has an invalid type.`);
+        return {
+          id: entry.id.trim().slice(0, 100), date: entry.date,
+          subject: entry.subject as (typeof SUBJECTS)[number], topic: typeof entry.topic === "string" ? entry.topic.trim().slice(0, 120) : "",
+          durationMinutes: entry.durationMinutes, note: typeof entry.note === "string" ? entry.note.trim().slice(0, 500) : "",
+          kind: entry.kind === "focus" ? "focus" : "manual",
+          createdAt: typeof entry.createdAt === "string" ? entry.createdAt : `${entry.date}T12:00:00.000Z`,
+        };
+      });
+    },
+  },
 };
 
 /** Keys this version of the app knows how to validate and restore. */

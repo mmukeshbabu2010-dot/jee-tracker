@@ -99,7 +99,7 @@ export default function HomePage() {
           <Link className="btn primary" href="/videos">Open videos</Link>
           <Link className="btn" href="/courses">Courses</Link>
           <Link className="btn" href="/syllabus">Syllabus</Link>
-          <Link className="btn" href="/log">Study log (Phase 2)</Link>
+          <Link className="btn" href="/log">Study log</Link>
         </div>
       </Panel>
 

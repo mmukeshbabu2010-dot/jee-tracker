@@ -1,5 +1,5 @@
-import { PhaseStub } from "@/components/ui";
+import { StudyLog } from "@/components/StudyLog";
 
 export default function LogPage() {
-  return <PhaseStub title="Study log" phase="Phase 2" />;
+  return <StudyLog />;
 }
