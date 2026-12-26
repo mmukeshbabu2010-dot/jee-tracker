@@ -35,7 +35,7 @@ export function normalizeStudySession(value: unknown): StudySession | null {
   const date = typeof item.date === "string" ? item.date : "";
   const subject = STUDY_SUBJECTS.includes(item.subject as StudySubject) ? item.subject as StudySubject : null;
   const duration = Number(item.durationMinutes);
-  if (!isRealISODate(date) || !subject || !Number.isInteger(duration) || duration < 1 || duration > 1440) return null;
+  if (!isRealISODate(date) || date > localISODate() || !subject || !Number.isInteger(duration) || duration < 1 || duration > 1440) return null;
   const id = typeof item.id === "string" && item.id.trim() ? item.id.trim().slice(0, 100) : null;
   if (!id) return null;
   return {
