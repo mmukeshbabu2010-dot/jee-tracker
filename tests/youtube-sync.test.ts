@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fetchNewUploads, inferVideoMetadata, mergeCatalog, normalizePlaylistItem } from "../scripts/sync-youtube-videos.mjs";
 
-function item(id, date, title = "JEE Physics strategy") {
+function item(id: string, date: string, title = "JEE Physics strategy") {
   return {
     contentDetails: { videoId: id, videoPublishedAt: `${date}T08:00:00Z` },
     snippet: { title, publishedAt: `${date}T08:00:00Z`, resourceId: { videoId: id } },
@@ -26,12 +26,12 @@ describe("JEE MasterClass video sync", () => {
   });
 
   it("paginates until the existing catalogue boundary and ignores duplicate/old uploads", async () => {
-    const requests = [];
+    const requests: (string | null)[] = [];
     const pages = [
       { items: [item("newvideo001", "2026-12-27"), item("newvideo002", "2026-12-26")], nextPageToken: "page-2" },
-      { items: [item("knownvideo01", "2026-12-25"), item("oldvideo0001", "2026-12-20")], nextPageToken: "page-3" }
+      { items: [item("knownvid001", "2026-12-25"), item("oldvid00001", "2026-12-20")], nextPageToken: "page-3" }
     ];
-    const fetchImpl = async (url) => {
+    const fetchImpl = async (url: URL) => {
       requests.push(new URL(url).searchParams.get("pageToken"));
       return { ok: true, json: async () => pages[requests.length - 1] };
     };
