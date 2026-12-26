@@ -18,9 +18,9 @@ const pages = [
 ] as const;
 
 function anchorElement(html: string, href: string): string | null {
-  const anchors = html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) ?? [];
+  const anchors = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? [];
   return anchors.find((anchor) => {
-    const hrefMatch = /\\bhref="([^"]*)"/i.exec(anchor);
+    const hrefMatch = /\bhref="([^"]*)"/i.exec(anchor);
     return hrefMatch?.[1] === href;
   }) ?? null;
 }
@@ -40,10 +40,10 @@ describe("JEE MasterClass credits", () => {
     expect(tag, "channel link should exist").not.toBeNull();
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener noreferrer"');
-    expect(tag).toMatch(/aria-label="JEE MasterClass on YouTube \\(opens in a new tab\\)"/);
+    expect(tag).toMatch(/aria-label="JEE MasterClass on YouTube \(opens in a new tab\)"/);
     expect(tag).toMatch(/class(Name)?="credit-link"/);
     // The channel name itself is the clickable text.
-    expect(tag).toMatch(/>\\s*JEE MasterClass\\s*<\\/a>/);
+    expect(tag).toMatch(/>\s*JEE MasterClass\s*<\/a>/);
   });
 
   it.each(pages)("%s keeps the Team MasterClass GitHub link safe", (_name, html) => {
@@ -51,7 +51,7 @@ describe("JEE MasterClass credits", () => {
     expect(tag, "GitHub link should exist").not.toBeNull();
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener noreferrer"');
-    expect(tag).toMatch(/aria-label="Team MasterClass on GitHub \\(opens in a new tab\\)"/);
+    expect(tag).toMatch(/aria-label="Team MasterClass on GitHub \(opens in a new tab\)"/);
   });
 
   it("uses a valid https channel URL with no placeholders", () => {
@@ -67,7 +67,7 @@ describe("JEE MasterClass credits", () => {
     ["website", websiteCss],
     ["mini-app", miniAppCss],
   ])("%s stylesheet provides a visible focus state for credit links", (_name, css) => {
-    expect(css).toMatch(/\\.credit-link:focus-visible\\s*\\{[^}]*outline:\\s*2px solid var\\(--accent\\)/);
-    expect(css).toMatch(/\\.credit-link\\s*\\{[^}]*text-decoration:\\s*underline\\/);
+    expect(css).toMatch(/\.credit-link:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/);
+    expect(css).toMatch(/\.credit-link\s*\{[^}]*text-decoration:\s*underline/);
   });
 });
