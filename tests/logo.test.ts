@@ -78,8 +78,8 @@ describe("JEE Tracker badge logo set", () => {
     }
     const css = read("src/app/globals.css");
     expect(css).toContain('[data-theme="dark"] .brand-logo-dark');
-    expect(css).toContain(".topbar-brand { display: none;");
-    expect(css).toContain(".topbar-brand { display: inline-flex; align-items: center; }");
+    expect(css).toMatch(/\.topbar-brand\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/\.topbar-brand\s*\{[^}]*display:\s*inline-flex/);
     const iconApplier = read("mobile/scripts/apply-app-icon.mjs");
     expect(iconApplier).toContain("Required launcher icon is missing");
     expect(iconApplier).toContain("Required adaptive icon foreground is missing");

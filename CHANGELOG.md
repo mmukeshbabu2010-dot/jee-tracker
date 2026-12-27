@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.2] - 2026-12-27
+
+### What's improved
+
+- Added the JEE Tracker badge to the mobile website top bar, with automatic light/dark variants and an accessible home link.
+- Hardened Android launcher icon application so missing density or adaptive foreground assets stop the build instead of silently leaving default icons.
+- Expanded branding regression tests for the mobile header and Android icon pipeline.
+
+### Release metadata
+
+- Synchronized website, standalone mini-app and Android wrapper versions to 1.3.2.
+
 ## [1.3.1] - 2026-12-26
 
 ### What's fixed
