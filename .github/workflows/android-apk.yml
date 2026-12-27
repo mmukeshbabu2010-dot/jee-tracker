@@ -77,6 +77,10 @@ jobs:
             npm run android:add
           fi
 
+      - name: Apply JEE Tracker app icon
+        working-directory: mobile
+        run: node scripts/apply-app-icon.mjs
+
       - name: Build debug APK
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         working-directory: mobile
@@ -139,6 +143,10 @@ jobs:
           if [ ! -f android/gradlew ]; then
             npm run android:add
           fi
+
+      - name: Apply JEE Tracker app icon
+        working-directory: mobile
+        run: node scripts/apply-app-icon.mjs
 
       - name: Build signed release APK
         working-directory: mobile

@@ -402,16 +402,33 @@ a {
   letter-spacing: -0.01em;
 }
 
-.brand .brand-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-contrast, #fff);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 700;
+.brand .brand-logo {
+  flex: none;
+  line-height: 0;
+}
+
+.brand-logo-dark {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-dark {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .nav-section {
@@ -1274,9 +1291,8 @@ table.table th {
   --subject-ink: var(--common-ink);
 }
 
-/* Links, focus, brand badge */
+/* Links and focus */
 a { color: var(--accent); }
-.brand .brand-badge { background: var(--accent); color: var(--accent-contrast); }
 .btn:focus-visible,
 .tab-btn:focus-visible,
 .video-thumb:focus-visible,

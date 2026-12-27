@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { Logo } from "./Logo";
 import { Toaster } from "./Toaster";
 
 export interface NavItem {
@@ -77,8 +78,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-badge">J</span>
-          JEE Tracker
+          <Logo variant="auto" size={44} title="JEE Tracker" />
+          <span className="sr-only">JEE Tracker</span>
         </div>
         <div className="nav-section">Menu</div>
         {NAV_ITEMS.map((item) => {
@@ -123,8 +124,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside id="drawer" className={`drawer${open ? " open" : ""}`} aria-hidden={!open}>
         <div className="drawer-head">
           <div className="brand">
-            <span className="brand-badge">J</span>
-            JEE Tracker
+            <Logo variant="auto" size={44} title="JEE Tracker" />
+            <span className="sr-only">JEE Tracker</span>
           </div>
           <button className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
             <IconClose />

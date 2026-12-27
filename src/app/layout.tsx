@@ -16,6 +16,16 @@ export const metadata: Metadata = {
   title: "JEE Tracker",
   description: "Offline-first JEE study tracker: syllabus, study log, mock tests, planner, revision reminders and weekly reports.",
   manifest: `${basePath}/manifest.webmanifest`,
+  icons: {
+    icon: [
+      { url: `${basePath}/favicon.ico`, sizes: "any" },
+      { url: `${basePath}/icons/favicon-16.png`, sizes: "16x16", type: "image/png" },
+      { url: `${basePath}/icons/favicon-32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${basePath}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { url: `${basePath}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: `${basePath}/icons/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
