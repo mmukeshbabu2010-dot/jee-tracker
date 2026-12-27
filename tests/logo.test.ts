@@ -69,6 +69,8 @@ describe("JEE Tracker badge logo set", () => {
   it("renders the badge in the app shell instead of a plain letter badge", () => {
     const appShell = read("src/components/AppShell.tsx");
     expect(appShell).toContain('from "./Logo"');
+    expect(appShell).toContain('<Link className="topbar-brand" href="/" aria-label="JEE Tracker home">');
+    expect(appShell).toContain('<Logo variant="auto" size={34} />');
     expect(appShell).not.toContain("brand-badge");
     const logo = read("src/components/Logo.tsx");
     for (const variant of ["color", "monochrome", "bw", "negative"]) {
@@ -76,6 +78,11 @@ describe("JEE Tracker badge logo set", () => {
     }
     const css = read("src/app/globals.css");
     expect(css).toContain('[data-theme="dark"] .brand-logo-dark');
+    expect(css).toMatch(/\.topbar-brand\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/\.topbar-brand\s*\{[^}]*display:\s*inline-flex/);
+    const iconApplier = read("mobile/scripts/apply-app-icon.mjs");
+    expect(iconApplier).toContain("Required launcher icon is missing");
+    expect(iconApplier).toContain("Required adaptive icon foreground is missing");
     expect(css).not.toContain("brand-badge");
   });
 });
