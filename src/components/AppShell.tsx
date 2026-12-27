@@ -98,6 +98,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}>
             <IconMenu />
           </button>
+          <Link className="topbar-brand" href="/" aria-label="JEE Tracker home">
+            <Logo variant="auto" size={34} />
+          </Link>
           <div className="topbar-title">
             <h1>{activeItem?.label ?? "Home"}</h1>
             <div className="topbar-sub">Your JEE study space</div>

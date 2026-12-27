@@ -486,6 +486,16 @@ a {
   top: 0;
   z-index: 20;
 }
+.topbar-brand {
+  display: none;
+  flex: 0 0 auto;
+  line-height: 0;
+  border-radius: 8px;
+}
+.topbar-brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .topbar-title { flex: 1 1; min-width: 0; }
 .topbar h1 {
   font-size: 17px;
@@ -557,6 +567,7 @@ a {
 
 @media (max-width: 900px) {
   .sidebar { display: none; }
+  .topbar-brand { display: inline-flex; align-items: center; }
   .menu-btn { display: inline-grid; }
   .bottom-nav {
     display: flex;

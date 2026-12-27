@@ -14,27 +14,34 @@ const resDir = resolve(mobileDir, "android/app/src/main/res");
 const androidIcons = resolve(mobileDir, "../public/icons/android");
 
 if (!existsSync(resDir)) {
-  console.warn(`Android res/ not found at ${resDir}; run \`cap add android\` first. Skipping app icon.`);
-  process.exit(0);
+  throw new Error(`Android res/ not found at ${resDir}. Generate the native project with \`npm run android:add\` before applying app icons.`);
+}
+if (!existsSync(androidIcons)) {
+  throw new Error(`Committed Android icon assets not found at ${androidIcons}. Run \`pnpm icons\` and commit the generated assets.`);
 }
 
 const densities = ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"];
 for (const density of densities) {
   const mipSrc = resolve(androidIcons, `mipmap-${density}`);
   const mipDest = resolve(resDir, `mipmap-${density}`);
-  if (existsSync(mipSrc) && existsSync(mipDest)) {
-    for (const file of ["ic_launcher.png", "ic_launcher_round.png"]) {
-      cpSync(resolve(mipSrc, file), resolve(mipDest, file));
+  for (const file of ["ic_launcher.png", "ic_launcher_round.png"]) {
+    const source = resolve(mipSrc, file);
+    if (!existsSync(source)) {
+      throw new Error(`Required launcher icon is missing: ${source}`);
     }
-    console.log(`app icon: mipmap-${density}`);
+    mkdirSync(mipDest, { recursive: true });
+    cpSync(source, resolve(mipDest, file));
   }
+  console.log(`app icon: mipmap-${density}`);
+
   const drawSrc = resolve(androidIcons, `drawable-${density}`, "ic_launcher_foreground.png");
-  if (existsSync(drawSrc)) {
-    const drawDest = resolve(resDir, `drawable-${density}`);
-    mkdirSync(drawDest, { recursive: true });
-    cpSync(drawSrc, resolve(drawDest, "ic_launcher_foreground.png"));
-    console.log(`app icon: drawable-${density} foreground`);
+  if (!existsSync(drawSrc)) {
+    throw new Error(`Required adaptive icon foreground is missing: ${drawSrc}`);
   }
+  const drawDest = resolve(resDir, `drawable-${density}`);
+  mkdirSync(drawDest, { recursive: true });
+  cpSync(drawSrc, resolve(drawDest, "ic_launcher_foreground.png"));
+  console.log(`app icon: drawable-${density} foreground`);
 }
 
 const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
