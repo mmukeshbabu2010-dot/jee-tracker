@@ -289,6 +289,10 @@ function localDateISO(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function formatStudyDate(date) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+}
+
 function loadFocusTimer() {
   const fresh = { durationMinutes: 25, remainingSeconds: 25 * 60, deadline: null, subject: "Physics", intervalId: null, completing: false };
   try {
@@ -688,7 +692,7 @@ function renderLogPage({ preserveDraft = true } = {}) {
   const weekMinutes = state.studySessions.filter(session => session.date >= weekStartISO && session.date <= today).reduce((sum, session) => sum + session.durationMinutes, 0);
   const subjects = ["Physics", "Chemistry", "Mathematics", "Other"];
   const rows = state.studySessions.slice(0, 12).map(session => `<article class="study-session-row">
-    <div class="study-session-main"><strong>${escapeHtml(session.topic || session.subject)}</strong><span>${escapeHtml(session.subject)} · ${escapeHtml(fmtDay(session.date))}${session.kind === "focus" ? " · Focus timer" : ""}</span>${session.note && session.kind !== "focus" ? `<small>${escapeHtml(session.note)}</small>` : ""}</div>
+    <div class="study-session-main"><strong>${escapeHtml(session.topic || session.subject)}</strong><span>${escapeHtml(session.subject)} · ${escapeHtml(formatStudyDate(session.date))}${session.kind === "focus" ? " · Focus timer" : ""}</span>${session.note && session.kind !== "focus" ? `<small>${escapeHtml(session.note)}</small>` : ""}</div>
     <strong class="study-session-duration">${formatStudyDuration(session.durationMinutes)}</strong>
   </article>`).join("");
   const breakdown = subjects.map(subject => {
