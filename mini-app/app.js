@@ -674,10 +674,10 @@ function getTodayStudySessions() {
   return state.studySessions.filter(session => session.date === today);
 }
 
-function renderLogPage() {
+function renderLogPage({ preserveDraft = true } = {}) {
   const root = document.getElementById("logContent");
   if (!root) return;
-  const existingForm = root.querySelector("#studyLogForm");
+  const existingForm = preserveDraft ? root.querySelector("#studyLogForm") : null;
   const draft = existingForm ? Object.fromEntries(new FormData(existingForm).entries()) : null;
   const today = localDateISO();
   const todaySessions = getTodayStudySessions();
@@ -1301,7 +1301,7 @@ function bind() {
       const form = event.target;
       const data = new FormData(form);
       void recordStudySession({ date: data.get("date"), subject: data.get("subject"), topic: data.get("topic"), durationMinutes: data.get("duration"), note: data.get("note"), kind: "manual" }).then(saved => {
-        if (saved) { renderLogPage(); renderHome(); showToast("Study session saved."); }
+        if (saved) { renderLogPage({ preserveDraft: false }); renderHome(); showToast("Study session saved."); }
       });
     }
   });
