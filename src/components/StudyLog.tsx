@@ -42,7 +42,7 @@ export function StudyLog() {
   const [remaining, setRemaining] = useState(25 * 60);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
-  const timerDeadline = useRef<number | null>(restoredTimer?.deadline ?? null);
+  const timerDeadline = useRef<number | null>(null);
   const completionSaved = useRef(false);
 
   const todaySummary = useMemo(() => summarizeStudySessions(sessions, today), [sessions, today]);
