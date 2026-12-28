@@ -199,8 +199,16 @@ jobs:
           if (updateType === "mandatory" && !/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(minimum)) {
             throw new Error("Mandatory updates require JEE_TRACKER_MINIMUM_SUPPORTED_VERSION.");
           }
+          const compareVersions = (left, right) => {
+            const a = left.split(".").map(Number);
+            const b = right.split(".").map(Number);
+            for (let index = 0; index < 3; index += 1) {
+              if (a[index] !== b[index]) return a[index] > b[index] ? 1 : -1;
+            }
+            return 0;
+          };
           if (minimum && (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(minimum)
-            || minimum.split(".").map(Number).some((part, index) => part > version.split(".").map(Number)[index]))) {
+            || compareVersions(minimum, version) > 0)) {
             throw new Error("The minimum supported version must be a valid version no newer than this release.");
           }
           const crypto = require("node:crypto");
