@@ -3,6 +3,7 @@ package com.vruntime.jeetracker;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -25,7 +26,6 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
-import java.security.cert.Certificate;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -185,7 +185,8 @@ public class ApkUpdaterPlugin extends Plugin {
                 && "github.com".equals(uri.getHost())
                 && uri.getPath() != null
                 && uri.getPath().equals("/mmukeshbabu2010-dot/jee-tracker/releases/download/v" + version + "/" + expectedAsset)
-                && uri.getUserInfo() == null
+                && ("github.com".equals(uri.getAuthority()) || "github.com:443".equals(uri.getAuthority()))
+                && uri.getQuery() == null
                 && uri.getFragment() == null
                 && (uri.getPort() == -1 || uri.getPort() == 443);
         } catch (Exception ignored) {
@@ -193,7 +194,7 @@ public class ApkUpdaterPlugin extends Plugin {
         }
     }
 
-    private HttpURLConnection openTrustedConnection(String initialUrl, int maxBytes) throws Exception {
+    private HttpURLConnection openTrustedConnection(String initialUrl, long maxBytes) throws Exception {
         URL current = new URL(initialUrl);
         for (int redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
             if (!"https".equalsIgnoreCase(current.getProtocol())) {
@@ -328,7 +329,7 @@ public class ApkUpdaterPlugin extends Plugin {
 
     private Set<String> signerDigests(PackageInfo info) throws Exception {
         Set<String> digests = new HashSet<>();
-        Certificate[] certificates = null;
+        Signature[] certificates = null;
         if (Build.VERSION.SDK_INT >= 28 && info.signingInfo != null) {
             certificates = info.signingInfo.getSigningCertificateHistory();
         } else if (info.signatures != null) {
@@ -336,8 +337,8 @@ public class ApkUpdaterPlugin extends Plugin {
         }
         if (certificates == null) return digests;
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        for (Certificate certificate : certificates) {
-            byte[] hash = digest.digest(certificate.getEncoded());
+        for (Signature certificate : certificates) {
+            byte[] hash = digest.digest(certificate.toByteArray());
             StringBuilder value = new StringBuilder();
             for (byte item : hash) value.append(String.format(Locale.ROOT, "%02x", item));
             digests.add(value.toString());
