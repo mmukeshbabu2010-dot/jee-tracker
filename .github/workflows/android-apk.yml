@@ -235,7 +235,7 @@ jobs:
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" release-apk/app-release.apk release-apk/update-manifest.json --clobber
           else
-            gh release create "$TAG_NAME" release-apk/app-release.apk \
+            gh release create "$TAG_NAME" release-apk/app-release.apk release-apk/update-manifest.json \
               --title "JEE Tracker $TAG_NAME" \
               --generate-notes
           fi
