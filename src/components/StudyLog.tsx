@@ -19,7 +19,7 @@ function formatMinutes(minutes: number): string {
 }
 
 function dateLabel(date: string): string {
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`));
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 }
 
 function makeId(): string {
