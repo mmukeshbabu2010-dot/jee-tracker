@@ -7,15 +7,15 @@
  * device's backup history, not the backed-up data itself.
  */
 import type { Store } from "./storage";
-import { storageKey } from "./storage";
+import { storageKey, STUDY_SESSIONS_STORAGE_KEY } from "./storage";
 import { defaultSettings, validateSettings } from "./settings";
 import { toISODate } from "./dates";
 
 /** Storage key holding the ISO timestamp of the last downloaded backup. */
 export const LAST_BACKUP_AT_KEY = storageKey("lastBackupAt");
 
-/** Keys that live only on this device and never travel inside a backup file. */
-export const LOCAL_ONLY_BACKUP_KEYS: ReadonlySet<string> = new Set([LAST_BACKUP_AT_KEY]);
+/** Keys protected from stale-key cleanup during import; export policy is handled separately. */
+export const LOCAL_ONLY_BACKUP_KEYS: ReadonlySet<string> = new Set([LAST_BACKUP_AT_KEY, STUDY_SESSIONS_STORAGE_KEY, storageKey("study-sessions")]);
 
 export function isLocalOnlyBackupKey(key: string): boolean {
   return LOCAL_ONLY_BACKUP_KEYS.has(key);
@@ -123,6 +123,10 @@ export function hasUserData(store: Store): boolean {
     if (Array.isArray(videos) && videos.length > 0) return true;
     if (hasStoredEntries(store, storageKey("syllabus_progress"))) return true;
     if (hasStoredEntries(store, storageKey("chapter_study"))) return true;
+    const studySessions = store.read<unknown>(STUDY_SESSIONS_STORAGE_KEY);
+    if (Array.isArray(studySessions) && studySessions.length > 0) return true;
+    const legacyStudySessions = store.read<unknown>(storageKey("study-sessions"));
+    if (Array.isArray(legacyStudySessions) && legacyStudySessions.length > 0) return true;
     return false;
   } catch {
     return false;

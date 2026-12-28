@@ -11,7 +11,7 @@ export default function AboutPage() {
         sub="A free, offline-first JEE study space for keeping your preparation organised."
       >
         <p className="muted">
-          Track syllabus progress and chapter-wise Theory, Questions and Revision, add chapter memos, set a daily study target and exam countdown, browse courses, organise YouTube revision videos, and choose a light, dark or system theme. You can export a backup and import it later.
+          Track syllabus progress and chapter-wise Theory, Questions and Revision, log daily study sessions, use a focus timer, add chapter memos, set a daily study target and exam countdown, browse courses, organise YouTube revision videos, and choose a light, dark or system theme. You can export a backup and import it later.
         </p>
         <p className="muted">
           Your progress is stored locally in this browser. Account sign-in and cloud sync are not available yet. Export a backup before clearing browser data or moving to another device.

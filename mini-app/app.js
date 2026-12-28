@@ -5,6 +5,9 @@ import { JEE_MAIN_2027_SESSIONS, JEE_MAIN_2027_PRESETS } from "./exam-presets.js
 const AG = window.AntiGem;
 
 const STORAGE_KEY = "jee_tracker_v1";
+const FOCUS_TIMER_KEY = "jee_tracker_focus_timer_v1";
+// Deliberately outside the legacy app-state namespace so older mini-app builds cannot erase it.
+const STUDY_SESSIONS_KEY = "jee_study_sessions_v1";
 const SEED_VIDEOS = [
   { id: "QrTIPL5HvgQ", title: "🧪 Are PYQs Enough for JEE Main Chemistry? Data Breakdown of 470 Questions | JEE MasterClass", url: "https://www.youtube.com/watch?v=QrTIPL5HvgQ", subject: "Chemistry", chapter: "PYQ Strategy", courseIds: ["jee2027"], date: "2026-12-25" },
   { id: "VRUmFRQ0lo8", title: "JEE 2028 Strategy: 17L+ Competition, 120 Target & 3-Phase Roadmap", url: "https://www.youtube.com/watch?v=VRUmFRQ0lo8", subject: "Other", chapter: "Preparation Roadmap", courseIds: ["jee2028"], date: "2026-12-15" },
@@ -21,13 +24,14 @@ const SEED_VIDEOS = [
 const DEFAULT = {
   settings: { theme: "system", dailyTargetMinutes: 180, exams: [] },
   videos: [],
-  syllabusProgress: {}
+  syllabusProgress: {},
+  studySessions: []
 };
 
 const NAV = [
   { id: "home", label: "Home" },
   { id: "syllabus", label: "Syllabus" },
-  { id: "log", label: "Logs", phase: "Phase 2" },
+  { id: "log", label: "Logs" },
   { id: "pyqs", label: "PYQs" },
   { id: "courses", label: "Courses" },
   { id: "mocks", label: "Mocks", phase: "Phase 3" },
@@ -234,10 +238,109 @@ function mergeSeedVideos(videos) {
   return merged.map(v => ({ ...v, curated: !!v.curated || SEED_VIDEOS.some(s => s.id === v.id) }));
 }
 
+function isRealStudyDate(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function normalizeStudySessions(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter(item => item && typeof item === "object" && !Array.isArray(item)
+    && typeof item.id === "string" && item.id.trim()
+    && typeof item.date === "string" && isRealStudyDate(item.date)
+    && ["Physics", "Chemistry", "Mathematics", "Other"].includes(item.subject)
+    && typeof item.durationMinutes === "number" && Number.isInteger(item.durationMinutes)
+    && item.durationMinutes >= 1 && item.durationMinutes <= 1440
+    && (item.topic === undefined || typeof item.topic === "string")
+    && (item.note === undefined || typeof item.note === "string")
+    && (item.kind === undefined || item.kind === "manual" || item.kind === "focus")
+    && (item.createdAt === undefined || (typeof item.createdAt === "string" && !Number.isNaN(Date.parse(item.createdAt))))
+  ).slice(0, 2000).map(item => ({
+    id: item.id.trim().slice(0, 100), date: item.date, subject: item.subject,
+    topic: typeof item.topic === "string" ? item.topic.trim().slice(0, 120) : "",
+    durationMinutes: item.durationMinutes,
+    note: typeof item.note === "string" ? item.note.trim().slice(0, 500) : "",
+    kind: item.kind === "focus" ? "focus" : "manual",
+    createdAt: typeof item.createdAt === "string" ? item.createdAt : new Date(Date.UTC(Number(item.date.slice(0,4)), Number(item.date.slice(5,7))-1, Number(item.date.slice(8,10)), 12)).toISOString()
+  }));
+}
+
+function readStudySessions(legacyValue = []) {
+  try {
+    const raw = localStorage.getItem(STUDY_SESSIONS_KEY);
+    if (raw !== null) return normalizeStudySessions(JSON.parse(raw));
+    const migrated = normalizeStudySessions(legacyValue);
+    if (migrated.length) localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(migrated));
+    return migrated;
+  } catch {
+    return normalizeStudySessions(legacyValue);
+  }
+}
+
+function persistStudySessions(sessions) {
+  try {
+    localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(sessions));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function validateImportedStudySessions(value) {
+  if (!Array.isArray(value) || value.length > 2000) throw new Error("Backup study history must be a list of at most 2,000 entries.");
+  const normalized = normalizeStudySessions(value);
+  if (normalized.length !== value.length) throw new Error("The backup contains invalid study history. Nothing was changed.");
+  const ids = new Set(normalized.map(item => item.id));
+  if (ids.size !== normalized.length) throw new Error("The backup contains duplicate study-session IDs. Nothing was changed.");
+  return normalized;
+}
+
+function localDateISO(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function formatStudyDate(date) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+}
+
+function loadFocusTimer() {
+  const fresh = { durationMinutes: 25, remainingSeconds: 25 * 60, deadline: null, subject: "Physics", intervalId: null, completing: false };
+  try {
+    const raw = localStorage.getItem(FOCUS_TIMER_KEY);
+    if (!raw) return fresh;
+    const value = JSON.parse(raw);
+    const durationMinutes = value?.durationMinutes === 50 ? 50 : 25;
+    const subject = ["Physics", "Chemistry", "Mathematics", "Other"].includes(value?.subject) ? value.subject : "Physics";
+    const deadline = Number.isFinite(value?.deadline) && value.deadline > 0 ? value.deadline : null;
+    const storedRemaining = Number(value?.remainingSeconds);
+    const remainingSeconds = deadline
+      ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      : Number.isFinite(storedRemaining)
+        ? Math.max(0, Math.min(durationMinutes * 60, storedRemaining))
+        : durationMinutes * 60;
+    return { durationMinutes, remainingSeconds, deadline, subject, intervalId: null, completing: false };
+  } catch {
+    return fresh;
+  }
+}
+
+function persistFocusTimer() {
+  try {
+    const { durationMinutes, remainingSeconds, deadline, subject } = focusTimer;
+    localStorage.setItem(FOCUS_TIMER_KEY, JSON.stringify({ durationMinutes, remainingSeconds, deadline, subject }));
+  } catch {
+    // The timer remains usable for this page session if storage is unavailable.
+  }
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]) };
+    if (!raw) return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]), studySessions: readStudySessions([]) };
     const parsed = JSON.parse(raw);
     const videos = Array.isArray(parsed?.videos) ? parsed.videos.filter(v => v && typeof v === "object").map(v => ({
       id: String(v.id || uid()),
@@ -257,16 +360,18 @@ function load() {
         exams: Array.isArray(parsed?.settings?.exams) ? parsed.settings.exams.filter(validExam).map(e => ({ id: String(e.id || uid()), label: String(e.label || ""), date: String(e.date || "") })) : []
       },
       videos: mergeSeedVideos(videos),
-      syllabusProgress: sanitizeSyllabusProgress(parsed?.syllabusProgress)
+      syllabusProgress: sanitizeSyllabusProgress(parsed?.syllabusProgress),
+      studySessions: readStudySessions(parsed?.studySessions)
     };
   } catch {
-    return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]) };
+    return { ...structuredClone(DEFAULT), videos: mergeSeedVideos([]), studySessions: readStudySessions([]) };
   }
 }
 
 function save(state) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const { studySessions: _studySessions, ...persistedState } = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedState));
   } catch {
     // storage full or unavailable: ignore (toast handled elsewhere)
   }
@@ -430,6 +535,7 @@ async function refreshRemoteVideoCatalog() {
 
 let state = load();
 let activePage = "home";
+const focusTimer = loadFocusTimer();
 let appliedTheme = null;
 
 function resolveCurrentTheme() {
@@ -484,6 +590,7 @@ function showPage(id) {
   if (id === "course") renderCoursePage();
   if (id === "subject") renderSubjectPage();
   if (id === "account") renderAccount();
+  if (id === "log") renderLogPage();
 }
 
 function openDrawer() {
@@ -581,6 +688,7 @@ function renderHome() {
       <div class="row" style="margin-top:8px">
         <a class="btn primary" href="#" data-go="videos">Open videos</a>
         <a class="btn" href="#" data-go="courses">Courses</a>
+        <a class="btn" href="#" data-go="log">Study log</a>
       </div>
     </section>`;
 
@@ -599,6 +707,177 @@ function renderHome() {
   el.querySelectorAll("[data-go]").forEach(a => {
     a.addEventListener("click", (e)=>{ e.preventDefault(); showPage(a.dataset.go); });
   });
+}
+
+
+// ==================== Rendering: Study log and focus timer ====================
+function formatStudyDuration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return hours ? `${hours} h${mins ? ` ${mins} min` : ""}` : `${mins} min`;
+}
+
+function formatFocusClock(seconds) {
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function getTodayStudySessions() {
+  const today = localDateISO();
+  return state.studySessions.filter(session => session.date === today);
+}
+
+function renderLogPage({ preserveDraft = true } = {}) {
+  const root = document.getElementById("logContent");
+  if (!root) return;
+  const existingForm = preserveDraft ? root.querySelector("#studyLogForm") : null;
+  const draft = existingForm ? Object.fromEntries(new FormData(existingForm).entries()) : null;
+  const today = localDateISO();
+  const todaySessions = getTodayStudySessions();
+  const todayMinutes = todaySessions.reduce((sum, session) => sum + session.durationMinutes, 0);
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - 6);
+  const weekStartISO = localDateISO(weekStart);
+  const weekMinutes = state.studySessions.filter(session => session.date >= weekStartISO && session.date <= today).reduce((sum, session) => sum + session.durationMinutes, 0);
+  const subjects = ["Physics", "Chemistry", "Mathematics", "Other"];
+  const rows = state.studySessions.slice(0, 12).map(session => `<article class="study-session-row">
+    <div class="study-session-main"><strong>${escapeHtml(session.topic || session.subject)}</strong><span>${escapeHtml(session.subject)} · ${escapeHtml(formatStudyDate(session.date))}${session.kind === "focus" ? " · Focus timer" : ""}</span>${session.note && session.kind !== "focus" ? `<small>${escapeHtml(session.note)}</small>` : ""}</div>
+    <strong class="study-session-duration">${formatStudyDuration(session.durationMinutes)}</strong>
+  </article>`).join("");
+  const breakdown = subjects.map(subject => {
+    const minutes = todaySessions.filter(session => session.subject === subject).reduce((sum, session) => sum + session.durationMinutes, 0);
+    const pct = todayMinutes ? Math.round(minutes / todayMinutes * 100) : 0;
+    return `<div class="subject-time-row"><span>${subject}</span><div class="subject-time-track"><span style="width:${pct}%"></span></div><strong>${formatStudyDuration(minutes)}</strong></div>`;
+  }).join("");
+  const remaining = focusTimer.deadline ? Math.max(0, Math.ceil((focusTimer.deadline - Date.now()) / 1000)) : focusTimer.remainingSeconds;
+  root.innerHTML = `
+    <div class="study-log-intro"><div><p class="eyebrow">YOUR DAILY PRACTICE</p><h2>Make every session count.</h2><p class="muted">Record what you studied and keep the work on this device.</p></div><span class="study-log-date">${escapeHtml(fmtDate(today))}</span></div>
+    <div class="study-summary-grid">
+      <div class="study-summary-card"><span>Today</span><strong>${formatStudyDuration(todayMinutes)}</strong><small>${todaySessions.length} session${todaySessions.length === 1 ? "" : "s"}</small></div>
+      <div class="study-summary-card"><span>Last 7 days</span><strong>${formatStudyDuration(weekMinutes)}</strong><small>Rolling weekly total</small></div>
+      <div class="study-summary-card"><span>Daily target</span><strong>${Math.round(todayMinutes / state.settings.dailyTargetMinutes * 100)}%</strong><small>Of your ${state.settings.dailyTargetMinutes}-minute target</small></div>
+    </div>
+    <div class="study-log-columns">
+      <section class="card focus-card"><div class="study-section-heading"><div><p class="eyebrow">FOCUS TIMER</p><h2>One block at a time</h2></div><span class="focus-tag">${focusTimer.durationMinutes} min</span></div>
+        <div class="focus-clock" id="focusTimeLeft" role="timer" aria-live="off">${formatFocusClock(remaining)}</div>
+        <p class="muted focus-caption">Your timer continues across refreshes. A completed focus block is added to your study log automatically.</p>
+        <label class="field"><span>Study subject</span><select class="select" id="focusSubject" ${focusTimer.deadline ? "disabled" : ""}>${subjects.map(subject => `<option value="${subject}"${focusTimer.subject === subject ? " selected" : ""}>${subject}</option>`).join("")}</select></label>
+        <div class="focus-presets"><button class="btn${focusTimer.durationMinutes === 25 ? " primary" : ""}" type="button" data-focus-length="25" ${focusTimer.deadline ? "disabled" : ""}>25 minutes</button><button class="btn${focusTimer.durationMinutes === 50 ? " primary" : ""}" type="button" data-focus-length="50" ${focusTimer.deadline ? "disabled" : ""}>50 minutes</button></div>
+        <div class="focus-actions"><button class="btn primary" type="button" data-focus-action="${focusTimer.deadline ? "pause" : "start"}">${focusTimer.deadline ? "Pause" : remaining === focusTimer.durationMinutes * 60 ? "Start focus" : "Resume"}</button><button class="btn" type="button" data-focus-action="reset">Reset</button></div>
+      </section>
+      <section class="card"><p class="eyebrow">MANUAL ENTRY</p><h2>Log a study session</h2><p class="card-sub">Add time spent in class, practice, revision or self-study.</p>
+        <form class="study-entry-form" id="studyLogForm">
+          <label class="field"><span>Date</span><input class="input" type="date" name="date" value="${today}" max="${today}" required></label>
+          <label class="field"><span>Subject</span><select class="select" name="subject">${subjects.map(subject => `<option>${subject}</option>`).join("")}</select></label>
+          <label class="field"><span>Topic or chapter</span><input class="input" name="topic" maxlength="120" placeholder="e.g. Rotational motion"></label>
+          <label class="field"><span>Duration (minutes)</span><input class="input" name="duration" type="number" min="1" max="1440" value="45" required></label>
+          <label class="field"><span>Note (optional)</span><textarea class="input study-note" name="note" maxlength="500" rows="2" placeholder="What did you complete?"></textarea></label>
+          <button class="btn primary" type="submit">Save study session</button>
+        </form>
+      </section>
+    </div>
+    <section class="card study-breakdown"><div class="study-section-heading"><div><p class="eyebrow">TODAY</p><h2>Time by subject</h2></div><span class="muted">${formatStudyDuration(todayMinutes)} total</span></div>${breakdown}</section>
+    <section class="card"><div class="study-section-heading"><div><p class="eyebrow">HISTORY</p><h2>Recent sessions</h2></div><span class="muted">${state.studySessions.length} saved</span></div>${rows ? `<div class="study-session-list">${rows}</div>` : `<div class="study-empty"><strong>Your first session starts here.</strong><p>Log your study time or complete a focus block to build your history.</p></div>`}</section>
+    <p class="study-local-note">Your study history is stored locally and included in device backups. It is not synced to an account or cloud.</p>`;
+  if (draft) {
+    for (const [name, value] of Object.entries(draft)) {
+      const field = root.querySelector(`[name="${name}"]`);
+      if (field) field.value = String(value);
+    }
+  }
+}
+
+async function recordStudySession({ id = uid(), date, subject, topic = "", durationMinutes, note = "", kind = "manual" }) {
+  const duration = Number(durationMinutes);
+  if (!isRealStudyDate(date) || date > localDateISO() || !["Physics", "Chemistry", "Mathematics", "Other"].includes(subject) || !Number.isInteger(duration) || duration < 1 || duration > 1440) {
+    showToast("Enter a valid date, subject and duration.", { warning: true });
+    return false;
+  }
+  const session = { id: String(id).slice(0, 100), date, subject, topic: String(topic).trim().slice(0, 120), durationMinutes: duration, note: String(note).trim().slice(0, 500), kind, createdAt: new Date().toISOString() };
+  const commit = () => {
+    const latest = readStudySessions(state.studySessions);
+    if (latest.some(item => item.id === session.id)) { state.studySessions = latest; return true; }
+    const next = [session, ...latest].slice(0, 2000);
+    if (!persistStudySessions(next)) return false;
+    state.studySessions = next;
+    return true;
+  };
+  try {
+    const saved = navigator.locks
+      ? await navigator.locks.request("jee-tracker-study-sessions", { mode: "exclusive" }, commit)
+      : commit();
+    if (!saved) showToast("Couldn’t save this study session. Your timer is kept so you can retry.", { warning: true });
+    return saved;
+  } catch {
+    showToast("Couldn’t save this study session. Your timer is kept so you can retry.", { warning: true });
+    return false;
+  }
+}
+
+function stopFocusInterval() {
+  if (focusTimer.intervalId !== null) window.clearInterval(focusTimer.intervalId);
+  focusTimer.intervalId = null;
+}
+
+async function updateFocusTimer() {
+  const deadline = focusTimer.deadline;
+  const remaining = deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : focusTimer.remainingSeconds;
+  const display = document.getElementById("focusTimeLeft");
+  if (display) display.textContent = formatFocusClock(remaining);
+  if (deadline && remaining <= 0) {
+    stopFocusInterval();
+    if (focusTimer.completing) return;
+    focusTimer.completing = true;
+    const durationMinutes = focusTimer.durationMinutes;
+    const subject = focusTimer.subject;
+    const saved = await recordStudySession({
+      id: `focus-${Math.trunc(deadline)}`,
+      date: localDateISO(new Date(deadline)),
+      subject, topic: "Focus timer", durationMinutes,
+      note: "Completed focus session", kind: "focus"
+    });
+    focusTimer.completing = false;
+    if (saved) {
+      focusTimer.deadline = null;
+      focusTimer.remainingSeconds = 0;
+      persistFocusTimer();
+      showToast(`${durationMinutes}-minute focus session saved.`);
+      renderLogPage();
+      renderHome();
+    } else {
+      persistFocusTimer();
+      showToast("The completed focus block is still pending. Retry saving it.", {
+        warning: true,
+        action: { label: "Retry", run: () => { void updateFocusTimer(); } }
+      });
+    }
+  }
+}
+
+function startFocusTimer() {
+  if (focusTimer.remainingSeconds <= 0) focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+  focusTimer.deadline = Date.now() + focusTimer.remainingSeconds * 1000;
+  persistFocusTimer();
+  stopFocusInterval();
+  focusTimer.intervalId = window.setInterval(updateFocusTimer, 1000);
+  renderLogPage();
+}
+
+function pauseFocusTimer() {
+  if (focusTimer.deadline && focusTimer.deadline <= Date.now()) { void updateFocusTimer(); return; }
+  if (focusTimer.deadline) focusTimer.remainingSeconds = Math.max(0, Math.ceil((focusTimer.deadline - Date.now()) / 1000));
+  focusTimer.deadline = null;
+  persistFocusTimer();
+  stopFocusInterval();
+  renderLogPage();
+}
+
+function resetFocusTimer() {
+  if (focusTimer.deadline && focusTimer.deadline <= Date.now()) { void updateFocusTimer(); return; }
+  focusTimer.deadline = null;
+  focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+  persistFocusTimer();
+  stopFocusInterval();
+  renderLogPage();
 }
 
 // ==================== Rendering: Syllabus ====================
@@ -957,7 +1236,7 @@ function renderSettings() {
         <button class="btn" id="importBtn" type="button">Import backup</button>
         <input id="importFile" type="file" accept="application/json" style="display:none">
       </div>
-      <p class="hint">Backup is a file on your device. Import replaces current data on this device.</p>
+      <p class="hint">Backup is a file on your device. Older backups preserve your current study history when imported.</p>
     </section>
     ${saveBar}
   `;
@@ -1017,8 +1296,10 @@ async function resetSettings() {
 }
 
 // ==================== Backup ====================
-function exportBackup() {
-  const payload = { version: 1, exportedAt: new Date().toISOString(), data: state };
+async function exportBackup() {
+  if (focusTimer.deadline) await updateFocusTimer();
+  if (focusTimer.deadline && focusTimer.deadline <= Date.now()) throw new Error("A completed focus session could not be saved. Retry before exporting.");
+  const payload = { version: 1, exportedAt: new Date().toISOString(), data: { ...state, studySessions: readStudySessions(state.studySessions) } };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1033,20 +1314,66 @@ async function importBackup(file) {
   const text = await file.text();
   const payload = JSON.parse(text);
   const data = payload?.data;
-  if (!data || typeof data !== "object") throw new Error("Not a valid backup");
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (payload?.version !== 1 || typeof payload.exportedAt !== "string" || Number.isNaN(Date.parse(payload.exportedAt)) || !data || typeof data !== "object" || Array.isArray(data)) throw new Error("Not a valid JEE Tracker backup.");
+  if (data.settings !== undefined && (!data.settings || typeof data.settings !== "object" || Array.isArray(data.settings))) throw new Error("The backup has invalid settings. Nothing was changed.");
+  if (data.videos !== undefined && !Array.isArray(data.videos)) throw new Error("The backup video list is invalid. Nothing was changed.");
+  if (data.syllabusProgress !== undefined && (!data.syllabusProgress || typeof data.syllabusProgress !== "object" || Array.isArray(data.syllabusProgress))) throw new Error("The backup syllabus data is invalid. Nothing was changed.");
+  const hasStudyHistory = Object.prototype.hasOwnProperty.call(data, "studySessions");
+  const importedSessions = hasStudyHistory ? validateImportedStudySessions(data.studySessions) : readStudySessions(state.studySessions);
+  const { studySessions: _ignored, ...mainData } = data;
+  const previousMain = localStorage.getItem(STORAGE_KEY);
+  const previousSessions = localStorage.getItem(STUDY_SESSIONS_KEY);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mainData));
+    if (hasStudyHistory && !persistStudySessions(importedSessions)) throw new Error("Couldn’t save imported study history. Existing data was restored.");
+  } catch (error) {
+    try {
+      if (previousMain === null) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, previousMain);
+      if (previousSessions === null) localStorage.removeItem(STUDY_SESSIONS_KEY);
+      else localStorage.setItem(STUDY_SESSIONS_KEY, previousSessions);
+    } catch { /* best-effort rollback */ }
+    throw error;
+  }
   state = load();
-  save(state);
+  state.studySessions = importedSessions;
   applyTheme();
   renderSettings();
   renderHome();
   renderVideos();
-  showToast("Backup imported.");
+  showToast(hasStudyHistory ? "Backup imported, including study history." : "Backup imported. Your existing study history was preserved.");
 }
 
 // ==================== Bind ====================
 function bind() {
   document.getElementById("menuBtn").addEventListener("click", openDrawer);
+  document.addEventListener("submit", (event) => {
+    if (event.target && event.target.id === "studyLogForm") {
+      event.preventDefault();
+      const form = event.target;
+      const data = new FormData(form);
+      void recordStudySession({ date: data.get("date"), subject: data.get("subject"), topic: data.get("topic"), durationMinutes: data.get("duration"), note: data.get("note"), kind: "manual" }).then(saved => {
+        if (saved) { renderLogPage({ preserveDraft: false }); renderHome(); showToast("Study session saved."); }
+      });
+    }
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target && event.target.id === "focusSubject") { focusTimer.subject = event.target.value; persistFocusTimer(); }
+  });
+  document.addEventListener("click", (event) => {
+    const preset = event.target.closest("[data-focus-length]");
+    if (preset && !focusTimer.deadline) {
+      focusTimer.durationMinutes = Number(preset.dataset.focusLength);
+      focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+      persistFocusTimer();
+      renderLogPage(); return;
+    }
+    const action = event.target.closest("[data-focus-action]");
+    if (!action) return;
+    if (action.dataset.focusAction === "start") startFocusTimer();
+    if (action.dataset.focusAction === "pause") pauseFocusTimer();
+    if (action.dataset.focusAction === "reset") resetFocusTimer();
+  });
   document.getElementById("drawerClose").addEventListener("click", closeDrawer);
   document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
     const acct = document.getElementById("accountBtn");
@@ -1161,7 +1488,7 @@ function bind() {
   // Settings: export backup
   document.addEventListener("click", (e) => {
     const el = e.target.closest("#exportBtn");
-    if (el) { exportBackup(); return; }
+    if (el) { void exportBackup().catch(error => showToast(error.message || "Couldn’t create the backup.", { warning: true })); return; }
   });
 
   // Settings: import
@@ -1184,9 +1511,9 @@ function bind() {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const ok = await confirmNative("Replace data on this device?", "Importing a backup replaces your videos, target and exam dates with the ones in the file. Export a backup first if you want to keep the current data.", "Import and replace");
+      const ok = await confirmNative("Replace data on this device?", "Importing a backup replaces your videos, study history (when included), syllabus progress, target and exam dates. Older backups preserve your current study history. Export a backup first if you want a separate copy.", "Import and replace");
       if (!ok) return;
-      try { await importBackup(file); } catch { alert("That file isn’t a valid backup. Nothing was changed."); }
+      try { await importBackup(file); } catch (error) { alert(error instanceof Error ? error.message : "That file isn’t a valid backup. Nothing was changed."); }
     }
   });
 
@@ -1214,6 +1541,14 @@ function bind() {
   });
 }
 
+// Keep the standalone study-history view current when another tab records a session.
+window.addEventListener("storage", (event) => {
+  if (event.key !== STUDY_SESSIONS_KEY) return;
+  state.studySessions = readStudySessions(state.studySessions);
+  if (activePage === "log") renderLogPage();
+  renderHome();
+});
+
 // ==================== Init ====================
 applyTheme();
 if (window.matchMedia) {
@@ -1233,6 +1568,11 @@ renderCourses();
 renderCoursePage(); // populate course tab content (will re-render on navigation)
 renderSyllabus();
 showPage("home");
+if (focusTimer.deadline !== null) {
+  focusTimer.intervalId = window.setInterval(updateFocusTimer, 1000);
+  updateFocusTimer();
+}
+
 
 // Refresh the shared catalogue when online; saved videos remain available offline.
 void refreshRemoteVideoCatalog();
