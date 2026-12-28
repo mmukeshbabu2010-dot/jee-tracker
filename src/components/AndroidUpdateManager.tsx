@@ -49,10 +49,10 @@ declare global {
 type UpdateState =
   | { status: "hidden" }
   | { status: "available"; release: VerifiedRelease; manifest: UpdateManifest; mandatory: boolean }
-  | { status: "downloading"; release: VerifiedRelease; progress: DownloadProgress }
-  | { status: "ready"; release: VerifiedRelease }
-  | { status: "permission"; release: VerifiedRelease }
-  | { status: "error"; release: VerifiedRelease; message: string };
+  | { status: "downloading"; release: VerifiedRelease; manifest: UpdateManifest; mandatory: boolean; progress: DownloadProgress }
+  | { status: "ready"; release: VerifiedRelease; manifest: UpdateManifest; mandatory: boolean }
+  | { status: "permission"; release: VerifiedRelease; manifest: UpdateManifest; mandatory: boolean }
+  | { status: "error"; release: VerifiedRelease; manifest: UpdateManifest; mandatory: boolean; message: string };
 
 const CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
 const LAST_CHECK_KEY = "jee-tracker.android-update.last-check";
@@ -78,13 +78,13 @@ export function AndroidUpdateManager() {
       try {
         const lastCheck = Number(localStorage.getItem(LAST_CHECK_KEY) ?? "0");
         if (Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
-        localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
         const response = await fetch(RELEASE_API, {
           headers: { Accept: "application/vnd.github+json" },
           cache: "no-store",
         });
         if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}.`);
         const release = validateStableRelease(await response.json() as StableRelease);
+        localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
         if (compareVersions(release.version, APP_VERSION) <= 0) return;
         if (localStorage.getItem(DISMISSED_VERSION_KEY) === release.version) return;
         const manifest = await updater.getReleaseManifest({
@@ -107,10 +107,11 @@ export function AndroidUpdateManager() {
   const download = async (
     release: VerifiedRelease,
     manifest: UpdateManifest,
+    mandatory: boolean,
   ) => {
     const updater = getUpdater();
     if (!updater) return;
-    setState({ status: "downloading", release, progress: { receivedBytes: 0, totalBytes: 0, percent: -1 } });
+    setState({ status: "downloading", release, manifest, mandatory, progress: { receivedBytes: 0, totalBytes: 0, percent: -1 } });
     let listener: ListenerHandle | undefined;
     try {
       listener = await updater.addListener("downloadProgress", (progress) => {
@@ -123,29 +124,32 @@ export function AndroidUpdateManager() {
         apkUrl: release.apkUrl,
         version: release.version,
       });
-      setState({ status: "ready", release });
+      setState({ status: "ready", release, manifest, mandatory });
     } catch (error) {
       setState({
         status: "error",
         release,
+        manifest,
+        mandatory,
         message: error instanceof Error ? error.message : "The download could not be verified.",
       });
     } finally {
       await listener?.remove();
     }
-    void manifest;
   };
 
-  const install = async (release: VerifiedRelease) => {
+  const install = async (release: VerifiedRelease, manifest: UpdateManifest, mandatory: boolean) => {
     const updater = getUpdater();
     if (!updater) return;
     try {
       const result = await updater.installApk();
-      if (result.permissionRequired) setState({ status: "permission", release });
+      if (result.permissionRequired) setState({ status: "permission", release, manifest, mandatory });
     } catch (error) {
       setState({
         status: "error",
         release,
+        manifest,
+        mandatory,
         message: error instanceof Error ? error.message : "Android could not start the installer.",
       });
     }
@@ -154,7 +158,7 @@ export function AndroidUpdateManager() {
   if (state.status === "hidden") return null;
 
   const release = state.release;
-  const mandatory = state.status === "available" && state.mandatory;
+  const mandatory = "mandatory" in state && state.mandatory;
   const dismiss = () => {
     if (mandatory) return;
     localStorage.setItem(DISMISSED_VERSION_KEY, release.version);
@@ -191,13 +195,13 @@ export function AndroidUpdateManager() {
         <div className={styles.actions}>
           {state.status === "available" ? (
             <>
-              <button className={styles.primary} onClick={() => void download(release, state.manifest)}>Download update</button>
+              <button className={styles.primary} onClick={() => void download(release, state.manifest, state.mandatory)}>Download update</button>
               {!state.mandatory ? <button className={styles.secondary} onClick={dismiss}>Remind me later</button> : null}
             </>
           ) : null}
           {state.status === "downloading" ? <button className={styles.secondary} disabled>Downloading…</button> : null}
-          {state.status === "ready" || state.status === "permission" ? <button className={styles.primary} onClick={() => void install(release)}>Install update</button> : null}
-          {state.status === "error" ? <button className={styles.primary} onClick={() => void download(release, { version: release.version, updateType: "optional", minimumSupportedVersion: "", sha256: "" })}>Retry download</button> : null}
+          {state.status === "ready" || state.status === "permission" ? <button className={styles.primary} onClick={() => void install(release, state.manifest, state.mandatory)}>Install update</button> : null}
+          {state.status === "error" ? <button className={styles.primary} onClick={() => void download(release, state.manifest, state.mandatory)}>Retry download</button> : null}
           {state.status !== "downloading" && state.status !== "available" && !mandatory ? <button className={styles.secondary} onClick={dismiss}>Close</button> : null}
         </div>
       </section>
