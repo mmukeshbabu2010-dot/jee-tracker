@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### What's new
+
+- Added in-app Android update checks for the latest stable GitHub Release, with release notes, optional/important/mandatory update policies, direct APK downloads, progress, retry and Android installer hand-off.
+- Added native APK SHA-256, package ID, version-code and signing-certificate verification before installation.
+- Added a separate PWA update prompt that waits for the student before activating a new service worker.
+
+### Security and compatibility
+
+- Preserved the Android package ID and existing release-signing configuration; updates require Android's normal user-approved installer.
+- Signed releases now publish a verification manifest beside the APK. Update policy is configured through optional GitHub Actions repository variables.
+
 ## [1.3.2] - 2026-12-27
 
 ### What's improved
