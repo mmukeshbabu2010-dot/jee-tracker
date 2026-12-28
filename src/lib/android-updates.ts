@@ -33,9 +33,9 @@ const RELEASE_PAGE_PREFIX = "https://github.com/mmukeshbabu2010-dot/jee-tracker/
 export function parseVersion(value: string): [number, number, number] | null {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(value);
   if (!match) return null;
-  const parts = match.slice(1).map(Number);
-  if (parts.some((part) => !Number.isSafeInteger(part))) return null;
-  return parts as [number, number, number];
+  const [major, minor, patch] = match.slice(1).map(Number);
+  if (![major, minor, patch].every(Number.isSafeInteger)) return null;
+  return [major, minor, patch];
 }
 
 export function compareVersions(left: string, right: string): number {
