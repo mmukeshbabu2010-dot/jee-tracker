@@ -30,6 +30,7 @@ import { parseISODate } from "@/lib/dates";
 import { EmptyState, FieldError, Panel } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/toast";
+import { settleExpiredFocusTimer } from "@/lib/studyLog";
 
 type SaveStatus = "idle" | "saving" | "saved";
 
@@ -105,8 +106,9 @@ export default function SettingsPage() {
     const next = presetToExam(preset);
     setDraft((prev) => ({ ...prev, exams: [...prev.exams, next] }));
   }
-  function handleExport() {
+  async function handleExport() {
     try {
+      if (!(await settleExpiredFocusTimer())) throw new Error("A completed focus session could not be saved. Retry before exporting.");
       const now = new Date();
       const backup = exportBackup(store);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -312,7 +314,7 @@ export default function SettingsPage() {
             <span className="chip warn" role="status">{backupWarning}</span>
           ) : null}
         </div>
-        <p className="hint">Backup is a file on your device. Import replaces current data on this device.</p>
+        <p className="hint">Backup is a file on your device. Import replaces current data; backups made before Study Logs preserve your current study history.</p>
         <FieldError>{importError}</FieldError>
       </Panel>
 
@@ -342,7 +344,7 @@ export default function SettingsPage() {
       <ConfirmDialog
         open={confirmImport !== null}
         title="Replace data on this device?"
-        message="Importing a backup replaces your videos, target and exam dates with the ones in the file. Export a backup first if you want to keep the current data."
+        message="Importing a backup replaces your videos, study history, syllabus progress, target and exam dates with the data in the file. If the backup predates Study Logs, your current study history is preserved. Export a backup first if you want a separate copy."
         confirmLabel="Import and replace"
         onCancel={() => setConfirmImport(null)}
         onConfirm={() => {
