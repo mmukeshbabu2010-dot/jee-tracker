@@ -43,10 +43,12 @@ function reportStorageError(message: string): void {
 
 /** Prefix for every key the app is allowed to read, write or delete. */
 export const STORAGE_PREFIX = "jee_tracker_";
+/** Kept outside the legacy namespace so older app versions cannot erase study history during restore. */
+export const STUDY_SESSIONS_STORAGE_KEY = "jee_study_sessions_v1";
 
 /** True for keys inside the JEE Tracker namespace. Other apps' keys are never touched. */
 export function isStorageKey(key: string): boolean {
-  return typeof key === "string" && key.startsWith(STORAGE_PREFIX) && key.length > STORAGE_PREFIX.length;
+  return typeof key === "string" && ((key.startsWith(STORAGE_PREFIX) && key.length > STORAGE_PREFIX.length) || key === STUDY_SESSIONS_STORAGE_KEY);
 }
 
 function assertStorageKey(key: string): void {
@@ -63,6 +65,8 @@ export interface StoreTransaction {
 
 export interface Store {
   read<T>(key: string): T | undefined;
+  readFresh<T>(key: string): T | undefined;
+  writeStrict<T>(key: string, value: T): void;
   write<T>(key: string, value: T): void;
   remove(key: string): void;
   clear(): void;
@@ -156,6 +160,16 @@ export function createStore(
     }
   }
 
+  // A different tab may have committed newer study history. Invalidate this
+  // tab's snapshot and notify React subscribers when a namespaced key changes.
+  eventTarget?.addEventListener("storage", (event) => {
+    const storageEvent = event as StorageEvent;
+    if (storageEvent.key === null) cache.clear();
+    else if (isStorageKey(storageEvent.key)) cache.delete(storageEvent.key);
+    else return;
+    emit();
+  });
+
   /**
    * Write a batch of changes. Persists to storage first; if any write fails,
    * every touched key is restored to its previous raw value and the cache is
@@ -232,6 +246,24 @@ export function createStore(
         cache.set(key, undefined);
         return undefined;
       }
+    },
+
+    readFresh<T>(key: string): T | undefined {
+      assertStorageKey(key);
+      const raw = storage.getItem(key);
+      if (raw === null) { cache.delete(key); return undefined; }
+      const value = JSON.parse(raw) as T;
+      cache.set(key, value);
+      return value;
+    },
+
+    writeStrict<T>(key: string, value: T): void {
+      assertStorageKey(key);
+      const serialized = JSON.stringify(value);
+      if (serialized === undefined) throw new Error("This study session could not be serialized.");
+      storage.setItem(key, serialized);
+      cache.set(key, value);
+      emit();
     },
 
     write<T>(key: string, value: T): void {
