@@ -86,7 +86,6 @@ export function AndroidUpdateManager() {
         const release = validateStableRelease(await response.json() as StableRelease);
         localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
         if (compareVersions(release.version, APP_VERSION) <= 0) return;
-        if (localStorage.getItem(DISMISSED_VERSION_KEY) === release.version) return;
         const manifest = await updater.getReleaseManifest({
           manifestUrl: release.manifestUrl,
           version: release.version,
@@ -95,6 +94,7 @@ export function AndroidUpdateManager() {
           throw new Error("The release update manifest is invalid.");
         }
         const mandatory = isMandatoryForInstalledVersion(manifest, APP_VERSION);
+        if (!mandatory && localStorage.getItem(DISMISSED_VERSION_KEY) === release.version) return;
         if (active) setState({ status: "available", release, manifest, mandatory });
       } catch (error) {
         console.warn("JEE Tracker update check failed:", error);
