@@ -1,0 +1,137 @@
+.backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 56%);
+}
+
+.dialog {
+  width: min(100%, 28rem);
+  max-height: min(85dvh, 42rem);
+  overflow: auto;
+  padding: 1.35rem;
+  border: 1px solid var(--border, rgb(128 128 128 / 25%));
+  border-radius: 1.1rem;
+  background: var(--panel, var(--card, Canvas));
+  color: var(--text, CanvasText);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 22%);
+}
+
+.eyebrow {
+  margin-bottom: .45rem;
+  color: var(--accent, #c2410c);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.version {
+  margin: .45rem 0 1rem;
+  color: var(--muted, #777);
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.notes {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 1rem 0;
+  padding: .9rem;
+  border-radius: .75rem;
+  background: var(--surface, rgb(128 128 128 / 9%));
+}
+
+.notes h3 {
+  margin: 0 0 .45rem;
+  font-size: .9rem;
+}
+
+.notes p,
+.help,
+.error {
+  margin: 0;
+  color: var(--muted, #777);
+  font-size: .88rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #b42318;
+}
+
+.progressBlock {
+  margin: 1.2rem 0;
+}
+
+.progressTrack {
+  height: .55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface, rgb(128 128 128 / 18%));
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #c2410c);
+  transition: width .2s ease;
+}
+
+.progressBlock p {
+  margin: .5rem 0 0;
+  color: var(--muted, #777);
+  font-size: .8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.25rem;
+}
+
+.primary,
+.secondary {
+  min-height: 2.7rem;
+  padding: .65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: .7rem;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  flex: 1 1 10rem;
+  background: var(--accent, #c2410c);
+  color: white;
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--border, rgb(128 128 128 / 30%));
+  color: inherit;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill { transition: none; }
+}
