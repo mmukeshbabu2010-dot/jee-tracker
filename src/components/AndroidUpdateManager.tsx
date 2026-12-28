@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { APP_VERSION } from "@/lib/version";
 import {
   compareVersions,
+  getStableReleaseVersion,
   isMandatoryForInstalledVersion,
   validateStableRelease,
   type StableRelease,
@@ -83,9 +84,11 @@ export function AndroidUpdateManager() {
           cache: "no-store",
         });
         if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}.`);
-        const release = validateStableRelease(await response.json() as StableRelease);
+        const latest = await response.json() as StableRelease;
+        const latestVersion = getStableReleaseVersion(latest);
         localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
-        if (compareVersions(release.version, APP_VERSION) <= 0) return;
+        if (compareVersions(latestVersion, APP_VERSION) <= 0) return;
+        const release = validateStableRelease(latest);
         const manifest = await updater.getReleaseManifest({
           manifestUrl: release.manifestUrl,
           version: release.version,
