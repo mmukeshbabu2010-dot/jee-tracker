@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   compareVersions,
+  getStableReleaseVersion,
   isMandatoryForInstalledVersion,
   validateStableRelease,
   type StableRelease,
@@ -34,6 +35,10 @@ describe("Android update release validation", () => {
     expect(compareVersions("1.10.0", "1.9.9")).toBe(1);
     expect(compareVersions("1.3.2", "1.3.3")).toBe(-1);
     expect(compareVersions("1.3.3", "1.3.3")).toBe(0);
+  });
+
+  it("can compare the current version before requiring new-release assets", () => {
+    expect(getStableReleaseVersion(release({ assets: [] }))).toBe("1.3.3");
   });
 
   it("accepts only the official stable release with both expected assets", () => {
