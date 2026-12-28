@@ -127,7 +127,7 @@ export function StudyLog() {
         window.sessionStorage.setItem("jee-tracker-focus-timer", JSON.stringify({ subject: focusSubject, durationMinutes: focusLength, remainingSeconds: remaining, running: false, deadline: null }));
       }
     } catch { /* session storage is optional; the timer still works while this page is open */ }
-  }, [running, remaining, focusSubject, focusLength]);
+  }, [timerRestored, running, remaining, focusSubject, focusLength]);
 
   async function submitSession(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
