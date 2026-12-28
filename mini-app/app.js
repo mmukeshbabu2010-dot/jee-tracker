@@ -5,6 +5,7 @@ import { JEE_MAIN_2027_SESSIONS, JEE_MAIN_2027_PRESETS } from "./exam-presets.js
 const AG = window.AntiGem;
 
 const STORAGE_KEY = "jee_tracker_v1";
+const FOCUS_TIMER_KEY = "jee_tracker_focus_timer_v1";
 const SEED_VIDEOS = [
   { id: "I5HicSOfM-E", title: "Mind Management for JEE & NEET: Stop Distractions & Build Multi-Hour Focus", url: "https://www.youtube.com/watch?v=I5HicSOfM-E", subject: "Other", chapter: "Mindset & Focus", courseIds: ["jee2027", "jee2028"], date: "2026-12-14" },
   { id: "gOQjJVunxKI", title: "JEE Main 2027 Maths Strategy: High-Weightage Chapters & Repeated Topics (325 PYQs Data)", url: "https://www.youtube.com/watch?v=gOQjJVunxKI", subject: "Mathematics", chapter: "Strategy", courseIds: ["jee2027"], date: "2026-12-14" },
@@ -245,6 +246,36 @@ function localDateISO(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function loadFocusTimer() {
+  const fresh = { durationMinutes: 25, remainingSeconds: 25 * 60, deadline: null, subject: "Physics", intervalId: null };
+  try {
+    const raw = localStorage.getItem(FOCUS_TIMER_KEY);
+    if (!raw) return fresh;
+    const value = JSON.parse(raw);
+    const durationMinutes = value?.durationMinutes === 50 ? 50 : 25;
+    const subject = ["Physics", "Chemistry", "Mathematics", "Other"].includes(value?.subject) ? value.subject : "Physics";
+    const deadline = Number.isFinite(value?.deadline) && value.deadline > 0 ? value.deadline : null;
+    const storedRemaining = Number(value?.remainingSeconds);
+    const remainingSeconds = deadline
+      ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      : Number.isFinite(storedRemaining)
+        ? Math.max(0, Math.min(durationMinutes * 60, storedRemaining))
+        : durationMinutes * 60;
+    return { durationMinutes, remainingSeconds, deadline, subject, intervalId: null };
+  } catch {
+    return fresh;
+  }
+}
+
+function persistFocusTimer() {
+  try {
+    const { durationMinutes, remainingSeconds, deadline, subject } = focusTimer;
+    localStorage.setItem(FOCUS_TIMER_KEY, JSON.stringify({ durationMinutes, remainingSeconds, deadline, subject }));
+  } catch {
+    // The timer remains usable for this page session if storage is unavailable.
+  }
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -408,7 +439,7 @@ function youtubeIdCandidate(rawUrl) {
 // ==================== State & navigation ====================
 let state = load();
 let activePage = "home";
-const focusTimer = { durationMinutes: 25, remainingSeconds: 25 * 60, deadline: null, intervalId: null, subject: "Physics" };
+const focusTimer = loadFocusTimer();
 let appliedTheme = null;
 
 function resolveCurrentTheme() {
@@ -630,7 +661,7 @@ function renderLogPage() {
     <div class="study-log-columns">
       <section class="card focus-card"><div class="study-section-heading"><div><p class="eyebrow">FOCUS TIMER</p><h2>One block at a time</h2></div><span class="focus-tag">${focusTimer.durationMinutes} min</span></div>
         <div class="focus-clock" id="focusTimeLeft" role="timer" aria-live="off">${formatFocusClock(remaining)}</div>
-        <p class="muted focus-caption">A completed focus block is added to your study log automatically.</p>
+        <p class="muted focus-caption">Your timer continues across refreshes. A completed focus block is added to your study log automatically.</p>
         <label class="field"><span>Study subject</span><select class="select" id="focusSubject" ${focusTimer.deadline ? "disabled" : ""}>${subjects.map(subject => `<option value="${subject}"${focusTimer.subject === subject ? " selected" : ""}>${subject}</option>`).join("")}</select></label>
         <div class="focus-presets"><button class="btn${focusTimer.durationMinutes === 25 ? " primary" : ""}" type="button" data-focus-length="25" ${focusTimer.deadline ? "disabled" : ""}>25 minutes</button><button class="btn${focusTimer.durationMinutes === 50 ? " primary" : ""}" type="button" data-focus-length="50" ${focusTimer.deadline ? "disabled" : ""}>50 minutes</button></div>
         <div class="focus-actions"><button class="btn primary" type="button" data-focus-action="${focusTimer.deadline ? "pause" : "start"}">${focusTimer.deadline ? "Pause" : remaining === focusTimer.durationMinutes * 60 ? "Start focus" : "Resume"}</button><button class="btn" type="button" data-focus-action="reset">Reset</button></div>
@@ -676,6 +707,7 @@ function updateFocusTimer() {
     stopFocusInterval();
     focusTimer.deadline = null;
     focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+    persistFocusTimer();
     if (recordStudySession({ date: localDateISO(), subject: focusTimer.subject, topic: "Focus timer", durationMinutes: focusTimer.durationMinutes, note: "Completed focus session", kind: "focus" })) {
       showToast(`${focusTimer.durationMinutes}-minute focus session saved.`);
       renderLogPage();
@@ -687,6 +719,7 @@ function updateFocusTimer() {
 function startFocusTimer() {
   if (focusTimer.remainingSeconds <= 0) focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
   focusTimer.deadline = Date.now() + focusTimer.remainingSeconds * 1000;
+  persistFocusTimer();
   stopFocusInterval();
   focusTimer.intervalId = window.setInterval(updateFocusTimer, 1000);
   renderLogPage();
@@ -695,6 +728,7 @@ function startFocusTimer() {
 function pauseFocusTimer() {
   if (focusTimer.deadline) focusTimer.remainingSeconds = Math.max(0, Math.ceil((focusTimer.deadline - Date.now()) / 1000));
   focusTimer.deadline = null;
+  persistFocusTimer();
   stopFocusInterval();
   renderLogPage();
 }
@@ -702,6 +736,7 @@ function pauseFocusTimer() {
 function resetFocusTimer() {
   focusTimer.deadline = null;
   focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+  persistFocusTimer();
   stopFocusInterval();
   renderLogPage();
 }
@@ -1163,13 +1198,14 @@ function bind() {
     }
   });
   document.addEventListener("change", (event) => {
-    if (event.target && event.target.id === "focusSubject") focusTimer.subject = event.target.value;
+    if (event.target && event.target.id === "focusSubject") { focusTimer.subject = event.target.value; persistFocusTimer(); }
   });
   document.addEventListener("click", (event) => {
     const preset = event.target.closest("[data-focus-length]");
     if (preset && !focusTimer.deadline) {
       focusTimer.durationMinutes = Number(preset.dataset.focusLength);
       focusTimer.remainingSeconds = focusTimer.durationMinutes * 60;
+      persistFocusTimer();
       renderLogPage(); return;
     }
     const action = event.target.closest("[data-focus-action]");
@@ -1364,3 +1400,7 @@ renderCourses();
 renderCoursePage(); // populate course tab content (will re-render on navigation)
 renderSyllabus();
 showPage("home");
+if (focusTimer.deadline !== null) {
+  focusTimer.intervalId = window.setInterval(updateFocusTimer, 1000);
+  updateFocusTimer();
+}
