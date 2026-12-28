@@ -9,7 +9,6 @@ import android.provider.Settings;
 
 import androidx.core.content.FileProvider;
 
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -37,6 +36,7 @@ public class ApkUpdaterPlugin extends Plugin {
     private static final String APK_NAME = "app-release.apk";
     private static final int MAX_MANIFEST_BYTES = 16 * 1024;
     private static final int MAX_REDIRECTS = 5;
+    private static final long MAX_APK_BYTES = 150L * 1024L * 1024L;
 
     @PluginMethod
     public void getReleaseManifest(PluginCall call) {
@@ -171,6 +171,9 @@ public class ApkUpdaterPlugin extends Plugin {
         if ("mandatory".equals(updateType) && !minimum.matches("^\\d+\\.\\d+\\.\\d+$")) {
             throw new SecurityException("A mandatory update must declare its minimum supported version.");
         }
+        if (!minimum.isEmpty() && compareVersions(minimum, expectedVersion) > 0) {
+            throw new SecurityException("The minimum supported version cannot be newer than this release.");
+        }
         return manifest;
     }
 
@@ -247,7 +250,7 @@ public class ApkUpdaterPlugin extends Plugin {
     }
 
     private void downloadFile(String url, File destination) throws Exception {
-        HttpURLConnection connection = openTrustedConnection(url, Long.MAX_VALUE);
+        HttpURLConnection connection = openTrustedConnection(url, MAX_APK_BYTES);
         long total = connection.getContentLengthLong();
         long received = 0;
         try (InputStream input = connection.getInputStream();
@@ -255,8 +258,11 @@ public class ApkUpdaterPlugin extends Plugin {
             byte[] buffer = new byte[32 * 1024];
             int read;
             while ((read = input.read(buffer)) != -1) {
-                output.write(buffer, 0, read);
                 received += read;
+                if (received > MAX_APK_BYTES) {
+                    throw new SecurityException("The APK exceeds the allowed download size.");
+                }
+                output.write(buffer, 0, read);
                 JSObject progress = new JSObject();
                 progress.put("receivedBytes", received);
                 progress.put("totalBytes", total);
@@ -268,6 +274,16 @@ public class ApkUpdaterPlugin extends Plugin {
             connection.disconnect();
         }
         if (destination.length() == 0) throw new IllegalStateException("GitHub returned an empty APK.");
+    }
+
+    private int compareVersions(String left, String right) {
+        String[] a = left.split("\\.");
+        String[] b = right.split("\\.");
+        for (int index = 0; index < 3; index++) {
+            int comparison = Integer.compare(Integer.parseInt(a[index]), Integer.parseInt(b[index]));
+            if (comparison != 0) return comparison;
+        }
+        return 0;
     }
 
     private String sha256(File file) throws Exception {
