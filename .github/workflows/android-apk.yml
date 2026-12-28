@@ -189,14 +189,14 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const version = process.env.TAG_NAME.replace(/^v/, "");
-          const validVersion = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(version);
+          const validVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
           const updateType = process.env.UPDATE_TYPE;
           const minimum = process.env.MINIMUM_SUPPORTED_VERSION;
           if (!validVersion) throw new Error("Release tag must contain a stable semantic version.");
           if (!["optional", "important", "mandatory"].includes(updateType)) {
             throw new Error("JEE_TRACKER_UPDATE_TYPE must be optional, important or mandatory.");
           }
-          if (updateType === "mandatory" && !/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(minimum)) {
+          if (updateType === "mandatory" && !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(minimum)) {
             throw new Error("Mandatory updates require JEE_TRACKER_MINIMUM_SUPPORTED_VERSION.");
           }
           const compareVersions = (left, right) => {
@@ -207,7 +207,7 @@ jobs:
             }
             return 0;
           };
-          if (minimum && (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(minimum)
+          if (minimum && (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(minimum)
             || compareVersions(minimum, version) > 0)) {
             throw new Error("The minimum supported version must be a valid version no newer than this release.");
           }
@@ -222,7 +222,7 @@ jobs:
             updateType,
             minimumSupportedVersion: minimum || ""
           };
-          fs.writeFileSync("release-apk/update-manifest.json", JSON.stringify(manifest, null, 2) + "\\n");
+          fs.writeFileSync("release-apk/update-manifest.json", JSON.stringify(manifest, null, 2) + "\n");
           NODE
 
       - name: Create or update GitHub Release
