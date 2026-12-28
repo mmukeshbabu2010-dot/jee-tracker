@@ -60,7 +60,7 @@ function trustedAssetUrl(value: string, version: string, fileName: string): bool
 }
 
 export function getStableReleaseVersion(release: StableRelease): string {
-  const match = /^v(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.exec(release.tag_name);
+  const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(release.tag_name);
   if (!match || release.draft || release.prerelease) {
     throw new Error("GitHub did not return a stable JEE Tracker release.");
   }
