@@ -76,10 +76,18 @@ export function ServiceWorkerRegistrar() {
         Refresh now to use the latest website version. Your saved study data stays on this device.
       </span>
       <div style={{ display: "flex", flexWrap: "wrap", gap: ".5rem" }}>
-        <button type="button" onClick={() => void activateUpdate()} className="btn btn-primary">
+        <button
+          type="button"
+          onClick={() => void activateUpdate()}
+          style={{ border: 0, borderRadius: ".65rem", padding: ".6rem .9rem", background: "var(--accent, #c2410c)", color: "#fff", fontWeight: 700 }}
+        >
           Update now
         </button>
-        <button type="button" onClick={() => setUpdateReady(false)} className="btn btn-secondary">
+        <button
+          type="button"
+          onClick={() => setUpdateReady(false)}
+          style={{ border: "1px solid var(--border, #bbb)", borderRadius: ".65rem", padding: ".6rem .9rem", background: "transparent", color: "inherit", fontWeight: 650 }}
+        >
           Later
         </button>
       </div>
