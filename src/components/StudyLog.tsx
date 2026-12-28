@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSettings } from "@/lib/store";
 import {
   addStudySession,
@@ -42,8 +42,10 @@ export function StudyLog() {
   const [remaining, setRemaining] = useState(25 * 60);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
+  const [completionPending, setCompletionPending] = useState(false);
   const timerDeadline = useRef<number | null>(null);
   const completionSaved = useRef(false);
+  const completionInFlight = useRef(false);
 
   const todaySummary = useMemo(() => summarizeStudySessions(sessions, today), [sessions, today]);
   const weekStart = new Date(`${today}T12:00:00`);
@@ -52,6 +54,7 @@ export function StudyLog() {
   const weekMinutes = sessions.filter((session) => session.date >= weekStartISO && session.date <= today).reduce((sum, session) => sum + session.durationMinutes, 0);
   const recent = sessions.slice(0, 12);
 
+  /* eslint-disable react-hooks/set-state-in-effect -- browser storage is intentionally read only after hydration; it cannot be read during SSR. */
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem("jee-tracker-focus-timer");
@@ -79,6 +82,7 @@ export function StudyLog() {
       setTimerRestored(true);
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!running) return;
@@ -89,14 +93,30 @@ export function StudyLog() {
     return () => window.clearInterval(interval);
   }, [running]);
 
-  useEffect(() => {
-    if (!running || remaining !== 0 || completionSaved.current) return;
+  const completeFocusSession = useCallback(async () => {
+    if (completionInFlight.current || completionSaved.current) return;
+    const deadline = timerDeadline.current;
+    if (deadline === null) return;
+    completionInFlight.current = true;
     completionSaved.current = true;
-    addStudySession({ id: makeId(), date: localISODate(), subject: focusSubject, topic: "Focus timer", durationMinutes: focusLength, note: "Completed focus session", kind: "focus", createdAt: new Date().toISOString() });
-    timerDeadline.current = null;
-    setRunning(false);
-    setNotice(`${focusLength}-minute focus session saved.`);
-  }, [running, remaining, focusSubject, focusLength]);
+    try {
+      await addStudySession({ id: `focus-${Math.trunc(deadline)}`, date: localISODate(new Date(deadline)), subject: focusSubject, topic: "Focus timer", durationMinutes: focusLength, note: "Completed focus session", kind: "focus", createdAt: new Date(deadline).toISOString() });
+      timerDeadline.current = null;
+      setRunning(false);
+      setCompletionPending(false);
+      setNotice(`${focusLength}-minute focus session saved.`);
+    } catch {
+      completionSaved.current = false;
+      setCompletionPending(true);
+      setNotice("The completed focus session could not be saved. Your timer is kept for recovery; retry the save.");
+    } finally {
+      completionInFlight.current = false;
+    }
+  }, [focusLength, focusSubject]);
+
+  useEffect(() => {
+    if (running && remaining === 0 && !completionSaved.current) void completeFocusSession();
+  }, [running, remaining, completeFocusSession]);
 
   useEffect(() => {
     if (!timerRestored) return;
@@ -109,11 +129,11 @@ export function StudyLog() {
     } catch { /* session storage is optional; the timer still works while this page is open */ }
   }, [running, remaining, focusSubject, focusLength]);
 
-  function submitSession(event: React.FormEvent<HTMLFormElement>) {
+  async function submitSession(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     try {
-      addStudySession({ id: makeId(), date, subject, topic, durationMinutes: Number(duration), note, kind: "manual", createdAt: new Date().toISOString() });
+      await addStudySession({ id: makeId(), date, subject, topic, durationMinutes: Number(duration), note, kind: "manual", createdAt: new Date().toISOString() });
       setTopic("");
       setDuration("45");
       setNote("");
@@ -134,6 +154,7 @@ export function StudyLog() {
 
   function pauseTimer() {
     const deadline = timerDeadline.current;
+    if (deadline !== null && deadline <= Date.now()) { setRemaining(0); return; }
     const nextRemaining = deadline === null ? remaining : Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     timerDeadline.current = null;
     setRemaining(nextRemaining);
@@ -183,8 +204,9 @@ export function StudyLog() {
           <div className="focus-presets" aria-label="Focus duration">
             {([25, 50] as const).map((value) => <button key={value} type="button" className={`btn ${focusLength === value ? "primary" : ""}`} onClick={() => changeFocusLength(value)} disabled={running}>{value} minutes</button>)}
           </div>
-          <div className="focus-actions"><button className="btn primary" type="button" onClick={running ? pauseTimer : startTimer}>{running ? "Pause" : remaining === focusLength * 60 ? "Start focus" : "Resume"}</button><button className="btn" type="button" onClick={resetTimer}>Reset</button></div>
+          <div className="focus-actions"><button className="btn primary" type="button" onClick={running ? pauseTimer : startTimer}>{running ? "Pause" : remaining === focusLength * 60 ? "Start focus" : "Resume"}</button><button className="btn" type="button" onClick={resetTimer} disabled={completionPending}>Reset</button></div>
           {notice ? <p className="study-feedback" role="status">{notice}</p> : null}
+          {completionPending ? <button className="btn" type="button" onClick={() => void completeFocusSession()}>Retry saving completed session</button> : null}
         </section>
 
         <section className="card">
