@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const PWA_DISMISSED_AT_KEY = "jee-tracker.pwa-update.dismissed-at";
+const PWA_REMINDER_DELAY_MS = 12 * 60 * 60 * 1000;
+
 export function ServiceWorkerRegistrar() {
   const [updateReady, setUpdateReady] = useState(false);
 
@@ -10,6 +13,10 @@ export function ServiceWorkerRegistrar() {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
     let registration: ServiceWorkerRegistration | undefined;
     let refreshing = false;
+    const shouldPrompt = () => {
+      const dismissedAt = Number(localStorage.getItem(PWA_DISMISSED_AT_KEY) ?? "0");
+      return Date.now() - dismissedAt >= PWA_REMINDER_DELAY_MS;
+    };
 
     const onControllerChange = () => {
       if (refreshing) return;
@@ -21,7 +28,7 @@ export function ServiceWorkerRegistrar() {
       const installing = registration?.installing;
       if (!installing) return;
       installing.addEventListener("statechange", () => {
-        if (installing.state === "installed" && navigator.serviceWorker.controller) {
+        if (installing.state === "installed" && navigator.serviceWorker.controller && shouldPrompt()) {
           setUpdateReady(true);
         }
       });
@@ -31,7 +38,7 @@ export function ServiceWorkerRegistrar() {
     navigator.serviceWorker.register(`${basePath}/sw.js`, { updateViaCache: "none" })
       .then((value) => {
         registration = value;
-        if (registration.waiting && navigator.serviceWorker.controller) setUpdateReady(true);
+        if (registration.waiting && navigator.serviceWorker.controller && shouldPrompt()) setUpdateReady(true);
         registration.addEventListener("updatefound", onUpdateFound);
         void registration.update().catch(() => undefined);
       })
@@ -46,8 +53,13 @@ export function ServiceWorkerRegistrar() {
   }, []);
 
   const activateUpdate = async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
+    try {
+      localStorage.removeItem(PWA_DISMISSED_AT_KEY);
+      const registration = await navigator.serviceWorker.getRegistration();
+      registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
+    } catch {
+      // The active service worker remains available if update activation fails.
+    }
   };
 
   if (!updateReady) return null;
@@ -85,7 +97,10 @@ export function ServiceWorkerRegistrar() {
         </button>
         <button
           type="button"
-          onClick={() => setUpdateReady(false)}
+          onClick={() => {
+            localStorage.setItem(PWA_DISMISSED_AT_KEY, String(Date.now()));
+            setUpdateReady(false);
+          }}
           style={{ border: "1px solid var(--border, #bbb)", borderRadius: ".65rem", padding: ".6rem .9rem", background: "transparent", color: "inherit", fontWeight: 650 }}
         >
           Later
