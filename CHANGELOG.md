@@ -12,6 +12,7 @@
 
 - Preserved the Android package ID and existing release-signing configuration; updates require Android's normal user-approved installer.
 - Signed releases now publish a verification manifest beside the APK. Update policy is configured through optional GitHub Actions repository variables.
+- The first updater-enabled APK must be installed once through the existing release process; subsequent APK updates can be handled in-app.
 
 ## [1.3.2] - 2026-12-27
 
