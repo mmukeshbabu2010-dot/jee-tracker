@@ -1,5 +1,5 @@
 import type { Store } from "./storage";
-import { isStorageKey, storageKey } from "./storage";
+import { isStorageKey, storageKey, STUDY_SESSIONS_STORAGE_KEY } from "./storage";
 import { validateSettings } from "./settings";
 import { sanitizeImportedChapterStudyProgress } from "./chapterStudy";
 import { isLocalOnlyBackupKey } from "./backupMeta";
@@ -50,8 +50,8 @@ function isRealISODate(value: string): boolean {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 type Validator = (value: unknown) => unknown;
@@ -141,6 +141,62 @@ const validators: Record<string, { label: string; validate: Validator }> = {
       }
     },
   },
+  [STUDY_SESSIONS_STORAGE_KEY]: {
+    label: "study sessions",
+    validate(value) {
+      if (!Array.isArray(value) || value.length > 2000) fail("Backup study sessions must be a list of at most 2,000 entries.");
+      const seenIds = new Set<string>();
+      return value.map((entry, index) => {
+        if (!isPlainObject(entry)) fail(`Backup study session #${index + 1} is not valid.`);
+        if (typeof entry.id !== "string" || entry.id.trim() === "") fail(`Backup study session #${index + 1} is missing its id.`);
+        const sessionId = entry.id.trim().slice(0, 100);
+        if (seenIds.has(sessionId)) fail(`Backup study session #${index + 1} duplicates an earlier session id.`);
+        seenIds.add(sessionId);
+        if (typeof entry.date !== "string" || !isRealISODate(entry.date)) fail(`Backup study session #${index + 1} has an invalid date.`);
+        if (!SUBJECTS.includes(entry.subject as (typeof SUBJECTS)[number])) fail(`Backup study session #${index + 1} has an invalid subject.`);
+        if (typeof entry.durationMinutes !== "number" || !Number.isInteger(entry.durationMinutes) || entry.durationMinutes < 1 || entry.durationMinutes > 1440) fail(`Backup study session #${index + 1} has an invalid duration.`);
+        if (entry.topic !== undefined && typeof entry.topic !== "string") fail(`Backup study session #${index + 1} has an invalid topic.`);
+        if (entry.note !== undefined && typeof entry.note !== "string") fail(`Backup study session #${index + 1} has an invalid note.`);
+        if (entry.kind !== undefined && entry.kind !== "manual" && entry.kind !== "focus") fail(`Backup study session #${index + 1} has an invalid type.`);
+        if (entry.createdAt !== undefined && (typeof entry.createdAt !== "string" || Number.isNaN(Date.parse(entry.createdAt)))) fail(`Backup study session #${index + 1} has an invalid creation date.`);
+        return {
+          id: sessionId, date: entry.date,
+          subject: entry.subject as (typeof SUBJECTS)[number], topic: typeof entry.topic === "string" ? entry.topic.trim().slice(0, 120) : "",
+          durationMinutes: entry.durationMinutes, note: typeof entry.note === "string" ? entry.note.trim().slice(0, 500) : "",
+          kind: entry.kind === "focus" ? "focus" : "manual",
+          createdAt: typeof entry.createdAt === "string" ? entry.createdAt : `${entry.date}T12:00:00.000Z`,
+        };
+      });
+    },
+  },
+  [storageKey("study-sessions")]: {
+    label: "study sessions",
+    validate(value) {
+      if (!Array.isArray(value) || value.length > 2000) fail("Backup study sessions must be a list of at most 2,000 entries.");
+      const seenIds = new Set<string>();
+      return value.map((entry, index) => {
+        if (!isPlainObject(entry)) fail(`Backup study session #${index + 1} is not valid.`);
+        if (typeof entry.id !== "string" || entry.id.trim() === "") fail(`Backup study session #${index + 1} is missing its id.`);
+        const sessionId = entry.id.trim().slice(0, 100);
+        if (seenIds.has(sessionId)) fail(`Backup study session #${index + 1} duplicates an earlier session id.`);
+        seenIds.add(sessionId);
+        if (typeof entry.date !== "string" || !isRealISODate(entry.date)) fail(`Backup study session #${index + 1} has an invalid date.`);
+        if (!SUBJECTS.includes(entry.subject as (typeof SUBJECTS)[number])) fail(`Backup study session #${index + 1} has an invalid subject.`);
+        if (typeof entry.durationMinutes !== "number" || !Number.isInteger(entry.durationMinutes) || entry.durationMinutes < 1 || entry.durationMinutes > 1440) fail(`Backup study session #${index + 1} has an invalid duration.`);
+        if (entry.topic !== undefined && typeof entry.topic !== "string") fail(`Backup study session #${index + 1} has an invalid topic.`);
+        if (entry.note !== undefined && typeof entry.note !== "string") fail(`Backup study session #${index + 1} has an invalid note.`);
+        if (entry.kind !== undefined && entry.kind !== "manual" && entry.kind !== "focus") fail(`Backup study session #${index + 1} has an invalid type.`);
+        if (entry.createdAt !== undefined && (typeof entry.createdAt !== "string" || Number.isNaN(Date.parse(entry.createdAt)))) fail(`Backup study session #${index + 1} has an invalid creation date.`);
+        return {
+          id: sessionId, date: entry.date,
+          subject: entry.subject as (typeof SUBJECTS)[number], topic: typeof entry.topic === "string" ? entry.topic.trim().slice(0, 120) : "",
+          durationMinutes: entry.durationMinutes, note: typeof entry.note === "string" ? entry.note.trim().slice(0, 500) : "",
+          kind: entry.kind === "focus" ? "focus" : "manual",
+          createdAt: typeof entry.createdAt === "string" ? entry.createdAt : `${entry.date}T12:00:00.000Z`,
+        };
+      });
+    },
+  },
 };
 
 /** Keys this version of the app knows how to validate and restore. */
@@ -210,7 +266,7 @@ export function exportBackup(store: Store): BackupFile {
   const data: Record<string, unknown> = {};
   for (const key of store.keys()) {
     if (!isStorageKey(key)) continue;
-    if (isLocalOnlyBackupKey(key)) continue;
+    if (isLocalOnlyBackupKey(key) && key !== STUDY_SESSIONS_STORAGE_KEY) continue;
     const value = store.read<unknown>(key);
     if (value !== undefined) {
       data[key] = value;
@@ -232,13 +288,26 @@ export interface ImportResult {
  * Restore a backup file into the store.
  *
  * The whole file is validated first; nothing is written if validation fails.
- * On success the backup replaces the JEE Tracker data (stale keys not present
- * in the backup are removed) while unrelated browser storage is preserved. If
- * writing fails part-way, all touched keys are rolled back and
- * {@link BackupRestoreError} is thrown.
+ * On success the backup replaces JEE Tracker data while protected local keys
+ * (including study history omitted by older backups) and unrelated browser
+ * storage are preserved. If writing fails part-way, touched keys are rolled
+ * back and {@link BackupRestoreError} is thrown.
  */
 export function importBackup(store: Store, input: unknown): ImportResult {
   const backup = validateBackup(input);
+  const legacyStudyKey = storageKey("study-sessions");
+  if (backup.data[STUDY_SESSIONS_STORAGE_KEY] === undefined && backup.data[legacyStudyKey] !== undefined) {
+    backup.data[STUDY_SESSIONS_STORAGE_KEY] = backup.data[legacyStudyKey];
+  }
+  delete backup.data[legacyStudyKey];
+  // Carry forward local history when the incoming backup predates the
+  // standalone key. Include it in the same transaction as the restore.
+  if (backup.data[STUDY_SESSIONS_STORAGE_KEY] === undefined && store.readFresh(STUDY_SESSIONS_STORAGE_KEY) === undefined) {
+    const legacyStudySessions = store.readFresh<unknown>(storageKey("study-sessions"));
+    if (legacyStudySessions !== undefined) {
+      backup.data[STUDY_SESSIONS_STORAGE_KEY] = validators[storageKey("study-sessions")].validate(legacyStudySessions);
+    }
+  }
   const entries = Object.entries(backup.data);
   const skipped = [...backup.unknownKeys];
 

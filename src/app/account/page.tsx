@@ -7,14 +7,16 @@ import { backupFilename } from "@/lib/backupMeta";
 import { EmptyState, Panel } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/toast";
+import { settleExpiredFocusTimer } from "@/lib/studyLog";
 
 export default function AccountPage() {
   const [importError, setImportError] = useState<string | null>(null);
   const [confirmImport, setConfirmImport] = useState<File | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  function handleExport() {
+  async function handleExport() {
     try {
+      if (!(await settleExpiredFocusTimer())) throw new Error("A completed focus session could not be saved. Retry before exporting.");
       const now = new Date();
       const backup = exportBackup(store);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -85,14 +87,14 @@ export default function AccountPage() {
         </div>
         {importError ? <p className="hint" style={{ color: "var(--bad)", marginTop: 10 }} role="alert">{importError}</p> : null}
         <p className="hint" style={{ marginTop: 10 }}>
-          Export downloads a JSON backup. Import replaces the current data on this device.
+          Export downloads a JSON backup. Import replaces current data; older backups preserve study history.
         </p>
       </Panel>
 
       <ConfirmDialog
         open={confirmImport !== null}
         title="Replace current data?"
-        message="Importing a backup will replace the data on this device. Download a backup first if you want to keep a copy."
+        message="Importing a backup will replace data on this device, including study history when the file contains it. If the backup predates Study Logs, your current study history is preserved. Download a backup first if you want a separate copy."
         confirmLabel="Import backup"
         destructive
         onCancel={() => setConfirmImport(null)}

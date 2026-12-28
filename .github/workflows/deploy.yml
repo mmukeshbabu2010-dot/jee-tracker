@@ -36,6 +36,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check standalone mini-app syntax
+        run: node --check mini-app/app.js
       - name: Type check
         run: pnpm typecheck
       - name: Lint

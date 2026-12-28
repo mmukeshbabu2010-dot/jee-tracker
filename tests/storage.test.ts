@@ -38,6 +38,7 @@ describe("storage", () => {
   it("recognises the JEE Tracker namespace", () => {
     expect(isStorageKey(storageKey("settings"))).toBe(true);
     expect(isStorageKey("jee_tracker_")).toBe(false);
+    expect(isStorageKey("jee_study_sessions_v1")).toBe(true);
     expect(isStorageKey("theme")).toBe(false);
     expect(isStorageKey("other_app_settings")).toBe(false);
   });
@@ -47,6 +48,23 @@ describe("storage", () => {
     const key = storageKey("k");
     store.write(key, { a: 1 });
     expect(store.read<{ a: number }>(key)).toEqual({ a: 1 });
+  });
+
+  it("strict writes surface storage failures instead of reporting success", () => {
+    const mem = createMemoryStorage();
+    mem.setItem = () => { throw new Error("QuotaExceededError"); };
+    const store = createStore(mem, null);
+    expect(() => store.writeStrict(storageKey("study"), [])).toThrow("QuotaExceededError");
+  });
+
+  it("reads the latest persisted value even after a stale cache read", () => {
+    const mem = createMemoryStorage();
+    const key = storageKey("study");
+    const store = createStore(mem, null);
+    store.writeStrict(key, ["first"]);
+    expect(store.read(key)).toEqual(["first"]);
+    mem.setItem(key, JSON.stringify(["other-tab"]));
+    expect(store.readFresh(key)).toEqual(["other-tab"]);
   });
 
   it("reports a failed write but keeps the value in memory", () => {
