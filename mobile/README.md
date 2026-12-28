@@ -83,6 +83,24 @@ Pull requests can produce a short-lived debug APK artifact for testing. A versio
 
 For stable public downloads, use the APK asset attached to a GitHub Release. Do not distribute unsigned or debug builds as production updates.
 
+## In-app Android updates
+
+The Android app checks the official JEE Tracker GitHub Releases API for the latest stable release. It ignores drafts and prereleases, shows the release notes, and offers a direct in-app APK download. The native updater downloads the release manifest and APK over HTTPS, verifies the SHA-256 digest, checks the package ID and version, and compares the APK signing certificate with the installed app before handing the file to Android's package installer. Android always asks the student to approve installation; the app never installs silently.
+
+Every signed release includes two assets:
+
+- `app-release.apk`: the signed Android package.
+- `update-manifest.json`: package ID, version, APK asset name, SHA-256 digest and update policy.
+
+The release workflow reads two optional GitHub Actions repository variables:
+
+- `JEE_TRACKER_UPDATE_TYPE`: `optional` (default), `important` or `mandatory`.
+- `JEE_TRACKER_MINIMUM_SUPPORTED_VERSION`: required for `mandatory`, for example `1.3.0`.
+
+Set these under **Settings → Secrets and variables → Actions → Variables**. Use `mandatory` only when versions below the stated minimum genuinely cannot continue working safely or correctly. The minimum version must be a valid semantic version no newer than the release being published. Leave the default `optional` for normal releases.
+
+The web/PWA update flow is separate: a new service worker waits until the student selects **Update now**. Choosing **Later** leaves the current app running until the student accepts the update.
+
 ## Important behaviour to verify on a real device
 
 - Progress is stored in the Android app's WebView storage. It is separate from Chrome/browser storage and is not cloud-synced.
