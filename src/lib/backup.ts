@@ -300,11 +300,13 @@ export function importBackup(store: Store, input: unknown): ImportResult {
     backup.data[STUDY_SESSIONS_STORAGE_KEY] = backup.data[legacyStudyKey];
   }
   delete backup.data[legacyStudyKey];
-  // Migrate only after the incoming file is validated. The standalone key is
-  // intentionally invisible to legacy builds' stale-key cleanup.
-  if (store.readFresh(STUDY_SESSIONS_STORAGE_KEY) === undefined) {
+  // Carry forward local history when the incoming backup predates the
+  // standalone key. Include it in the same transaction as the restore.
+  if (backup.data[STUDY_SESSIONS_STORAGE_KEY] === undefined && store.readFresh(STUDY_SESSIONS_STORAGE_KEY) === undefined) {
     const legacyStudySessions = store.readFresh<unknown>(storageKey("study-sessions"));
-    if (legacyStudySessions !== undefined) store.writeStrict(STUDY_SESSIONS_STORAGE_KEY, legacyStudySessions);
+    if (legacyStudySessions !== undefined) {
+      backup.data[STUDY_SESSIONS_STORAGE_KEY] = validators[storageKey("study-sessions")].validate(legacyStudySessions);
+    }
   }
   const entries = Object.entries(backup.data);
   const skipped = [...backup.unknownKeys];
