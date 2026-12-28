@@ -87,6 +87,8 @@ For stable public downloads, use the APK asset attached to a GitHub Release. Do 
 
 The Android app checks the official JEE Tracker GitHub Releases API for the latest stable release. It ignores drafts and prereleases, shows the release notes, and offers a direct in-app APK download. The native updater downloads the release manifest and APK over HTTPS, verifies the SHA-256 digest, checks the package ID and version, and compares the APK signing certificate with the installed app before handing the file to Android's package installer. Android always asks the student to approve installation; the app never installs silently.
 
+**First rollout:** the updater is included in the next Android app release that contains this feature. Students on older APKs must install that first updater-enabled release once using the existing manual release process. After that, future APK releases can be detected and installed from inside JEE Tracker.
+
 Every signed release includes two assets:
 
 - `app-release.apk`: the signed Android package.
