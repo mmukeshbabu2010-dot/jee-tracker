@@ -162,6 +162,7 @@ export function StudyLog() {
   }
 
   function resetTimer() {
+    if (completionInFlight.current || completionPending) return;
     timerDeadline.current = null;
     setRunning(false);
     completionSaved.current = false;
