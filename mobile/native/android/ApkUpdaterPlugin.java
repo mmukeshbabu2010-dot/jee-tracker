@@ -42,7 +42,7 @@ public class ApkUpdaterPlugin extends Plugin {
     public void getReleaseManifest(PluginCall call) {
         String url = call.getString("manifestUrl");
         String version = call.getString("version");
-        if (!isReleaseUrl(url, version)) {
+        if (!isReleaseUrl(url, version, "update-manifest.json")) {
             call.reject("The update manifest URL is not a trusted JEE Tracker release asset.");
             return;
         }
@@ -66,7 +66,7 @@ public class ApkUpdaterPlugin extends Plugin {
         String manifestUrl = call.getString("manifestUrl");
         String apkUrl = call.getString("apkUrl");
         String version = call.getString("version");
-        if (!isReleaseUrl(manifestUrl, version) || !isReleaseUrl(apkUrl, version)) {
+        if (!isReleaseUrl(manifestUrl, version, "update-manifest.json") || !isReleaseUrl(apkUrl, version, APK_NAME)) {
             call.reject("The APK URL is not a trusted JEE Tracker release asset.");
             return;
         }
@@ -177,14 +177,17 @@ public class ApkUpdaterPlugin extends Plugin {
         return manifest;
     }
 
-    private boolean isReleaseUrl(String value, String version) {
+    private boolean isReleaseUrl(String value, String version, String expectedAsset) {
         if (value == null || version == null || !version.matches("^\\d+\\.\\d+\\.\\d+$")) return false;
         try {
             Uri uri = Uri.parse(value);
             return "https".equals(uri.getScheme())
                 && "github.com".equals(uri.getHost())
                 && uri.getPath() != null
-                && uri.getPath().startsWith("/mmukeshbabu2010-dot/jee-tracker/releases/download/v" + version + "/");
+                && uri.getPath().equals("/mmukeshbabu2010-dot/jee-tracker/releases/download/v" + version + "/" + expectedAsset)
+                && uri.getUserInfo() == null
+                && uri.getFragment() == null
+                && (uri.getPort() == -1 || uri.getPort() == 443);
         } catch (Exception ignored) {
             return false;
         }
