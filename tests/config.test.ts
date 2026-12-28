@@ -53,6 +53,7 @@ describe("PWA resources work under any base path", () => {
     expect(installHandler).not.toContain("skipWaiting");
     expect(sw).toContain('event.data?.type === "SKIP_WAITING"');
     expect(sw).toContain('const CACHE_NAME = "jee-tracker-v4"');
+    expect(sw).toContain('k.startsWith("jee-tracker-")');
   });
 });
 
