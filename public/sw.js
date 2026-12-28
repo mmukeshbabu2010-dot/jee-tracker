@@ -2,7 +2,7 @@
 // same file works under GitHub Pages (/jee-tracker/) and at the root (Vercel).
 const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/+$/, "");
 
-const CACHE_NAME = "jee-tracker-v3";
+const CACHE_NAME = "jee-tracker-v4";
 const APP_SHELL = [
   `${BASE_PATH}/`,
   `${BASE_PATH}/manifest.webmanifest`,
@@ -13,9 +13,14 @@ const OFFLINE_FALLBACK = `${BASE_PATH}/`;
 const STATIC_PREFIX = `${BASE_PATH}/_next/static/`;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()),
-  );
+  // Keep an update waiting until the student chooses to activate it.
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
