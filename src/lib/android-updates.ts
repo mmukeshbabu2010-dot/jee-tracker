@@ -59,15 +59,23 @@ function trustedAssetUrl(value: string, version: string, fileName: string): bool
   }
 }
 
-export function validateStableRelease(release: StableRelease): VerifiedRelease {
-  const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(release.tag_name);
+export function getStableReleaseVersion(release: StableRelease): string {
+  const match = /^v(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.exec(release.tag_name);
   if (!match || release.draft || release.prerelease) {
     throw new Error("GitHub did not return a stable JEE Tracker release.");
   }
   const version = match.slice(1).join(".");
   const expectedPage = `${RELEASE_PAGE_PREFIX}v${version}`;
-  if (release.html_url !== expectedPage || !Array.isArray(release.assets)) {
+  if (release.html_url !== expectedPage) {
     throw new Error("The release does not belong to the official JEE Tracker repository.");
+  }
+  return version;
+}
+
+export function validateStableRelease(release: StableRelease): VerifiedRelease {
+  const version = getStableReleaseVersion(release);
+  if (!Array.isArray(release.assets)) {
+    throw new Error("The stable release has no downloadable assets.");
   }
   const apk = release.assets.find((asset) => asset.name === "app-release.apk");
   const manifest = release.assets.find((asset) => asset.name === "update-manifest.json");
