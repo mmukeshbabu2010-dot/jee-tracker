@@ -116,6 +116,16 @@ if (buildType === "release") {
 
 fs.writeFileSync(appGradlePath, gradleConfig);
 
+const nativeUpdater = spawnSync(
+  process.execPath,
+  [path.join(scriptDir, "install-native-updater.mjs")],
+  { cwd: path.resolve(scriptDir, ".."), stdio: "inherit" },
+);
+if (nativeUpdater.error || nativeUpdater.status !== 0) {
+  console.error(nativeUpdater.error?.message || "Could not install the native APK updater.");
+  process.exit(nativeUpdater.status ?? 1);
+}
+
 let result;
 try {
   result = spawnSync(

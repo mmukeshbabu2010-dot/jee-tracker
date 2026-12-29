@@ -47,6 +47,16 @@ describe("PWA resources work under any base path", () => {
     expect(sw).not.toContain('"/jee-tracker');
     expect(sw).not.toContain("'/jee-tracker");
   });
+
+  it("waits for the student before activating a website update", () => {
+    const installStart = sw.indexOf('self.addEventListener("install"');
+    const messageStart = sw.indexOf('self.addEventListener("message"');
+    const installHandler = sw.slice(installStart, messageStart);
+    expect(installHandler).not.toContain("skipWaiting");
+    expect(sw).toContain('event.data?.type === "SKIP_WAITING"');
+    expect(sw).toContain('const CACHE_NAME = "jee-tracker-v4"');
+    expect(sw).toContain('k.startsWith("jee-tracker-")');
+  });
 });
 
 
