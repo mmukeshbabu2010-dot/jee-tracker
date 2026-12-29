@@ -31,13 +31,48 @@ export function deriveVersionCode(version) {
   return versionCode;
 }
 
-export function replaceAppVersion(gradleConfig, version) {
-  deriveVersionCode(version);
+export function resolveAndroidReleaseVersion(tagName, packageVersion) {
+  if (!tagName) {
+    return { version: packageVersion, versionCode: deriveVersionCode(packageVersion) };
+  }
+  if (tagName === `v${packageVersion}`) {
+    return { version: packageVersion, versionCode: deriveVersionCode(packageVersion) };
+  }
+
+  const match = /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))-beta\.([1-9]\d*)$/.exec(tagName);
+  if (!match) {
+    throw new Error(`Release tag ${tagName} must match v${packageVersion} or use the vX.Y.Z-beta.N prerelease format.`);
+  }
+
+  const taggedBaseVersion = match[1];
+  const taggedBase = parseSemanticVersion(taggedBaseVersion);
+  const current = parseSemanticVersion(packageVersion);
+  const isNewer =
+    taggedBase.major > current.major ||
+    (taggedBase.major === current.major && taggedBase.minor > current.minor) ||
+    (taggedBase.major === current.major && taggedBase.minor === current.minor && taggedBase.patch > current.patch);
+  if (!isNewer) {
+    throw new Error("A beta release tag must target a version newer than the current package version.");
+  }
+
+  const prereleaseNumber = Number(match[2]);
+  const versionCode = deriveVersionCode(packageVersion) + prereleaseNumber;
+  if (!Number.isSafeInteger(versionCode) || versionCode >= deriveVersionCode(taggedBaseVersion)) {
+    throw new Error("Beta sequence number is too large for the Android version-code range reserved before the stable release.");
+  }
+
+  return { version: `${taggedBaseVersion}-beta.${prereleaseNumber}`, versionCode };
+}
+
+export function replaceAppVersion(gradleConfig, version, versionCode = deriveVersionCode(version)) {
+  if (!Number.isSafeInteger(versionCode) || versionCode < 1 || versionCode > MAX_ANDROID_VERSION_CODE) {
+    throw new Error(`Android version code must be between 1 and ${MAX_ANDROID_VERSION_CODE}.`);
+  }
   if (!/versionCode\s+\d+/.test(gradleConfig) || !/versionName\s+["'][^"']+["']/.test(gradleConfig)) {
     throw new Error("Could not find versionCode/versionName in generated app/build.gradle.");
   }
   return gradleConfig
-    .replace(/versionCode\s+\d+/, `versionCode ${deriveVersionCode(version)}`)
+    .replace(/versionCode\s+\d+/, `versionCode ${versionCode}`)
     .replace(/versionName\s+["'][^"']+["']/, `versionName "${version}"`);
 }
 
