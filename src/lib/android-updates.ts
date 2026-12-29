@@ -81,16 +81,8 @@ export function compareVersions(left: string, right: string): number {
   return 0;
 }
 function trustedAssetUrl(value: string, version: string, fileName: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:"
-      && url.hostname === "github.com"
-      && url.pathname === `/mmukeshbabu-dot/jee-tracker/releases/download/v${version}/${fileName}`;
-  } catch {
-    return false;
-  }
+  return value === `https://github.com/mmukeshbabu2010-dot/jee-tracker/releases/download/v${version}/${fileName}`;
 }
-
 export function getStableReleaseVersion(release: StableRelease): string {
   const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(release.tag_name);
   if (!match || release.draft || release.prerelease) {

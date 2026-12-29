@@ -94,6 +94,7 @@ describe("Capacitor Android wrapper", () => {
   it("installs the custom native updater into generated Capacitor projects", () => {
     expect(buildScript).toContain("install-native-updater.mjs");
     expect(nativeUpdaterScript).toContain("registerPlugin(ApkUpdaterPlugin.class)");
+    expect(nativeUpdaterScript).toContain("public void onCreate(Bundle savedInstanceState)");
     expect(nativeUpdaterScript).toContain("REQUEST_INSTALL_PACKAGES");
     expect(nativeUpdaterScript).toContain("FileProvider");
     expect(nativeUpdaterPlugin).toContain("@CapacitorPlugin(name = \"ApkUpdater\")");

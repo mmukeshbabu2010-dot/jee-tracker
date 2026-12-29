@@ -38,9 +38,18 @@ const mainActivity = walk(path.join(androidDir, "app", "src", "main", "java"))
 if (!mainActivity) throw new Error("Generated Capacitor MainActivity.java was not found.");
 let activity = fs.readFileSync(mainActivity, "utf8");
 if (!activity.includes("registerPlugin(ApkUpdaterPlugin.class)")) {
-  const marker = "super.onCreate(savedInstanceState);";
-  if (!activity.includes(marker)) throw new Error("Could not safely register ApkUpdaterPlugin in MainActivity.");
-  activity = activity.replace(marker, `registerPlugin(ApkUpdaterPlugin.class);\n        ${marker}`);
+  const classMarker = "public class MainActivity extends BridgeActivity {";
+  if (!activity.includes(classMarker)) throw new Error("Unexpected Capacitor MainActivity template; cannot safely register the updater.");
+  if (!activity.includes("import android.os.Bundle;")) {
+    activity = activity.replace("package com.vruntime.jeetracker;", "package com.vruntime.jeetracker;\n\nimport android.os.Bundle;");
+  }
+  activity = activity.replace(classMarker, classMarker + `
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ApkUpdaterPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+`);
   fs.writeFileSync(mainActivity, activity);
 }
 
