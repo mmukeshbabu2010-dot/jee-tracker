@@ -4,6 +4,7 @@ import {
   decodeKeystoreBase64,
   deriveVersionCode,
   parseSemanticVersion,
+  resolveAndroidReleaseVersion,
   removeReleaseSigning,
   replaceAppVersion,
 } from "../mobile/scripts/android-build-utils.mjs";
@@ -34,10 +35,28 @@ describe("Android build utilities", () => {
     expect(() => deriveVersionCode("01.2.1")).toThrow(/semantic/i);
   });
 
+  it("resolves stable and beta release tags with upgrade-safe Android version codes", () => {
+    expect(resolveAndroidReleaseVersion("v1.3.2", "1.3.2")).toEqual({
+      version: "1.3.2",
+      versionCode: 1_003_002,
+    });
+    expect(resolveAndroidReleaseVersion("v1.4.0-beta.1", "1.3.2")).toEqual({
+      version: "1.4.0-beta.1",
+      versionCode: 1_003_003,
+    });
+    expect(resolveAndroidReleaseVersion("v1.4.0-beta.2", "1.3.2").versionCode).toBe(1_003_004);
+    expect(() => resolveAndroidReleaseVersion("v1.3.2-beta.1", "1.3.2")).toThrow(/newer/i);
+    expect(() => resolveAndroidReleaseVersion("v1.4.0-beta.0", "1.3.2")).toThrow(/format/i);
+    expect(() => resolveAndroidReleaseVersion("v1.4.0-rc.1", "1.3.2")).toThrow(/format/i);
+  });
+
   it("updates Gradle version metadata safely", () => {
     const gradle = 'android { defaultConfig { versionCode 1 versionName "1.0.0" } }';
     expect(replaceAppVersion(gradle, "1.2.1")).toContain("versionCode 1002001");
     expect(replaceAppVersion(gradle, "1.2.1")).toContain('versionName "1.2.1"');
+    expect(replaceAppVersion(gradle, "1.4.0-beta.1", 1_003_003)).toContain("versionCode 1003003");
+    expect(replaceAppVersion(gradle, "1.4.0-beta.1", 1_003_003)).toContain('versionName "1.4.0-beta.1"');
+    expect(() => replaceAppVersion(gradle, "1.4.0-beta.1", 0)).toThrow(/version code/i);
   });
 
   it("adds and removes release signing configuration predictably", () => {
