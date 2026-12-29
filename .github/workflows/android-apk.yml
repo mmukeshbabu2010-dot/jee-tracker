@@ -180,7 +180,6 @@ jobs:
           path: release-apk
 
       - name: Create verified update manifest
-        if: ${{ !contains(github.ref_name, '-') }}
         env:
           TAG_NAME: ${{ github.ref_name }}
           UPDATE_TYPE: ${{ vars.JEE_TRACKER_UPDATE_TYPE || 'optional' }}
@@ -233,10 +232,12 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          ASSETS=(release-apk/app-release.apk)
+          if [ -f release-apk/update-manifest.json ]; then ASSETS+=(release-apk/update-manifest.json); fi
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" release-apk/app-release.apk release-apk/update-manifest.json --clobber
+            gh release upload "$TAG_NAME" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG_NAME" release-apk/app-release.apk release-apk/update-manifest.json \
+            gh release create "$TAG_NAME" "${ASSETS[@]}" \
               --title "JEE Tracker $TAG_NAME" \
               --generate-notes
           fi
