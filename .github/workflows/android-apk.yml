@@ -180,6 +180,7 @@ jobs:
           path: release-apk
 
       - name: Create verified update manifest
+        if: ${{ !contains(github.ref_name, '-') }}
         env:
           TAG_NAME: ${{ github.ref_name }}
           UPDATE_TYPE: ${{ vars.JEE_TRACKER_UPDATE_TYPE || 'optional' }}

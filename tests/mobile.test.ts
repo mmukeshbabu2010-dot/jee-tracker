@@ -104,6 +104,8 @@ describe("Capacitor Android wrapper", () => {
 
   it("publishes a checksum-bearing manifest beside each signed release APK", () => {
     expect(releaseWorkflow).toContain("update-manifest.json");
+    expect(releaseWorkflow).toContain("!contains(github.ref_name, '-')");
+    expect(releaseWorkflow).toContain("--prerelease");
     expect(releaseWorkflow).toContain("sha256");
     expect(releaseWorkflow).toContain("JEE_TRACKER_UPDATE_TYPE");
     expect(releaseWorkflow).toContain("JEE_TRACKER_MINIMUM_SUPPORTED_VERSION");
