@@ -5,6 +5,12 @@ import { useSettings, store } from "@/lib/store";
 import { daysUntilISODate, formatDay } from "@/lib/dates";
 import { useVideos } from "@/lib/videos";
 import { Panel } from "@/components/ui";
+import { useStudentProfile, dismissProfileSetup } from "@/lib/profile";
+import { useSyncExternalStore } from "react";
+
+const subscribeNever = () => () => {};
+const isClientSnapshot = () => true;
+const isServerSnapshot = () => false;
 
 function formatMinutes(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -15,6 +21,8 @@ function formatMinutes(minutes: number): string {
 
 export default function HomePage() {
   const settings = useSettings();
+  const profile = useStudentProfile();
+  const hydrated = useSyncExternalStore(subscribeNever, isClientSnapshot, isServerSnapshot);
   const videos = useVideos();
   const exams = [...settings.exams].sort((a, b) => a.date.localeCompare(b.date));
   const storedCount = store.keys().length;
@@ -47,6 +55,21 @@ export default function HomePage() {
           <Link className="btn primary" href="/settings">Add exam date</Link>
         </section>
       )}
+
+      {hydrated && profile.setupState === "unset" ? (
+        <Panel title="Set up your student profile" sub="One minute, saved only on this device.">
+          <p className="muted" style={{ marginTop: 0 }}>
+            Tell us your standard and board so JEE Tracker fits where you are. Optional fields can
+            stay blank, and you can skip this entirely.
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link className="btn primary" href="/profile">Set up profile</Link>
+            <button className="btn" type="button" onClick={() => dismissProfileSetup()}>
+              Not now
+            </button>
+          </div>
+        </Panel>
+      ) : null}
 
       <div className="stat-grid">
         <div className="stat-card" style={{ "--stat-color": "var(--accent)" } as React.CSSProperties}>

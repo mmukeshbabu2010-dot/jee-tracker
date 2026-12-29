@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
+import { trackAnalyticsEvent, trackRouteView } from "@/lib/analytics";
 import { Toaster } from "./Toaster";
 import { AndroidUpdateManager } from "./AndroidUpdateManager";
 
@@ -25,6 +26,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/errors", label: "Mistakes", phase: "Phase 3" },
   { href: "/reports", label: "Reports", phase: "Phase 4" },
   { href: "/settings", label: "Settings" },
+  { href: "/profile", label: "Profile" },
+  { href: "/feedback", label: "Feedback" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/insights", label: "Insights" },
   { href: "/about", label: "About" },
 ];
 
@@ -74,6 +79,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const activeItem = NAV_ITEMS.find((item) => (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)));
+
+  // Privacy-first analytics: counted only with consent (see lib/analytics).
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      trackAnalyticsEvent("app_opened");
+    }
+    trackRouteView(pathname);
+  }, [pathname]);
 
   return (
     <div className="app-shell">

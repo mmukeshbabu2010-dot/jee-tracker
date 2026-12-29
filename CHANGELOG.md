@@ -4,6 +4,13 @@
 
 ### What's new
 
+- Added a privacy-first Student Profile (standard and board required; nickname, state, exam goal, language, and subjects of interest optional), stored only on the device with a one-time skip-able setup prompt.
+- Added a Feedback Centre with star ratings, bug reports (expected/actual behaviour, optional screenshot, auto-detected version and platform), feature requests with local voting and statuses, and quick-feedback questions. Submissions save locally first and are sent only when the student explicitly opens a prefilled GitHub issue or downloads/copies the bundle.
+- Added optional, consent-based usage analytics: aggregated counters only, off by default, never included in backups, with opt-out and one-tap deletion in Privacy Settings.
+- Added a local Insights dashboard aggregating this device's profile choices, feedback, and (consented) usage counters, with an anonymous export bundle that excludes nicknames, contact emails, and screenshot data.
+
+### What's new
+
 - Added offline daily study logs with manual entries, subject-wise time totals, a rolling 7-day summary and recent session history.
 - Added 25- and 50-minute focus timer sessions that are recorded automatically when completed. The web timer survives route changes within the same tab.
 - Included study sessions in validated device backups while keeping older backup files compatible.

@@ -3,6 +3,8 @@ import { isStorageKey, storageKey, STUDY_SESSIONS_STORAGE_KEY } from "./storage"
 import { validateSettings } from "./settings";
 import { sanitizeImportedChapterStudyProgress } from "./chapterStudy";
 import { isLocalOnlyBackupKey } from "./backupMeta";
+import { parseProfileStrict } from "./profile";
+import { normalizeSubmissions, normalizeSubmission } from "./feedback";
 
 export const BACKUP_VERSION = 1;
 
@@ -167,6 +169,26 @@ const validators: Record<string, { label: string; validate: Validator }> = {
           createdAt: typeof entry.createdAt === "string" ? entry.createdAt : `${entry.date}T12:00:00.000Z`,
         };
       });
+    },
+  },
+  [storageKey("profile")]: {
+    label: "student profile",
+    validate(value) {
+      const profile = parseProfileStrict(value);
+      if (!profile) fail("Backup student profile is not valid.");
+      return profile;
+    },
+  },
+  [storageKey("feedback")]: {
+    label: "feedback",
+    validate(value) {
+      if (!Array.isArray(value) || value.length > 200) {
+        fail("Backup feedback must be a list of at most 200 entries.");
+      }
+      value.forEach((entry, index) => {
+        if (!normalizeSubmission(entry)) fail(`Backup feedback #${index + 1} is not valid.`);
+      });
+      return normalizeSubmissions(value);
     },
   },
   [storageKey("study-sessions")]: {

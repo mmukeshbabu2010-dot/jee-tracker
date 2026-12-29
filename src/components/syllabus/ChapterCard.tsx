@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { SyllabusChapter } from '@/data/syllabus';
+import { trackAnalyticsEvent } from '@/lib/analytics';
 import {
   countDone,
   isDone,
@@ -198,7 +199,10 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                       const nextPending = { ...pendingStatuses, [field]: nextStatus };
                       setPendingStatuses(nextPending);
                       const saved = updateChapterStudy(chapter.id, nextPending);
-                      if (saved) setPendingStatuses({});
+                      if (saved) {
+                        setPendingStatuses({});
+                        if (field === 'revision') trackAnalyticsEvent('revision_used');
+                      }
                       setStatusSaveFailed(!saved);
                     }}
                   >

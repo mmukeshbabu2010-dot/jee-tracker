@@ -104,6 +104,8 @@ Then open `http://127.0.0.1:8899/`. For AntiGem, add or copy the complete `mini-
 
 The current clients are designed for local-first use and store user data on the device/browser. Review the app's backup/restore options before clearing app or browser storage. A hosted account or backend is not required for the current local-first setup.
 
+The main web/Android app includes an optional student profile (standard and board; everything else optional), a Feedback Centre that saves submissions on-device before any explicit GitHub-issue or download submission, consent-based aggregated usage counters (off by default, never in backups), and a local Insights dashboard. See [docs/PROFILE_FEEDBACK_INSIGHTS.md](docs/PROFILE_FEEDBACK_INSIGHTS.md). The standalone `mini-app/` client does not yet include these screens.
+
 ## Project status
 
 This is an actively developed project. Some areas outside the syllabus browser are still placeholders or planned phases. Check the relevant screen and source before assuming that a listed destination is fully implemented.

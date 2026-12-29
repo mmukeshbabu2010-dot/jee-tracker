@@ -10,6 +10,7 @@ import {
   useStudySessions,
   type StudySubject,
 } from "@/lib/studyLog";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 function formatMinutes(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -140,7 +141,9 @@ export function StudyLog() {
       setNotice("Study session saved on this device.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save this session.");
+      return;
     }
+    trackAnalyticsEvent("study_tracker_used");
   }
 
   function startTimer() {

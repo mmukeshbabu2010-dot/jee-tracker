@@ -1799,3 +1799,13 @@ table.table th {
 .study-local-note { margin: -4px 0 0; text-align: center; }
 @media (max-width: 760px) { .study-log-columns { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .study-log-intro { display: block; } .study-log-date { display: block; margin-top: 8px; } .study-summary-grid { gap: 6px; } .study-summary-card { padding: 10px; } .study-summary-card strong { font-size: 17px; } .study-entry-form { grid-template-columns: 1fr; } .study-entry-form .field, .study-entry-form .field:nth-of-type(3), .study-entry-form .field:nth-of-type(5), .study-entry-form .field-error, .study-entry-form button { grid-column: 1; } .subject-time-row { grid-template-columns: 82px minmax(30px, 1fr) 64px; gap: 8px; } }
+
+/* Feedback & insights */
+.star-row { display: flex; align-items: center; gap: 2px; }
+.star-btn { appearance: none; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 28px; line-height: 1; padding: 4px 3px; }
+.star-btn.active { color: var(--accent); }
+.star-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; cursor: pointer; }
+.check-row input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent); }
+.mini-bar { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.mini-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); min-width: 2px; }
