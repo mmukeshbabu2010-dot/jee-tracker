@@ -9,6 +9,7 @@ import {
   parseSemanticVersion,
   removeReleaseSigning,
   replaceAppVersion,
+  resolveAndroidReleaseVersion,
 } from "./android-build-utils.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -53,9 +54,23 @@ if (!fs.existsSync(appGradlePath)) {
   process.exit(1);
 }
 
+let releaseVersion = rootPackage.version;
+let releaseVersionCode;
+if (buildType === "release" && process.env.GITHUB_REF_NAME) {
+  try {
+    ({ version: releaseVersion, versionCode: releaseVersionCode } = resolveAndroidReleaseVersion(
+      process.env.GITHUB_REF_NAME,
+      rootPackage.version,
+    ));
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
 let gradleConfig = fs.readFileSync(appGradlePath, "utf8");
 try {
-  gradleConfig = replaceAppVersion(gradleConfig, rootPackage.version);
+  gradleConfig = replaceAppVersion(gradleConfig, releaseVersion, releaseVersionCode);
 } catch (error) {
   console.error(`${error.message} Refusing to build an APK with an unknown version.`);
   process.exit(1);
@@ -76,10 +91,6 @@ if (buildType === "release") {
     process.exit(1);
   }
 
-  if (process.env.GITHUB_REF_NAME && process.env.GITHUB_REF_NAME !== `v${rootPackage.version}`) {
-    console.error(`Release tag must be v${rootPackage.version} to match package.json.`);
-    process.exit(1);
-  }
 
   let keystore;
   try {
