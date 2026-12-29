@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { Toaster } from "./Toaster";
+import { AndroidUpdateManager } from "./AndroidUpdateManager";
 
 export interface NavItem {
   href: string;
@@ -146,6 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         })}
       </aside>
 
+      <AndroidUpdateManager />
       <Toaster />
     </div>
   );

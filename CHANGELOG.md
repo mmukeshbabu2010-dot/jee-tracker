@@ -8,6 +8,18 @@
 - Added 25- and 50-minute focus timer sessions that are recorded automatically when completed. The web timer survives route changes within the same tab.
 - Included study sessions in validated device backups while keeping older backup files compatible.
 
+### What's new
+
+- Added in-app Android update checks for the latest stable GitHub Release, with release notes, optional/important/mandatory update policies, direct APK downloads, progress, retry and Android installer hand-off.
+- Added native APK SHA-256, package ID, version-code and signing-certificate verification before installation.
+- Added a separate PWA update prompt that waits for the student before activating a new service worker.
+
+### Security and compatibility
+
+- Preserved the Android package ID and existing release-signing configuration; updates require Android's normal user-approved installer.
+- Signed releases now publish a verification manifest beside the APK. Update policy is configured through optional GitHub Actions repository variables.
+- The first updater-enabled APK must be installed once through the existing release process; subsequent APK updates can be handled in-app.
+
 ## [1.3.2] - 2026-12-27
 
 ### What's improved

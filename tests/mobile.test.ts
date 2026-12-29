@@ -20,6 +20,9 @@ const lockfile = JSON.parse(readFileSync(resolve(root, "mobile/package-lock.json
 const workflow = readFileSync(resolve(root, ".github/workflows/android-apk.yml"), "utf8");
 const buildScript = readFileSync(resolve(root, "mobile/scripts/build-android.mjs"), "utf8");
 const buildUtils = readFileSync(resolve(root, "mobile/scripts/android-build-utils.mjs"), "utf8");
+const nativeUpdaterScript = readFileSync(resolve(root, "mobile/scripts/install-native-updater.mjs"), "utf8");
+const nativeUpdaterPlugin = readFileSync(resolve(root, "mobile/native/android/ApkUpdaterPlugin.java"), "utf8");
+const releaseWorkflow = workflow;
 
 describe("Capacitor Android wrapper", () => {
   it("uses the current app version and bundles the Next.js static export", () => {
@@ -86,5 +89,22 @@ describe("Capacitor Android wrapper", () => {
     expect(workflow).toContain("ANDROID_KEY_ALIAS");
     expect(workflow).toContain("ANDROID_KEY_PASSWORD");
     expect(workflow).toContain("gh release create");
+  });
+
+  it("installs the custom native updater into generated Capacitor projects", () => {
+    expect(buildScript).toContain("install-native-updater.mjs");
+    expect(nativeUpdaterScript).toContain("registerPlugin(ApkUpdaterPlugin.class)");
+    expect(nativeUpdaterScript).toContain("REQUEST_INSTALL_PACKAGES");
+    expect(nativeUpdaterScript).toContain("FileProvider");
+    expect(nativeUpdaterPlugin).toContain("@CapacitorPlugin(name = \"ApkUpdater\")");
+    expect(nativeUpdaterPlugin).toContain("MessageDigest.isEqual");
+    expect(nativeUpdaterPlugin).toContain("getSigningCertificateHistory");
+  });
+
+  it("publishes a checksum-bearing manifest beside each signed release APK", () => {
+    expect(releaseWorkflow).toContain("update-manifest.json");
+    expect(releaseWorkflow).toContain("sha256");
+    expect(releaseWorkflow).toContain("JEE_TRACKER_UPDATE_TYPE");
+    expect(releaseWorkflow).toContain("JEE_TRACKER_MINIMUM_SUPPORTED_VERSION");
   });
 });
