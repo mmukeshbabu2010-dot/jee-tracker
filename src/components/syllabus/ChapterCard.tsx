@@ -10,8 +10,14 @@ import {
   useSyllabusProgress,
 } from '@/lib/syllabusProgress';
 import {
+  CHAPTER_CHECKPOINTS,
+  CHAPTER_STATUS_LABELS,
+  deriveChapterStatus,
+  nextCheckpoint,
   updateChapterStudy,
   useChapterStudyRecord,
+  type ChapterCheckpointKey,
+  type ChapterStudyRecord,
   type ChapterStudyStatus,
   type ChapterStudyField,
   shouldDeferExternalMemoUpdate,
@@ -28,6 +34,37 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
   );
   const [statusSaveFailed, setStatusSaveFailed] = useState(false);
   const [pendingStatuses, setPendingStatuses] = useState<Partial<Record<ChapterStudyField, ChapterStudyStatus>>>({});
+  const [pendingTicks, setPendingTicks] = useState<Partial<Record<ChapterCheckpointKey, boolean>>>({});
+
+  function fireCheckpointAnalytics(before: ChapterStudyRecord, pending: Partial<Record<ChapterCheckpointKey, boolean>>) {
+    for (const checkpoint of CHAPTER_CHECKPOINTS) {
+      if (pending[checkpoint.key] === true && !before[checkpoint.key]) {
+        if (checkpoint.key === 'revision1' || checkpoint.key === 'revision2') {
+          trackAnalyticsEvent('revision_used');
+        } else if (checkpoint.key === 'pyqs' || checkpoint.key === 'practiceTest') {
+          trackAnalyticsEvent('study_tracker_used');
+        }
+        // formulaSheet intentionally fires no event
+      }
+    }
+  }
+
+  function toggleCheckpoint(key: ChapterCheckpointKey) {
+    const current = pendingTicks[key] ?? study[key];
+    const nextPending = { ...pendingTicks, [key]: !current };
+    const saved = updateChapterStudy(chapter.id, { ...pendingStatuses, ...nextPending });
+    if (saved) {
+      fireCheckpointAnalytics(study, nextPending);
+      if (pendingStatuses.revision !== undefined && pendingStatuses.revision !== study.revision) {
+        trackAnalyticsEvent('revision_used');
+      }
+      setPendingTicks({});
+      setPendingStatuses({});
+    } else {
+      setPendingTicks(nextPending);
+    }
+    setStatusSaveFailed(!saved);
+  }
   const memoDraftRef = useRef(study.memo);
   const savedMemoRef = useRef(study.memo);
   const deferredExternalMemoRef = useRef<string | null>(null);
@@ -99,6 +136,8 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   const topicCount = chapter.topics.length;
   const subCount = total;
+  const derivedStatus = deriveChapterStatus(study, done, total);
+  const upcoming = nextCheckpoint(study);
 
   return (
     <div className="card syllabus-card">
@@ -120,6 +159,14 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
             {subCount === 1 ? '' : 's'}
           </div>
           {chapter.note ? <div className="muted small syllabus-note">{chapter.note}</div> : null}
+          <div className="chapter-status-row">
+            <span className={`chip${derivedStatus === 'completed' ? ' ok' : ''}`}>
+              {CHAPTER_STATUS_LABELS[derivedStatus]}
+            </span>
+            <span className="muted small">
+              {upcoming ? `Next checkpoint: ${upcoming.label}` : 'All checkpoints done'}
+            </span>
+          </div>
           <div className="chapter-progress">
             <div
               className="progress"
@@ -132,7 +179,7 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
               <span style={{ width: `${pct}%`, background: color }} />
             </div>
             <span className="progress-label">
-              {done}/{total} done
+              {done}/{total} subtopics done
             </span>
           </div>
         </div>
@@ -142,32 +189,6 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
       </button>
       {open ? (
         <div className="syllabus-body">
-          {chapter.topics.map((topic) => (
-            <div key={topic.name} className="syllabus-topic">
-              <div className="syllabus-topic-name">{topic.name}</div>
-              <ul className="subtopic-list">
-                {topic.subtopics.map((st) => {
-                  const key = progressKey(chapter.id, topic.name, st);
-                  const checked = isDone(progress, key);
-                  return (
-                    <li key={st}>
-                      <label
-                        className={`subtopic${checked ? ' done' : ''}`}
-                        style={{ ['--subject' as string]: color }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleSubtopic(key)}
-                        />
-                        <span>{st}</span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
           <section
             className="chapter-study-panel"
             aria-labelledby={`chapter-study-${chapter.id}`}
@@ -203,7 +224,7 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                         setPendingStatuses({});
                         if (field === 'revision') trackAnalyticsEvent('revision_used');
                       }
-                      setStatusSaveFailed(!saved);
+                      setStatusSaveFailed(!saved || Object.keys(pendingTicks).length > 0);
                     }}
                   >
                     <option value="not-started">Not started</option>
@@ -213,6 +234,31 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                 </label>
               ))}
             </div>
+            <fieldset className="field checkpoint-fieldset">
+              <legend style={{ fontWeight: 600 }}>Preparation checkpoints</legend>
+              <p className="hint" style={{ margin: '4px 0 0' }}>
+                Tick each step as you finish it. The Revision dropdown above is your overall revision
+                status; Revision 1 and 2 ticks are separate passes — set both as you go.
+              </p>
+              <div className="checkpoint-row">
+                {CHAPTER_CHECKPOINTS.map((checkpoint) => {
+                  const display = pendingTicks[checkpoint.key] ?? study[checkpoint.key];
+                  return (
+                    <button
+                      key={checkpoint.key}
+                      type="button"
+                      className={`checkpoint-btn${display ? ' active' : ''}`}
+                      aria-pressed={display}
+                      aria-label={`${chapter.name}: ${checkpoint.label}`}
+                      onClick={() => toggleCheckpoint(checkpoint.key)}
+                    >
+                      {display ? '✓ ' : ''}
+                      {checkpoint.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             {statusSaveFailed ? (
               <div role="alert" aria-live="assertive" className="hint" style={{ marginTop: 8 }}>
                 Study status changed in this session but could not be saved on this device. It may
@@ -222,8 +268,15 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
                   className="btn btn-secondary"
                   style={{ marginLeft: 8 }}
                   onClick={() => {
-                    const saved = updateChapterStudy(chapter.id, pendingStatuses);
-                    if (saved) setPendingStatuses({});
+                    const saved = updateChapterStudy(chapter.id, { ...pendingStatuses, ...pendingTicks });
+                    if (saved) {
+                      fireCheckpointAnalytics(study, pendingTicks);
+                      if (pendingStatuses.revision !== undefined && pendingStatuses.revision !== study.revision) {
+                        trackAnalyticsEvent('revision_used');
+                      }
+                      setPendingStatuses({});
+                      setPendingTicks({});
+                    }
                     setStatusSaveFailed(!saved);
                   }}
                 >
@@ -287,6 +340,32 @@ export function ChapterCardView({ chapter, color }: { chapter: SyllabusChapter; 
               ) : null}
             </label>
           </section>
+          {chapter.topics.map((topic) => (
+            <div key={topic.name} className="syllabus-topic">
+              <div className="syllabus-topic-name">{topic.name}</div>
+              <ul className="subtopic-list">
+                {topic.subtopics.map((st) => {
+                  const key = progressKey(chapter.id, topic.name, st);
+                  const checked = isDone(progress, key);
+                  return (
+                    <li key={st}>
+                      <label
+                        className={`subtopic${checked ? ' done' : ''}`}
+                        style={{ ['--subject' as string]: color }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSubtopic(key)}
+                        />
+                        <span>{st}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </div>
       ) : null}
     </div>

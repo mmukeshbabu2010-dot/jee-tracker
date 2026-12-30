@@ -61,6 +61,18 @@ export function countDone(progress: SyllabusProgress, keys: string[]): number {
   return count;
 }
 
+export type SubtopicState = "none" | "partial" | "full";
+
+/**
+ * Shared subtopic signal for card, derived status, and dashboard.
+ * `full` requires exact counts (done === total with total > 0), never a
+ * rounded percentage; a chapter with no subtopics is always `none`.
+ */
+export function subtopicState(done: number, total: number): SubtopicState {
+  if (total <= 0 || done <= 0) return "none";
+  return done >= total ? "full" : "partial";
+}
+
 export function toggleSubtopic(key: string): void {
   store.write(KEY, toggleKey(readProgress(), key));
 }

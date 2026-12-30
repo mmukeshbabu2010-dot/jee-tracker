@@ -6,7 +6,7 @@ import {
 } from "../src/lib/chapterStudy";
 describe("chapter study progress", () => {
   it("starts with independent not-started statuses and an empty memo", () => {
-    expect(DEFAULT_CHAPTER_STUDY_RECORD).toEqual({ theory: "not-started", questions: "not-started", revision: "not-started", memo: "" });
+    expect(DEFAULT_CHAPTER_STUDY_RECORD).toEqual({ theory: "not-started", questions: "not-started", revision: "not-started", memo: "", pyqs: false, practiceTest: false, revision1: false, revision2: false, formulaSheet: false });
   });
   it("updates one chapter immutably", () => {
     const before = {};
@@ -17,13 +17,15 @@ describe("chapter study progress", () => {
   it("keeps fields and memos independent", () => {
     const first = updateChapterStudyRecord({}, "P01", { memo: "Revise dimensional analysis" });
     const next = updateChapterStudyRecord(first, "P01", { questions: "in-progress" });
-    expect(next.P01).toEqual({ theory: "not-started", questions: "in-progress", revision: "not-started", memo: "Revise dimensional analysis" });
+    expect(next.P01).toEqual({ ...DEFAULT_CHAPTER_STUDY_RECORD, questions: "in-progress", memo: "Revise dimensional analysis" });
   });
   it("sanitizes malformed local data", () => {
     expect(sanitizeChapterStudyProgress({ P01: { theory: "unknown", questions: "completed", revision: null, memo: 42 }, P02: null })).toEqual({ P01: { ...DEFAULT_CHAPTER_STUDY_RECORD, questions: "completed" }, P02: { ...DEFAULT_CHAPTER_STUDY_RECORD } });
   });
   it("validates known IDs and memo length", () => {
-    expect(isChapterStudyProgress({ P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors" } })).toBe(true);
+    expect(isChapterStudyProgress({ P01: { ...DEFAULT_CHAPTER_STUDY_RECORD, theory: "completed", questions: "in-progress", memo: "Revise vectors" } })).toBe(true);
+    // Strict guard requires the five checkpoint booleans; the lenient sanitizer defaults them.
+    expect(isChapterStudyProgress({ P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors" } })).toBe(false);
     expect(isChapterStudyProgress({ P01: { ...DEFAULT_CHAPTER_STUDY_RECORD, memo: "x".repeat(2001) } })).toBe(false);
     expect(isChapterStudyProgress({ UNKNOWN: DEFAULT_CHAPTER_STUDY_RECORD })).toBe(false);
   });

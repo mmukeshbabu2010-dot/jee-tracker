@@ -1809,3 +1809,13 @@ table.table th {
 .check-row input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent); }
 .mini-bar { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .mini-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); min-width: 2px; }
+
+/* Chapter checkpoints + derived status */
+.chapter-status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.checkpoint-fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+.checkpoint-fieldset legend { font-weight: 600; padding: 0; }
+.checkpoint-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.checkpoint-btn { appearance: none; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.checkpoint-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast, #fff); }
+.checkpoint-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dashboard-legend { margin-top: 8px; }

@@ -1,7 +1,8 @@
 export type SyllabusClassLevel = "11" | "12";
 export type SyllabusSubtopic = string;
 export type SyllabusTopic = { name: string; note?: string; subtopics: SyllabusSubtopic[] };
-export type SyllabusChapter = { id: string; name: string; classLevel: SyllabusClassLevel; note?: string; topics: SyllabusTopic[] };
+export type SyllabusBranch = "physical" | "organic" | "inorganic" | "mixed";
+export type SyllabusChapter = { id: string; name: string; classLevel: SyllabusClassLevel; branch?: SyllabusBranch; note?: string; topics: SyllabusTopic[] };
 export type SyllabusSubject = { id: string; name: "Physics" | "Chemistry" | "Mathematics"; chapters: SyllabusChapter[] };
 
 export const SYLLABUS_META = {
@@ -725,6 +726,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C01",
         "name": "Some Basic Concepts of Chemistry",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Matter and chemical combination",
@@ -760,6 +762,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C02",
         "name": "Atomic Structure",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Electromagnetic radiation",
@@ -803,6 +806,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C03",
         "name": "Classification of Elements and Periodicity",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Periodic table",
@@ -829,6 +833,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C04",
         "name": "Chemical Bonding and Molecular Structure",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Ionic and covalent bonding",
@@ -880,6 +885,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C05",
         "name": "Chemical Thermodynamics",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Thermodynamic foundations",
@@ -917,6 +923,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C06",
         "name": "Equilibrium",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Chemical equilibrium",
@@ -956,6 +963,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C07",
         "name": "Redox Reactions",
         "classLevel": "11",
+        "branch": "physical",
         "topics": [
           {
             "name": "Redox concepts",
@@ -979,6 +987,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C08",
         "name": "p-Block Elements (Class 11 Mapping)",
         "classLevel": "11",
+        "branch": "inorganic",
         "topics": [
           {
             "name": "General introduction",
@@ -995,6 +1004,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C09",
         "name": "Purification and Characterisation of Organic Compounds",
         "classLevel": "11",
+        "branch": "organic",
         "topics": [
           {
             "name": "Purification",
@@ -1027,6 +1037,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C10",
         "name": "Some Basic Principles of Organic Chemistry (GOC)",
         "classLevel": "11",
+        "branch": "organic",
         "topics": [
           {
             "name": "Fundamentals and classification",
@@ -1078,6 +1089,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C11",
         "name": "Hydrocarbons",
         "classLevel": "11",
+        "branch": "organic",
         "topics": [
           {
             "name": "Alkanes",
@@ -1124,6 +1136,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C12",
         "name": "Solutions",
         "classLevel": "12",
+        "branch": "physical",
         "topics": [
           {
             "name": "Concentration terms",
@@ -1162,6 +1175,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C13",
         "name": "Electrochemistry",
         "classLevel": "12",
+        "branch": "physical",
         "topics": [
           {
             "name": "Electrochemical cells",
@@ -1196,6 +1210,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C14",
         "name": "Chemical Kinetics",
         "classLevel": "12",
+        "branch": "physical",
         "topics": [
           {
             "name": "Reaction rates",
@@ -1223,6 +1238,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C15",
         "name": "d- and f-Block Elements",
         "classLevel": "12",
+        "branch": "inorganic",
         "topics": [
           {
             "name": "Transition elements",
@@ -1250,6 +1266,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C16",
         "name": "Coordination Compounds",
         "classLevel": "12",
+        "branch": "inorganic",
         "topics": [
           {
             "name": "Basic concepts and nomenclature",
@@ -1277,6 +1294,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C17",
         "name": "Haloalkanes and Haloarenes",
         "classLevel": "12",
+        "branch": "organic",
         "topics": [
           {
             "name": "Haloalkanes",
@@ -1305,6 +1323,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C18",
         "name": "Alcohols, Phenols and Ethers",
         "classLevel": "12",
+        "branch": "organic",
         "topics": [
           {
             "name": "Alcohols",
@@ -1341,6 +1360,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C19",
         "name": "Aldehydes, Ketones and Carboxylic Acids",
         "classLevel": "12",
+        "branch": "organic",
         "topics": [
           {
             "name": "Aldehydes and ketones",
@@ -1371,6 +1391,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C20",
         "name": "Amines",
         "classLevel": "12",
+        "branch": "organic",
         "topics": [
           {
             "name": "Classification and structure",
@@ -1395,6 +1416,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C21",
         "name": "Biomolecules",
         "classLevel": "12",
+        "branch": "organic",
         "topics": [
           {
             "name": "Carbohydrates",
@@ -1427,6 +1449,7 @@ export const SYLLABUS: SyllabusSubject[] = [
         "id": "C22",
         "name": "Principles Related to Practical Chemistry",
         "classLevel": "12",
+        "branch": "mixed",
         "topics": [
           {
             "name": "Detection and analysis",
