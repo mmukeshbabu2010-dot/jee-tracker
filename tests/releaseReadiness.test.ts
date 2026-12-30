@@ -8,10 +8,11 @@ const packageJson = JSON.parse(read("package.json")) as { version: string; descr
 const miniManifest = JSON.parse(read("mini-app/manifest.json")) as { version: string; description: string };
 const changelog = read("CHANGELOG.md");
 
-describe("v1.3.2 release metadata", () => {
-  it("keeps package, mini-app manifest and changelog on v1.3.1", () => {
-    expect(packageJson.version).toBe("1.3.2");
+describe("v1.4.0 release metadata", () => {
+  it("keeps package, mini-app manifest and changelog on v1.4.0", () => {
+    expect(packageJson.version).toBe("1.4.0");
     expect(miniManifest.version).toBe(packageJson.version);
+    expect(changelog).toContain("## [1.4.0] - 2026-12-30");
     expect(changelog).toContain("## [1.3.2] - 2026-12-27");
     expect(changelog).toContain("Capacitor-based Android wrapper");
     expect(changelog).toContain("signed release APK");
