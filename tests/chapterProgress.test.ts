@@ -118,6 +118,53 @@ describe("chapter progress summary", () => {
     expect(physical.pctCompleted).toBe(10);
   });
 
+  it("summarizes checkpoint ticks across all 69 chapters with rounded percentages", () => {
+    const empty = summarizeChapterProgress({}, {});
+    expect(empty.checkpoints.map((c) => [c.key, c.done, c.total, c.pctDone])).toEqual([
+      ["pyqs", 0, 69, 0],
+      ["practiceTest", 0, 69, 0],
+      ["revision1", 0, 69, 0],
+      ["revision2", 0, 69, 0],
+      ["formulaSheet", 0, 69, 0],
+    ]);
+
+    const summary = summarizeChapterProgress({}, { C01: record({ pyqs: true, revision1: true }) });
+    const byKey = Object.fromEntries(summary.checkpoints.map((c) => [c.key, c]));
+    expect(byKey.pyqs).toMatchObject({ done: 1, total: 69, pctDone: 1 }); // Math.round(1/69*100)
+    expect(byKey.revision1).toMatchObject({ done: 1, total: 69, pctDone: 1 });
+    expect(byKey.practiceTest).toMatchObject({ done: 0, total: 69, pctDone: 0 });
+    expect(byKey.revision2).toMatchObject({ done: 0, total: 69, pctDone: 0 });
+    expect(byKey.formulaSheet).toMatchObject({ done: 0, total: 69, pctDone: 0 });
+  });
+
+  it("keeps checkpoint counts independent of derived chapter status", () => {
+    const completed = record({ theory: "completed", questions: "completed", revision: "completed" });
+    const summary = summarizeChapterProgress({}, { P01: completed });
+    expect(summary.overall.completed).toBe(1);
+    expect(summary.checkpoints.every((c) => c.done === 0)).toBe(true);
+
+    const allTicked: Record<string, ChapterStudyRecord> = {};
+    for (const subject of SYLLABUS) {
+      for (const chapter of subject.chapters) {
+        allTicked[chapter.id] = record({ pyqs: true, formulaSheet: true });
+      }
+    }
+    const full = summarizeChapterProgress({}, allTicked);
+    const labels = full.checkpoints.map((c) => c.label);
+    expect(labels).toEqual([
+      "PYQs done",
+      "Practice test done",
+      "Revision 1 done",
+      "Revision 2 done",
+      "Formula sheet ready",
+    ]);
+    expect(full.checkpoints.every((c) => c.total === 69)).toBe(true);
+    expect(full.checkpoints.find((c) => c.key === "pyqs")).toMatchObject({ done: 69, pctDone: 100 });
+    expect(full.checkpoints.find((c) => c.key === "formulaSheet")).toMatchObject({ done: 69, pctDone: 100 });
+    expect(full.checkpoints.find((c) => c.key === "practiceTest")).toMatchObject({ done: 0, pctDone: 0 });
+    expect(full.overall.completed).toBe(0);
+  });
+
   it("counts subtopic-only progress as in-progress, never completed", () => {
     const chem = SYLLABUS.find((s) => s.name === "Chemistry")!;
     const chapter = chem.chapters.find((c) => c.id === "C02")!;

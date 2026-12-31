@@ -6,7 +6,9 @@ import { daysUntilISODate, formatDay } from "@/lib/dates";
 import { useVideos } from "@/lib/videos";
 import { Panel } from "@/components/ui";
 import { useStudentProfile, dismissProfileSetup } from "@/lib/profile";
-import { useSyncExternalStore } from "react";
+import { useSyllabusProgress } from "@/lib/syllabusProgress";
+import { summarizeChapterProgress, useChapterStudyProgress } from "@/lib/chapterStudy";
+import { useMemo, useSyncExternalStore } from "react";
 
 const subscribeNever = () => () => {};
 const isClientSnapshot = () => true;
@@ -24,9 +26,22 @@ export default function HomePage() {
   const profile = useStudentProfile();
   const hydrated = useSyncExternalStore(subscribeNever, isClientSnapshot, isServerSnapshot);
   const videos = useVideos();
+  const subtopicProgress = useSyllabusProgress();
+  const chapterStudy = useChapterStudyProgress();
+  const summary = useMemo(
+    () => summarizeChapterProgress(subtopicProgress, chapterStudy),
+    [subtopicProgress, chapterStudy],
+  );
   const exams = [...settings.exams].sort((a, b) => a.date.localeCompare(b.date));
   const storedCount = store.keys().length;
   const nextExam = exams.find((exam) => daysUntilISODate(exam.date) >= 0) ?? exams[0];
+  const syllabusLine = (
+    <p className="hero-syllabus">
+      <Link href="/syllabus">
+        Syllabus progress: {summary.overall.pctCompleted}% ({summary.overall.completed}/{summary.overall.total} chapters completed)
+      </Link>
+    </p>
+  );
 
   return (
     <>
@@ -45,6 +60,7 @@ export default function HomePage() {
             <p className="hero-days" style={{ fontSize: 28 }}>Exam day passed</p>
           )}
           <p className="hero-date">{formatDay(nextExam.date)}</p>
+          {syllabusLine}
           <Link className="btn primary" href="/settings">Manage exams</Link>
         </section>
       ) : (
@@ -52,6 +68,7 @@ export default function HomePage() {
           <p className="hero-label">Exam countdown</p>
           <h2 className="hero-exam">No exam date yet</h2>
           <p className="hero-date">Add your exam to see a live countdown here.</p>
+          {syllabusLine}
           <Link className="btn primary" href="/settings">Add exam date</Link>
         </section>
       )}

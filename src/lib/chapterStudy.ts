@@ -179,10 +179,20 @@ export interface BranchProgress extends ProgressBucket {
   label: string;
 }
 
+export interface CheckpointProgress {
+  key: ChapterCheckpointKey;
+  label: string;
+  done: number;
+  total: number;
+  pctDone: number;
+}
+
 export interface ChapterProgressSummary {
   overall: ProgressBucket;
   subjects: (ProgressBucket & { id: string; name: string })[];
   chemistryBranches: BranchProgress[];
+  /** Overall tick counts per checkpoint across ALL chapters (never filtered). */
+  checkpoints: CheckpointProgress[];
 }
 
 export const BRANCH_LABELS: Record<SyllabusBranch, string> = {
@@ -221,6 +231,7 @@ export function summarizeChapterProgress(
   const overall = emptyBucket();
   const subjects: ChapterProgressSummary["subjects"] = [];
   const branchBuckets = new Map<SyllabusBranch, ProgressBucket>(BRANCH_ORDER.map((b) => [b, emptyBucket()]));
+  const checkpointCounts = new Map<ChapterCheckpointKey, number>(CHECKPOINT_KEYS.map((key) => [key, 0]));
 
   for (const subject of SYLLABUS) {
     const bucket = emptyBucket();
@@ -230,6 +241,9 @@ export function summarizeChapterProgress(
       const status = deriveChapterStatus(record, countDone(subtopicProgress, keys), keys.length);
       addToBucket(bucket, status);
       addToBucket(overall, status);
+      for (const key of CHECKPOINT_KEYS) {
+        if (record[key]) checkpointCounts.set(key, checkpointCounts.get(key)! + 1);
+      }
       if (subject.name === "Chemistry" && chapter.branch) {
         addToBucket(branchBuckets.get(chapter.branch)!, status);
       }
@@ -237,6 +251,7 @@ export function summarizeChapterProgress(
     subjects.push({ id: subject.id, name: subject.name, ...finishBucket(bucket) });
   }
 
+  const totalChapters = overall.total;
   return {
     overall: finishBucket(overall),
     subjects,
@@ -245,6 +260,16 @@ export function summarizeChapterProgress(
       label: BRANCH_LABELS[branch],
       ...finishBucket(branchBuckets.get(branch)!),
     })),
+    checkpoints: CHAPTER_CHECKPOINTS.map(({ key, label }) => {
+      const done = checkpointCounts.get(key)!;
+      return {
+        key,
+        label,
+        done,
+        total: totalChapters,
+        pctDone: totalChapters === 0 ? 0 : Math.round((done / totalChapters) * 100),
+      };
+    }),
   };
 }
 
