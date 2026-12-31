@@ -2,8 +2,20 @@
   "schemaVersion": 1,
   "channel": "JEE MasterClass",
   "handle": "@JEEByMasterClass",
-  "updatedAt": "2026-12-26T11:48:55.958Z",
+  "updatedAt": "2026-12-31T09:46:26.930Z",
   "videos": [
+    {
+      "id": "ysbCNb4s3B0",
+      "title": "JEE Main 2027 City Intimation Slip OUT! How to Check Exam City & Date (Step-by-Step)",
+      "url": "https://www.youtube.com/watch?v=ysbCNb4s3B0",
+      "subject": "Other",
+      "chapter": "Auto-synced",
+      "courseIds": [
+        "jee2027",
+        "jee2028"
+      ],
+      "date": "2026-12-30"
+    },
     {
       "id": "Oi3t7HE94WE",
       "title": "JEE Main 2027 Physics Quiz: 20 Most Important Questions for High Score | Link in Comment",
