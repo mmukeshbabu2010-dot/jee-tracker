@@ -12,7 +12,7 @@ const SETTINGS_KEY = storageKey("settings");
 const VIDEOS_KEY = storageKey("videos");
 const PROGRESS_KEY = storageKey("syllabus_progress");
 const CHAPTER_STUDY_KEY = storageKey("chapter_study");
-const validChapterStudy = { P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors" } };
+const validChapterStudy = { P01: { theory: "completed", questions: "in-progress", revision: "not-started", memo: "Revise vectors", pyqs: true, practiceTest: false, revision1: false, revision2: false, formulaSheet: false } };
 
 const validSettings = {
   theme: "dark",
@@ -123,7 +123,7 @@ describe("backup validation", () => {
       P01: { theory: "bad", questions: "completed", revision: null, memo: "x".repeat(2001) },
     } } }));
     expect(result.data[CHAPTER_STUDY_KEY]).toEqual({
-      P01: { theory: "not-started", questions: "completed", revision: "not-started", memo: "x".repeat(2000) },
+      P01: { theory: "not-started", questions: "completed", revision: "not-started", memo: "x".repeat(2000), pyqs: false, practiceTest: false, revision1: false, revision2: false, formulaSheet: false },
     });
   });
 

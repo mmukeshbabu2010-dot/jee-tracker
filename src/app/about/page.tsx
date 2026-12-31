@@ -1,4 +1,5 @@
 import { Panel } from "@/components/ui";
+import { AndroidUpdateCheck } from "@/components/AndroidUpdateCheck";
 import { APP_VERSION } from "@/lib/version";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -17,6 +18,7 @@ export default function AboutPage() {
           Your progress is stored locally in this browser. Account sign-in and cloud sync are not available yet. Export a backup before clearing browser data or moving to another device.
         </p>
         <p className="muted">Version {APP_VERSION}</p>
+        <AndroidUpdateCheck />
       </Panel>
       <Panel title="Credits">
         <p className="muted">JEE Tracker is built by Mukesh Babu.</p>

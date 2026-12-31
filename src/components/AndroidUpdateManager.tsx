@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import {
+  ANDROID_UPDATE_CHECK_EVENT,
   compareVersions,
   getStableReleaseVersion,
   isMandatoryForInstalledVersion,
+  shouldPresentAndroidUpdate,
   validateStableRelease,
   type StableRelease,
   type UpdateManifest,
   type VerifiedRelease,
 } from "@/lib/android-updates";
+import { showToast } from "@/lib/toast";
 import styles from "./AndroidUpdateManager.module.css";
 
 type DownloadProgress = {
@@ -73,12 +76,12 @@ export function AndroidUpdateManager() {
 
   useEffect(() => {
     let active = true;
-    const check = async () => {
+    const check = async (force = false) => {
       const updater = getUpdater();
       if (!updater) return;
       try {
         const lastCheck = Number(localStorage.getItem(LAST_CHECK_KEY) ?? "0");
-        if (Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
+        if (!force && Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
         const response = await fetch(RELEASE_API, {
           headers: { Accept: "application/vnd.github+json" },
           cache: "no-store",
@@ -89,7 +92,10 @@ export function AndroidUpdateManager() {
         const installed = await updater.getInstalledVersion();
         if (!installed.version) throw new Error("Android did not return the installed app version.");
         localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
-        if (compareVersions(latestVersion, installed.version) <= 0) return;
+        if (compareVersions(latestVersion, installed.version) <= 0) {
+          if (force && active) showToast("JEE Tracker is up to date.");
+          return;
+        }
         const release = validateStableRelease(latest);
         const manifest = await updater.getReleaseManifest({
           manifestUrl: release.manifestUrl,
@@ -99,14 +105,29 @@ export function AndroidUpdateManager() {
           throw new Error("The release update manifest is invalid.");
         }
         const mandatory = isMandatoryForInstalledVersion(manifest, installed.version);
-        if (!mandatory && localStorage.getItem(DISMISSED_VERSION_KEY) === release.version) return;
+        const dismissedVersion = localStorage.getItem(DISMISSED_VERSION_KEY);
+        if (!shouldPresentAndroidUpdate({
+          latestVersion: release.version,
+          installedVersion: installed.version,
+          dismissedVersion,
+          mandatory,
+          force,
+        })) return;
+        // Optional updates are announced once per version; Settings/About can re-check.
+        if (!mandatory) localStorage.setItem(DISMISSED_VERSION_KEY, release.version);
         if (active) setState({ status: "available", release, manifest, mandatory });
       } catch (error) {
         console.warn("JEE Tracker update check failed:", error);
+        if (force && active) showToast("Couldn’t check for updates. Try again.", { tone: "warning" });
       }
     };
     void check();
-    return () => { active = false; };
+    const onCheckRequest = () => void check(true);
+    window.addEventListener(ANDROID_UPDATE_CHECK_EVENT, onCheckRequest);
+    return () => {
+      active = false;
+      window.removeEventListener(ANDROID_UPDATE_CHECK_EVENT, onCheckRequest);
+    };
   }, []);
 
   const download = async (
@@ -201,7 +222,7 @@ export function AndroidUpdateManager() {
           {state.status === "available" ? (
             <>
               <button className={styles.primary} onClick={() => void download(release, state.manifest, state.mandatory)}>Download update</button>
-              {!state.mandatory ? <button className={styles.secondary} onClick={dismiss}>Remind me later</button> : null}
+              {!state.mandatory ? <button className={styles.secondary} onClick={dismiss}>Not now</button> : null}
             </>
           ) : null}
           {state.status === "downloading" ? <button className={styles.secondary} disabled>Downloading…</button> : null}

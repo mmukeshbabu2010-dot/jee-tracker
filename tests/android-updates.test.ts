@@ -3,6 +3,7 @@ import {
   compareVersions,
   getStableReleaseVersion,
   isMandatoryForInstalledVersion,
+  shouldPresentAndroidUpdate,
   validateStableRelease,
   type StableRelease,
   type UpdateManifest,
@@ -71,6 +72,20 @@ describe("Android update release validation", () => {
         },
       ],
     }))).toThrow();
+  });
+
+  it("shows optional Android updates once per version, not on every launch", () => {
+    const base = {
+      latestVersion: "1.4.0",
+      installedVersion: "1.3.2",
+      dismissedVersion: null,
+      mandatory: false,
+    };
+    expect(shouldPresentAndroidUpdate(base)).toBe(true);
+    expect(shouldPresentAndroidUpdate({ ...base, dismissedVersion: "1.4.0" })).toBe(false);
+    expect(shouldPresentAndroidUpdate({ ...base, installedVersion: "1.4.0" })).toBe(false);
+    expect(shouldPresentAndroidUpdate({ ...base, dismissedVersion: "1.4.0", force: true })).toBe(true);
+    expect(shouldPresentAndroidUpdate({ ...base, dismissedVersion: "1.4.0", mandatory: true })).toBe(true);
   });
 
   it("requires the minimum supported version for a mandatory update", () => {

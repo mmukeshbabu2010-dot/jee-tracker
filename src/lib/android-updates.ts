@@ -117,6 +117,33 @@ export function validateStableRelease(release: StableRelease): VerifiedRelease {
   };
 }
 
+/** Window event fired by the About page to re-run the Android update check. */
+export const ANDROID_UPDATE_CHECK_EVENT = "jee-tracker:check-android-update";
+
+export type AndroidUpdatePromptState = {
+  latestVersion: string;
+  installedVersion: string;
+  dismissedVersion: string | null;
+  mandatory: boolean;
+  force?: boolean;
+};
+
+/**
+ * Optional updates are shown at most once per version (not on every launch);
+ * a manual check (`force`) or a mandatory update always shows the prompt.
+ */
+export function shouldPresentAndroidUpdate({
+  latestVersion,
+  installedVersion,
+  dismissedVersion,
+  mandatory,
+  force = false,
+}: AndroidUpdatePromptState): boolean {
+  if (compareVersions(latestVersion, installedVersion) <= 0) return false;
+  if (force || mandatory) return true;
+  return dismissedVersion !== latestVersion;
+}
+
 export function isMandatoryForInstalledVersion(
   manifest: UpdateManifest,
   installedVersion: string,
